@@ -1,13 +1,19 @@
 # Piano ZAP (Automation Framework) per il cruscotto nuovo (container).
 #
 # Perche' un piano e non "zap-baseline.py -t <url>": il baseline costruisce il
-# contesto dal solo host, e sul cruscotto attuale - servito dallo stesso Tomcat
-# delle war di API - lo spider risaliva alla radice percorrendo /examples,
-# /docs, /manager e /host-manager: il report descriveva il server invece
-# dell'applicazione. Con il piano l'ambito e' dichiarato (includePaths) e il
-# comportamento e' lo stesso per tutti e tre i bersagli.
+# contesto dal solo host, mentre il piano dichiara l'ambito (includePaths) e le
+# fasi della scansione.
 #
-# Restano fuori gli URL di logout: seguirli butterebbe giu' la sessione a meta'
+# Autenticazione: la console fa il login Basic chiamando /profilo con l'header
+# Authorization, e la console-api accetta quell'header su ogni richiesta (le
+# richieste che lo portano sono anche esenti dal CSRF, vedi govpay-common-auth).
+# Lo aggiunge ZAP stesso a tutte le richieste verso localhost, comprese quelle
+# del browser dello spiderClient, leggendo ZAP_AUTH_HEADER_VALUE e
+# ZAP_AUTH_HEADER_SITE dall'ambiente del container: le credenziali non passano
+# da questo file. Le prepara jenkins.zap.sh; senza credenziali la scansione
+# vede solo la pagina di login e la specifica OpenAPI non si scarica.
+#
+# Restano fuori gli URL di logout: seguirli chiuderebbe la sessione a meta'
 # scansione.
 env:
   contexts:
@@ -24,9 +30,28 @@ env:
     progressToStdout: true
 
 jobs:
+  # Le segnalazioni verificate e accettate si dichiarano qui, una per volta e
+  # con il motivo nel commento: servono a tenere il report leggibile, non a
+  # nascondere i problemi. Il job va prima delle scansioni, perche' agisce
+  # sugli alert man mano che vengono sollevati.
+  # - type: alertFilter
+  #   alertFilters:
+  #     - ruleId: 10096          # Timestamp Disclosure: falsi positivi su id numerici
+  #       newRisk: "False Positive"
+
   - type: passiveScan-config
     parameters:
       maxAlertsPerRule: 10
+
+  # Specifica OpenAPI della console-api, servita dalla stessa API (solo ad
+  # autenticati): da' all'active scan tutte le operazioni, anche quelle che lo
+  # spider non raggiunge navigando (POST, PUT, DELETE, filtri delle liste).
+  # targetUrl sostituisce il server "/" dichiarato nella specifica.
+  - type: openapi
+    parameters:
+      apiUrl: "http://localhost:10012/govpay-console-api/openapi/openapi.yaml"
+      targetUrl: "http://localhost:10012/govpay-console-api"
+      context: console-nuova
 
   # Spider classico: la struttura statica (asset, pagine servite dal server).
   - type: spider
@@ -36,22 +61,32 @@ jobs:
 
   # Spider client: indispensabile su una SPA Angular, dove la navigazione
   # avviene in JavaScript e lo spider classico vedrebbe una pagina sola.
+  # Da autenticato percorre i menu e le liste, con identificativi veri.
   - type: spiderClient
     parameters:
       context: console-nuova
-      maxDuration: 3
+      maxDuration: 5
 
   - type: passiveScan-wait
     parameters:
       maxDuration: 5
 
-  # Le segnalazioni verificate e accettate si dichiarano qui, una per volta e
-  # con il motivo nel commento: servono a tenere il report leggibile, non a
-  # nascondere i problemi.
-  # - type: alertFilter
-  #   alertFilters:
-  #     - ruleId: 10096          # Timestamp Disclosure: falsi positivi su id numerici
-  #       newRisk: "False Positive"
+  # Scansione attiva: ZAP attacca le richieste raccolte sopra (injection, XSS,
+  # path traversal, ...). Gira dopo i test e l'accessibilita', su un ambiente
+  # che la pipeline smonta subito dopo: i dati che altera non servono piu'.
+  # I limiti di durata tengono la notturna sotto controllo: una regola che
+  # supera maxRuleDurationInMins viene saltata, e lo dice il report.
+  - type: activeScan
+    parameters:
+      context: console-nuova
+      maxRuleDurationInMins: 3
+      maxScanDurationInMins: 20
+      threadPerHost: 4
+
+  # Anche le risposte dell'active scan passano dalla scansione passiva.
+  - type: passiveScan-wait
+    parameters:
+      maxDuration: 3
 
   - type: report
     parameters:
