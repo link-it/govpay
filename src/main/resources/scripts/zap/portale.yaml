@@ -1,13 +1,15 @@
 # Piano ZAP (Automation Framework) per il portale di pagamento (container).
 #
 # Perche' un piano e non "zap-baseline.py -t <url>": il baseline costruisce il
-# contesto dal solo host, e sul cruscotto attuale - servito dallo stesso Tomcat
-# delle war di API - lo spider risaliva alla radice percorrendo /examples,
-# /docs, /manager e /host-manager: il report descriveva il server invece
-# dell'applicazione. Con il piano l'ambito e' dichiarato (includePaths) e il
-# comportamento e' lo stesso per tutti e tre i bersagli.
+# contesto dal solo host, mentre il piano dichiara l'ambito (includePaths) e le
+# fasi della scansione.
 #
-# Restano fuori gli URL di logout: seguirli butterebbe giu' la sessione a meta'
+# Si scansiona la parte pubblica, senza login: le due rotte autenticate
+# (/riepilogo, /archivio) richiedono il login interattivo sull'IdP, che
+# l'ambiente di prova non ha. Il checkout pagoPA e gli altri host esterni sono
+# fuori dal contesto, quindi ZAP non li attacca.
+#
+# Restano fuori gli URL di logout: seguirli chiuderebbe la sessione a meta'
 # scansione.
 env:
   contexts:
@@ -52,6 +54,16 @@ jobs:
     parameters:
       maxAlertsPerRule: 10
 
+  # Specifica OpenAPI del portal-api, generata da springdoc e pubblica: da'
+  # all'active scan tutte le operazioni, compresa la POST della pendenza
+  # spontanea. targetUrl sostituisce il server interno della specifica
+  # (http://govpay-portal-api:8080) con il percorso esposto da nginx.
+  - type: openapi
+    parameters:
+      apiUrl: "http://localhost:10011/govpay-portal-api/api-docs"
+      targetUrl: "http://localhost:10011/govpay-portal-api"
+      context: portale
+
   # Spider classico: la struttura statica (asset, pagine servite dal server).
   - type: spider
     parameters:
@@ -60,14 +72,33 @@ jobs:
 
   # Spider client: indispensabile su una SPA Angular, dove la navigazione
   # avviene in JavaScript e lo spider classico vedrebbe una pagina sola.
+  # Percorre enti, tipologie e servizi con identificativi veri, che
+  # l'importazione OpenAPI non conosce.
   - type: spiderClient
     parameters:
       context: portale
-      maxDuration: 3
+      maxDuration: 5
 
   - type: passiveScan-wait
     parameters:
       maxDuration: 5
+
+  # Scansione attiva: ZAP attacca le richieste raccolte sopra (injection, XSS,
+  # path traversal, ...). Gira dopo i test e l'accessibilita', su un ambiente
+  # che la pipeline smonta subito dopo: le pendenze spontanee che crea non
+  # servono a nessuno. Una regola che supera maxRuleDurationInMins viene
+  # saltata, e lo dice il report.
+  - type: activeScan
+    parameters:
+      context: portale
+      maxRuleDurationInMins: 3
+      maxScanDurationInMins: 15
+      threadPerHost: 4
+
+  # Anche le risposte dell'active scan passano dalla scansione passiva.
+  - type: passiveScan-wait
+    parameters:
+      maxDuration: 3
 
   - type: report
     parameters:

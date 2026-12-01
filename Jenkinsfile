@@ -56,7 +56,7 @@ pipeline {
           // mostra come riquadri vuoti perche' li ricorda dalle build
           // precedenti. Se queste righe non compaiono, non e' questo il file in
           // esecuzione.
-          echo "SCRIPT: Jenkinsfile con stage zap e accessibilita' (revisione 2026-10-23)"
+          echo "SCRIPT: Jenkinsfile con stage accessibilita' e zap (revisione 2026-12-01)"
           sh 'git log -1 --format="COMMIT: %h %ad %s" --date=short -- Jenkinsfile || true'
           sh 'echo "SHA DEL FILE: $(sha256sum Jenkinsfile | cut -c1-16)"'
         }
@@ -130,41 +130,6 @@ pipeline {
     // essere letta. Si stringe a FAILURE quando il rumore e' sotto controllo.
     // Per lo stesso motivo anche i publisher stanno sotto catchError: un plugin
     // mancante deve far perdere il report, non la build.
-    stage('zap') {
-      options { timeout(time: 20, unit: 'MINUTES') }
-      steps {
-        script {
-          echo "INIZIO stage zap"
-          echo "bersagli: ${env.URL_CONSOLE_LEGACY} | ${env.URL_CONSOLE_NUOVA} | ${env.URL_PORTALE}"
-        }
-        // L'output va anche su file, archiviato sotto: se la console resta
-        // vuota per ragioni di presentazione, la traccia dell'esecuzione resta
-        // comunque fra gli artefatti. 'sh -x' stampa ogni comando eseguito.
-        catchError(buildResult: 'UNSTABLE', stageResult: 'FAILURE') {
-          script {
-            sh 'mkdir -p target/diagnostica'
-            def esito = sh(script: 'sh -x ./src/main/resources/scripts/jenkins.zap.sh > target/diagnostica/zap.log 2>&1', returnStatus: true)
-            sh 'cat target/diagnostica/zap.log'
-            if (esito != 0) {
-              error "jenkins.zap.sh terminato con codice ${esito}"
-            }
-          }
-        }
-        script {
-          echo "FINE stage zap"
-        }
-      }
-      post {
-        always {
-          archiveArtifacts artifacts: 'target/zap/*, target/diagnostica/zap.log', allowEmptyArchive: true
-          catchError(buildResult: 'UNSTABLE', stageResult: 'UNSTABLE') {
-            publishHTML(target: [reportDir: 'target/zap', reportFiles: 'index.html',
-                                 reportName: 'ZAP', keepAll: true, alwaysLinkToLastBuild: true,
-                                 allowMissing: true])
-          }
-        }
-      }
-    }
     stage('accessibilita') {
       options { timeout(time: 30, unit: 'MINUTES') }
       environment {
@@ -209,6 +174,55 @@ pipeline {
           catchError(buildResult: 'UNSTABLE', stageResult: 'UNSTABLE') {
             publishHTML(target: [reportDir: 'target/a11y', reportFiles: 'console-legacy/report.html, console-nuova/report.html, portale/report.html',
                                  reportName: 'Accessibilita', keepAll: true, alwaysLinkToLastBuild: true,
+                                 allowMissing: true])
+          }
+        }
+      }
+    }
+    // ZAP gira per ultimo, subito prima dello smontaggio: la scansione attiva
+    // attacca le applicazioni e ne altera i dati (pendenze spontanee,
+    // anagrafiche create o modificate dalla console), e nessuno stage dopo di
+    // lei deve dipendere da quei dati. Il cruscotto attuale non e' piu' fra i
+    // bersagli: e' in dismissione.
+    stage('zap') {
+      // Scansione attiva sui due bersagli: fino a 45 + 35 minuti nel caso
+      // peggiore (vedi i limiti in jenkins.zap.sh), di solito meno.
+      options { timeout(time: 90, unit: 'MINUTES') }
+      environment {
+        // Stessa credenziale dello stage di accessibilita': espone
+        // GOVPAY_CONSOLE_USR e GOVPAY_CONSOLE_PSW, che jenkins.zap.sh passa a
+        // ZAP come header Basic senza scriverle nel log.
+        GOVPAY_CONSOLE = credentials('govpay-console')
+      }
+      steps {
+        script {
+          echo "INIZIO stage zap"
+          echo "bersagli: ${env.URL_CONSOLE_NUOVA} | ${env.URL_PORTALE}"
+        }
+        sh 'echo "credenziale letta: $([ -n "${GOVPAY_CONSOLE_USR}" ] && echo si || echo NO)"'
+        // L'output va anche su file, archiviato sotto: se la console resta
+        // vuota per ragioni di presentazione, la traccia dell'esecuzione resta
+        // comunque fra gli artefatti. 'sh -x' stampa ogni comando eseguito.
+        catchError(buildResult: 'UNSTABLE', stageResult: 'FAILURE') {
+          script {
+            sh 'mkdir -p target/diagnostica'
+            def esito = sh(script: 'sh -x ./src/main/resources/scripts/jenkins.zap.sh > target/diagnostica/zap.log 2>&1', returnStatus: true)
+            sh 'cat target/diagnostica/zap.log'
+            if (esito != 0) {
+              error "jenkins.zap.sh terminato con codice ${esito}"
+            }
+          }
+        }
+        script {
+          echo "FINE stage zap"
+        }
+      }
+      post {
+        always {
+          archiveArtifacts artifacts: 'target/zap/*, target/diagnostica/zap.log', allowEmptyArchive: true
+          catchError(buildResult: 'UNSTABLE', stageResult: 'UNSTABLE') {
+            publishHTML(target: [reportDir: 'target/zap', reportFiles: 'index.html',
+                                 reportName: 'ZAP', keepAll: true, alwaysLinkToLastBuild: true,
                                  allowMissing: true])
           }
         }
