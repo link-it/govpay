@@ -3,9 +3,8 @@ sudo systemctl stop wildfly@govpay wildfly-26.1.3.Final@standalone tomcat_govpay
 echo "Rimozione dati del simulatore pagoPA..."
 sudo rm -rf /var/govpay-ndpsym/cache/*.cache
 sudo rm -rf /var/govpay-ndpsym/cache/RH/*
-psql ndpsym ndpsym -c "delete from rpt;"
-psql ndpsym ndpsym -c "delete from wisp;"
-psql ndpsym ndpsym -c "update domini set versione = 1;"
+# il simulatore su Tomcat (tomcat_ndpsym_jdk25) usa il database ndpsym_2
+psql ndpsym_2 ndpsym -c "delete from rpt;"
 echo "Rimozione database e deploy di govpay..."
 sudo -u postgres dropdb --if-exists govpay
 sudo rm -rf /opt/apache-tomcat-govpay/webapps/govpay*
