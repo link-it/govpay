@@ -780,8 +780,6 @@ CREATE TABLE documenti
 	descrizione VARCHAR2(1024 CHAR) NOT NULL,
 	id_unita_operativa NUMBER,
 	data_pubblicazione DATE,
-	notifica_send NUMBER NOT NULL,
-	nav_notifica VARCHAR2(18 CHAR),
 	data_ultima_modifica_aca TIMESTAMP,
 	data_ultima_comunicazione_aca TIMESTAMP,
 	data_creazione TIMESTAMP NOT NULL,
@@ -803,7 +801,6 @@ CREATE TABLE documenti
 );
 
 
-ALTER TABLE documenti MODIFY notifica_send DEFAULT 0;
 ALTER TABLE documenti MODIFY data_creazione DEFAULT CURRENT_TIMESTAMP;
 ALTER TABLE documenti MODIFY data_ultimo_aggiornamento DEFAULT CURRENT_TIMESTAMP;
 ALTER TABLE documenti MODIFY versione DEFAULT 0;
@@ -818,6 +815,79 @@ for each row
 begin
    IF (:new.id IS NULL) THEN
       SELECT seq_documenti.nextval INTO :new.id
+                FROM DUAL;
+   END IF;
+end;
+/
+
+
+
+
+CREATE SEQUENCE seq_debitori MINVALUE 1 MAXVALUE 9223372036854775807 START WITH 1 INCREMENT BY 1 CACHE 2 NOCYCLE;
+
+CREATE TABLE debitori
+(
+	tipo VARCHAR2(1 CHAR) NOT NULL,
+	identificativo VARCHAR2(35 CHAR) NOT NULL,
+	anagrafica VARCHAR2(70 CHAR),
+	indirizzo VARCHAR2(70 CHAR),
+	civico VARCHAR2(16 CHAR),
+	cap VARCHAR2(16 CHAR),
+	localita VARCHAR2(35 CHAR),
+	provincia VARCHAR2(35 CHAR),
+	nazione VARCHAR2(2 CHAR),
+	email VARCHAR2(256 CHAR),
+	cellulare VARCHAR2(35 CHAR),
+	-- fk/pk columns
+	id NUMBER NOT NULL,
+	-- fk/pk keys constraints
+	CONSTRAINT pk_debitori PRIMARY KEY (id)
+);
+
+-- index
+CREATE INDEX idx_deb_identificativo ON debitori (identificativo);
+CREATE TRIGGER trg_debitori
+BEFORE
+insert on debitori
+for each row
+begin
+   IF (:new.id IS NULL) THEN
+      SELECT seq_debitori.nextval INTO :new.id
+                FROM DUAL;
+   END IF;
+end;
+/
+
+
+
+
+CREATE SEQUENCE seq_pd_debitori MINVALUE 1 MAXVALUE 9223372036854775807 START WITH 1 INCREMENT BY 1 CACHE 2 NOCYCLE;
+
+CREATE TABLE pd_debitori
+(
+	posizione NUMBER NOT NULL,
+	data_rimozione TIMESTAMP,
+	-- fk/pk columns
+	id NUMBER NOT NULL,
+	id_documento NUMBER NOT NULL,
+	id_debitore NUMBER NOT NULL,
+	-- unique constraints
+	CONSTRAINT unique_pd_debitori_1 UNIQUE (id_documento,id_debitore),
+	-- fk/pk keys constraints
+	CONSTRAINT fk_pdd_id_documento FOREIGN KEY (id_documento) REFERENCES documenti(id),
+	CONSTRAINT fk_pdd_id_debitore FOREIGN KEY (id_debitore) REFERENCES debitori(id),
+	CONSTRAINT pk_pd_debitori PRIMARY KEY (id)
+);
+
+-- index
+CREATE INDEX idx_pdd_id_debitore ON pd_debitori (id_debitore);
+CREATE TRIGGER trg_pd_debitori
+BEFORE
+insert on pd_debitori
+for each row
+begin
+   IF (:new.id IS NULL) THEN
+      SELECT seq_pd_debitori.nextval INTO :new.id
                 FROM DUAL;
    END IF;
 end;
@@ -841,16 +911,16 @@ CREATE TABLE opzioni_pagamento
 	versione NUMBER NOT NULL,
 	-- fk/pk columns
 	id NUMBER NOT NULL,
-	id_documento NUMBER NOT NULL,
+	id_pd_debitore NUMBER NOT NULL,
 	-- unique constraints
 	CONSTRAINT unique_opzioni_pagamento_1 UNIQUE (id_opzione_pagamento),
 	-- fk/pk keys constraints
-	CONSTRAINT fk_opz_id_documento FOREIGN KEY (id_documento) REFERENCES documenti(id),
+	CONSTRAINT fk_opz_id_pd_debitore FOREIGN KEY (id_pd_debitore) REFERENCES pd_debitori(id),
 	CONSTRAINT pk_opzioni_pagamento PRIMARY KEY (id)
 );
 
 -- index
-CREATE INDEX idx_opz_id_documento ON opzioni_pagamento (id_documento);
+CREATE INDEX idx_opz_id_pd_debitore ON opzioni_pagamento (id_pd_debitore);
 CREATE TRIGGER trg_opzioni_pagamento
 BEFORE
 insert on opzioni_pagamento
@@ -858,49 +928,6 @@ for each row
 begin
    IF (:new.id IS NULL) THEN
       SELECT seq_opzioni_pagamento.nextval INTO :new.id
-                FROM DUAL;
-   END IF;
-end;
-/
-
-
-
-
-CREATE SEQUENCE seq_soggetti_debitori MINVALUE 1 MAXVALUE 9223372036854775807 START WITH 1 INCREMENT BY 1 CACHE 2 NOCYCLE;
-
-CREATE TABLE soggetti_debitori
-(
-	ordine NUMBER NOT NULL,
-	tipo VARCHAR2(1 CHAR) NOT NULL,
-	identificativo VARCHAR2(35 CHAR) NOT NULL,
-	anagrafica VARCHAR2(70 CHAR),
-	indirizzo VARCHAR2(70 CHAR),
-	civico VARCHAR2(16 CHAR),
-	cap VARCHAR2(16 CHAR),
-	localita VARCHAR2(35 CHAR),
-	provincia VARCHAR2(35 CHAR),
-	nazione VARCHAR2(2 CHAR),
-	email VARCHAR2(256 CHAR),
-	cellulare VARCHAR2(35 CHAR),
-	-- fk/pk columns
-	id NUMBER NOT NULL,
-	id_documento NUMBER NOT NULL,
-	-- unique constraints
-	CONSTRAINT unique_soggetti_debitori_1 UNIQUE (id_documento,ordine),
-	-- fk/pk keys constraints
-	CONSTRAINT fk_sgd_id_documento FOREIGN KEY (id_documento) REFERENCES documenti(id),
-	CONSTRAINT pk_soggetti_debitori PRIMARY KEY (id)
-);
-
--- index
-CREATE INDEX idx_sgd_identificativo ON soggetti_debitori (identificativo);
-CREATE TRIGGER trg_soggetti_debitori
-BEFORE
-insert on soggetti_debitori
-for each row
-begin
-   IF (:new.id IS NULL) THEN
-      SELECT seq_soggetti_debitori.nextval INTO :new.id
                 FROM DUAL;
    END IF;
 end;

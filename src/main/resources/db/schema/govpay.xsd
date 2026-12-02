@@ -41,8 +41,9 @@
 								<linkit:sql-table object-name="TipoVersamentoDominio" object-type="TipoVersamentoDominio"/>
 								<linkit:sql-table object-name="UtenzaTipoVersamento" object-type="UtenzaTipoVersamento"/>
 								<linkit:sql-table object-name="Documento" object-type="Documento"/>
+								<linkit:sql-table object-name="Debitore" object-type="Debitore"/>
+								<linkit:sql-table object-name="PdDebitore" object-type="PdDebitore"/>
 								<linkit:sql-table object-name="OpzionePagamento" object-type="OpzionePagamento"/>
-								<linkit:sql-table object-name="SoggettoDebitore" object-type="SoggettoDebitore"/>
 								<linkit:sql-table object-name="Versamento" object-type="Versamento"/>
 								<linkit:sql-table object-name="SingoloVersamento"
 									object-type="SingoloVersamento"/>
@@ -293,6 +294,18 @@
 	<xsd:complexType name="id-opzione-pagamento">
 		<xsd:sequence>
 			<xsd:element name="idOpzionePagamento" type="UUID"/>
+		</xsd:sequence>
+	</xsd:complexType>
+
+	<xsd:complexType name="id-debitore">
+		<xsd:sequence>
+			<xsd:element name="idDebitore" type="xsd:long"/>
+		</xsd:sequence>
+	</xsd:complexType>
+
+	<xsd:complexType name="id-pd-debitore">
+		<xsd:sequence>
+			<xsd:element name="idPdDebitore" type="xsd:long"/>
 		</xsd:sequence>
 	</xsd:complexType>
 
@@ -2146,8 +2159,6 @@
 			     inserimenti del core, che non conosce queste colonne. -->
 			<xsd:element name="idUnitaOperativa" type="xsd:long" minOccurs="0"/>
 			<xsd:element name="dataPubblicazione" type="xsd:date" minOccurs="0"/>
-			<xsd:element name="notificaSend" type="xsd:boolean" default="false"/>
-			<xsd:element name="navNotifica" type="String18" minOccurs="0"/>
 			<xsd:element name="dataUltimaModificaAca" type="xsd:dateTime" minOccurs="0"/>
 			<xsd:element name="dataUltimaComunicazioneAca" type="xsd:dateTime" minOccurs="0"/>
 			<xsd:element name="dataCreazione" type="xsd:dateTime">
@@ -2184,6 +2195,90 @@
 		</xsd:sequence>
 	</xsd:complexType>
 
+	<xsd:element name="Debitore" type="Debitore"/>
+	<xsd:complexType name="Debitore">
+		<xsd:annotation>
+			<xsd:appinfo>
+				<linkit:generator xmlns:linkit="http://www.link.it/project_generator">
+					<linkit:interface crud="true" id="id-debitore"/>
+					<linkit:sql-table-mapping generate-sql="true" name="debitori"
+						on-delete-cascade="false">
+						<linkit:sql-table-constraint foreign-key="fk_deb"/>
+						<linkit:sql-table-index name="idx_deb_identificativo">
+							<linkit:sql-table-index-field name="identificativo"/>
+						</linkit:sql-table-index>
+					</linkit:sql-table-mapping>
+				</linkit:generator>
+			</xsd:appinfo>
+		</xsd:annotation>
+		<xsd:sequence>
+			<!-- Anagrafica di un debitore, modello v3 di govpay-common-pendenze (Issue #901,
+			     govpay-common-pendenze#26). Una riga per ogni legame con una posizione: nessun
+			     vincolo di unicita' su identificativo. -->
+			<xsd:element name="tipo" type="String1"/>
+			<xsd:element name="identificativo" type="String35"/>
+			<xsd:element name="anagrafica" type="String70" minOccurs="0"/>
+			<xsd:element name="indirizzo" type="String70" minOccurs="0"/>
+			<xsd:element name="civico" type="String16" minOccurs="0"/>
+			<xsd:element name="cap" type="String16" minOccurs="0"/>
+			<xsd:element name="localita" type="String35" minOccurs="0"/>
+			<xsd:element name="provincia" type="String35" minOccurs="0"/>
+			<xsd:element name="nazione" type="String2" minOccurs="0"/>
+			<xsd:element name="email" type="String256" minOccurs="0"/>
+			<xsd:element name="cellulare" type="String35" minOccurs="0"/>
+		</xsd:sequence>
+	</xsd:complexType>
+
+	<xsd:element name="PdDebitore" type="PdDebitore"/>
+	<xsd:complexType name="PdDebitore">
+		<xsd:annotation>
+			<xsd:appinfo>
+				<linkit:generator xmlns:linkit="http://www.link.it/project_generator">
+					<linkit:interface crud="true" id="id-pd-debitore"/>
+					<linkit:sql-table-mapping generate-sql="true" name="pd_debitori"
+						on-delete-cascade="false">
+						<linkit:sql-table-constraint foreign-key="fk_pdd"/>
+						<linkit:sql-table-unique>
+							<linkit:sql-table-unique-column name="id_documento"/>
+							<linkit:sql-table-unique-column name="id_debitore"/>
+						</linkit:sql-table-unique>
+						<linkit:sql-table-index name="idx_pdd_id_debitore">
+							<linkit:sql-table-index-column name="id_debitore"/>
+						</linkit:sql-table-index>
+					</linkit:sql-table-mapping>
+				</linkit:generator>
+			</xsd:appinfo>
+		</xsd:annotation>
+		<xsd:sequence>
+			<!-- Debitore di una posizione debitoria, modello v3 di govpay-common-pendenze
+			     (Issue #901, govpay-common-pendenze#26): le opzioni di pagamento si agganciano
+			     qui, ogni debitore ha il proprio piano. posizione e' l'ordine dei debitori nella
+			     posizione; dataRimozione e' valorizzata dalla rimozione logica del debitore. -->
+			<xsd:element name="idDocumento" type="id-documento">
+				<xsd:annotation>
+					<xsd:appinfo>
+						<linkit:generator xmlns:linkit="http://www.link.it/project_generator">
+							<linkit:sql-id-mapping object-name="Documento" object-type="Documento"
+								relationship="reversed"/>
+						</linkit:generator>
+					</xsd:appinfo>
+				</xsd:annotation>
+			</xsd:element>
+			<xsd:element name="idDebitore" type="id-debitore">
+				<xsd:annotation>
+					<xsd:appinfo>
+						<linkit:generator xmlns:linkit="http://www.link.it/project_generator">
+							<linkit:sql-id-mapping object-name="Debitore" object-type="Debitore"
+								relationship="reversed"/>
+						</linkit:generator>
+					</xsd:appinfo>
+				</xsd:annotation>
+			</xsd:element>
+			<xsd:element name="posizione" type="xsd:int"/>
+			<xsd:element name="dataRimozione" type="xsd:dateTime" minOccurs="0"/>
+		</xsd:sequence>
+	</xsd:complexType>
+
 	<xsd:element name="OpzionePagamento" type="OpzionePagamento"/>
 	<xsd:complexType name="OpzionePagamento">
 		<xsd:annotation>
@@ -2196,22 +2291,22 @@
 						<linkit:sql-table-unique>
 							<linkit:sql-table-unique-field name="idOpzionePagamento"/>
 						</linkit:sql-table-unique>
-						<linkit:sql-table-index name="idx_opz_id_documento">
-							<linkit:sql-table-index-column name="id_documento"/>
+						<linkit:sql-table-index name="idx_opz_id_pd_debitore">
+							<linkit:sql-table-index-column name="id_pd_debitore"/>
 						</linkit:sql-table-index>
 					</linkit:sql-table-mapping>
 				</linkit:generator>
 			</xsd:appinfo>
 		</xsd:annotation>
 		<xsd:sequence>
-			<!-- Opzione di pagamento di una posizione debitoria, modello v3 di
-			     govpay-common-pendenze (Issue #901). -->
+			<!-- Opzione di pagamento di un debitore della posizione debitoria, modello v3 di
+			     govpay-common-pendenze (Issue #901, govpay-common-pendenze#26). -->
 			<xsd:element name="idOpzionePagamento" type="UUID"/>
-			<xsd:element name="idDocumento" type="id-documento">
+			<xsd:element name="idPdDebitore" type="id-pd-debitore">
 				<xsd:annotation>
 					<xsd:appinfo>
 						<linkit:generator xmlns:linkit="http://www.link.it/project_generator">
-							<linkit:sql-id-mapping object-name="Documento" object-type="Documento"
+							<linkit:sql-id-mapping object-name="PdDebitore" object-type="PdDebitore"
 								relationship="reversed"/>
 						</linkit:generator>
 					</xsd:appinfo>
@@ -2225,54 +2320,6 @@
 			<xsd:element name="dataCreazione" type="xsd:dateTime"/>
 			<xsd:element name="dataUltimoAggiornamento" type="xsd:dateTime"/>
 			<xsd:element name="versione" type="xsd:long"/>
-		</xsd:sequence>
-	</xsd:complexType>
-
-	<xsd:element name="SoggettoDebitore" type="SoggettoDebitore"/>
-	<xsd:complexType name="SoggettoDebitore">
-		<xsd:annotation>
-			<xsd:appinfo>
-				<linkit:generator xmlns:linkit="http://www.link.it/project_generator">
-					<linkit:interface crud="true"/>
-					<linkit:sql-table-mapping generate-sql="true" name="soggetti_debitori"
-						on-delete-cascade="false">
-						<linkit:sql-table-constraint foreign-key="fk_sgd"/>
-						<linkit:sql-table-unique>
-							<linkit:sql-table-unique-column name="id_documento"/>
-							<linkit:sql-table-unique-field name="ordine"/>
-						</linkit:sql-table-unique>
-						<linkit:sql-table-index name="idx_sgd_identificativo">
-							<linkit:sql-table-index-field name="identificativo"/>
-						</linkit:sql-table-index>
-					</linkit:sql-table-mapping>
-				</linkit:generator>
-			</xsd:appinfo>
-		</xsd:annotation>
-		<xsd:sequence>
-			<!-- Soggetto debitore di una posizione debitoria, modello v3 di
-			     govpay-common-pendenze (Issue #901). -->
-			<xsd:element name="idDocumento" type="id-documento">
-				<xsd:annotation>
-					<xsd:appinfo>
-						<linkit:generator xmlns:linkit="http://www.link.it/project_generator">
-							<linkit:sql-id-mapping object-name="Documento" object-type="Documento"
-								relationship="reversed"/>
-						</linkit:generator>
-					</xsd:appinfo>
-				</xsd:annotation>
-			</xsd:element>
-			<xsd:element name="ordine" type="xsd:int"/>
-			<xsd:element name="tipo" type="String1"/>
-			<xsd:element name="identificativo" type="String35"/>
-			<xsd:element name="anagrafica" type="String70" minOccurs="0"/>
-			<xsd:element name="indirizzo" type="String70" minOccurs="0"/>
-			<xsd:element name="civico" type="String16" minOccurs="0"/>
-			<xsd:element name="cap" type="String16" minOccurs="0"/>
-			<xsd:element name="localita" type="String35" minOccurs="0"/>
-			<xsd:element name="provincia" type="String35" minOccurs="0"/>
-			<xsd:element name="nazione" type="String2" minOccurs="0"/>
-			<xsd:element name="email" type="String256" minOccurs="0"/>
-			<xsd:element name="cellulare" type="String35" minOccurs="0"/>
 		</xsd:sequence>
 	</xsd:complexType>
 

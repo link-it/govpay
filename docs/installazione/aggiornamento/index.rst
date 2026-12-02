@@ -197,10 +197,12 @@ Aggiornamento da versioni precedenti la 3.11
 
 La versione 3.11.0 introduce nel database il modello delle posizioni debitorie
 dell'API v3: ogni pendenza appartiene a una posizione debitoria (tabella
-``documenti``), che ha una o più opzioni di pagamento (``opzioni_pagamento``),
-cioè una soluzione unica, un piano rateale o una soluzione unica entro, oltre
-una soglia, ridotta o scontata, e uno o più soggetti debitori
-(``soggetti_debitori``).
+``documenti``), che ha uno o più debitori (``debitori``, collegati alla
+posizione da ``pd_debitori``). Ogni debitore ha le proprie opzioni di pagamento
+(``opzioni_pagamento``), cioè una soluzione unica, un piano rateale o una
+soluzione unica entro, oltre una soglia, ridotta o scontata. Le opzioni di una
+posizione sono alternative fra loro: pagata un'opzione, le altre, di qualunque
+debitore, vengono annullate.
 
 Le API v2 continuano a funzionare sugli stessi dati e restano disponibili per
 retrocompatibilità.
@@ -221,9 +223,14 @@ Oltre alle tabelle e alle colonne nuove, la patch ``3.11.0.sql`` porta i dati
 esistenti nel nuovo modello:
 
 - ogni pendenza senza posizione debitoria ne riceve una, con codice
-  ``MIGR-<id della pendenza>`` e la causale come descrizione;
-- per ogni posizione vengono create le opzioni di pagamento, ricavate dal codice
-  rata delle pendenze:
+  ``MIGR-<id della pendenza>``, la causale come descrizione e l'unità operativa
+  e le date della pendenza; se la causale manca o non è leggibile, la
+  descrizione è il codice della pendenza;
+- le pendenze di una posizione si raggruppano per debitore (codice fiscale o
+  partita IVA, senza distinzione fra maiuscole e minuscole): ogni debitore
+  diventa un debitore della posizione, nell'ordine in cui compare;
+- per ogni debitore vengono create le opzioni di pagamento, ricavate dal codice
+  rata delle sue pendenze:
 
   - tutte senza codice rata: una soluzione unica;
   - codici rata numerici e distinti: un piano rateale;
@@ -231,26 +238,48 @@ esistenti nel nuovo modello:
     ``SCONTATO``): un'opzione per ciascuna pendenza;
 
 - lo stato di ogni opzione (disponibile, attivata o annullata) deriva da quello
-  delle sue pendenze;
-- il debitore della pendenza diventa il primo soggetto debitore della posizione.
+  delle sue pendenze; se in una posizione un'opzione risulta pagata, le opzioni
+  ancora disponibili, di qualunque debitore, vengono annullate insieme alle loro
+  pendenze;
+- la posizione riceve dalle sue pendenze le date di creazione e di ultimo
+  aggiornamento, la data di pubblicazione (la più tarda) e l'unità operativa,
+  se è la stessa per tutte le pendenze;
+- le date di comunicazione all'Archivio Centralizzato Avvisi (ACA) della
+  posizione non vengono valorizzate: vanno decise con la migrazione di
+  govpay-aca-batch, e finché restano vuote la posizione non viene inviata.
 
 Su installazioni con molte pendenze la patch può richiedere un tempo
 apprezzabile: va considerato nel pianificare la finestra di aggiornamento.
 
-I casi che non si possono migrare non bloccano l'aggiornamento: restano come
-sono e vengono elencati nella tabella ``migrazione_v3_scarti``, con il motivo:
+I casi che non si possono migrare, o che vanno controllati, non bloccano
+l'aggiornamento: vengono elencati nella tabella ``migrazione_v3_scarti``, con il
+motivo. In fondo all'esecuzione la patch riporta quanti casi ci sono per
+ciascun motivo.
 
 +------------------------------+------------------------------------------------------------+
 | Motivo                       | Significato                                                |
 +==============================+============================================================+
-| CAUSALE_NON_DECODIFICABILE   | la causale della pendenza non è in un formato leggibile    |
+| CAUSALE_NON_DECODIFICABILE   | la causale della pendenza non è in un formato leggibile:   |
+|                              | la posizione è creata, con il codice della pendenza come   |
+|                              | descrizione                                                |
 +------------------------------+------------------------------------------------------------+
-| COLLISIONE_COD_DOCUMENTO     | il codice ``MIGR-<id>`` è già usato da un'altra posizione  |
+| COLLISIONE_COD_DOCUMENTO     | il codice ``MIGR-<id>`` è già usato da un'altra posizione: |
+|                              | la pendenza non è migrata                                  |
 +------------------------------+------------------------------------------------------------+
-| DEBITORI_INCOERENTI          | le pendenze della stessa posizione hanno debitori diversi  |
+| DEBITORE_ASSENTE             | la pendenza non ha il codice fiscale del debitore: non è   |
+|                              | migrata                                                    |
 +------------------------------+------------------------------------------------------------+
-| COD_RATA_ANOMALO             | i codici rata delle pendenze della posizione non rientrano |
-|                              | in nessuno dei casi previsti                               |
+| COD_RATA_ANOMALO             | i codici rata delle pendenze di un debitore non rientrano  |
+|                              | in nessuno dei casi previsti: non sono migrate             |
++------------------------------+------------------------------------------------------------+
+| NON_COLLEGABILE              | pendenza aggiunta dalle API v2 a un debitore già migrato,  |
+|                              | che non si può collegare con certezza a una sua opzione    |
++------------------------------+------------------------------------------------------------+
+| UO_DISCORDANTE               | le pendenze della posizione hanno unità operative diverse: |
+|                              | la posizione è migrata senza unità operativa, da assegnare |
+|                              | a mano                                                     |
++------------------------------+------------------------------------------------------------+
+| DEBITORE_SENZA_OPZIONI       | un debitore della posizione non ha opzioni di pagamento    |
 +------------------------------+------------------------------------------------------------+
 
 Dopo l'aggiornamento:
@@ -260,7 +289,7 @@ Dopo l'aggiornamento:
 3. rieseguire la patch ``3.11.0.sql``.
 
 La patch è rieseguibile: le strutture già presenti non vengono ricreate, e la
-migrazione considera solo le posizioni non ancora migrate. A ogni esecuzione la
+migrazione considera solo le pendenze non ancora migrate. A ogni esecuzione la
 tabella degli scarti viene svuotata e riempita di nuovo.
 
 A bonifica conclusa la tabella degli scarti non serve più e si elimina:
@@ -277,9 +306,11 @@ le API v2 continuano a creare e aggiornare pendenze senza aggiornare le opzioni
 di pagamento. Al momento del passaggio va quindi eseguito, una volta, lo script
 di riallineamento. Lo script:
 
-- collega alle posizioni già migrate le pendenze aggiunte nel frattempo, quando
-  l'opzione a cui appartengono è univoca;
-- aggiorna lo stato delle opzioni e le date delle posizioni migrate;
+- collega a un debitore già migrato le pendenze aggiunte nel frattempo, quando
+  l'opzione del debitore a cui appartengono è univoca: una rata nuova di un
+  piano rateale o una pendenza senza rata di una soluzione unica;
+- aggiorna lo stato delle opzioni e la data di ultimo aggiornamento delle
+  posizioni migrate;
 - migra le pendenze create dopo l'aggiornamento, con le stesse regole della
   patch.
 

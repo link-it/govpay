@@ -537,8 +537,6 @@ CREATE TABLE documenti
 	descrizione VARCHAR(1024) NOT NULL,
 	id_unita_operativa BIGINT,
 	data_pubblicazione DATE,
-	notifica_send BIT NOT NULL DEFAULT 0,
-	nav_notifica VARCHAR(18),
 	data_ultima_modifica_aca DATETIME2,
 	data_ultima_comunicazione_aca DATETIME2,
 	data_creazione DATETIME2 NOT NULL DEFAULT CURRENT_TIMESTAMP,
@@ -565,36 +563,8 @@ CREATE INDEX idx_doc_app_data_creaz ON documenti (id_applicazione,data_creazione
 
 
 
-CREATE TABLE opzioni_pagamento
+CREATE TABLE debitori
 (
-	id_opzione_pagamento UNIQUEIDENTIFIER NOT NULL,
-	tipologia VARCHAR(35) NOT NULL,
-	giorni INT,
-	stato VARCHAR(35) NOT NULL,
-	data_inizio_validita DATE,
-	data_scadenza DATE,
-	data_creazione DATETIME2 NOT NULL,
-	data_ultimo_aggiornamento DATETIME2 NOT NULL,
-	versione BIGINT NOT NULL,
-	-- fk/pk columns
-	id BIGINT IDENTITY,
-	id_documento BIGINT NOT NULL,
-	-- unique constraints
-	CONSTRAINT unique_opzioni_pagamento_1 UNIQUE (id_opzione_pagamento),
-	-- fk/pk keys constraints
-	CONSTRAINT fk_opz_id_documento FOREIGN KEY (id_documento) REFERENCES documenti(id),
-	CONSTRAINT pk_opzioni_pagamento PRIMARY KEY (id)
-);
-
--- index
-CREATE INDEX idx_opz_id_documento ON opzioni_pagamento (id_documento);
-
-
-
-
-CREATE TABLE soggetti_debitori
-(
-	ordine INT NOT NULL,
 	tipo VARCHAR(1) NOT NULL,
 	identificativo VARCHAR(35) NOT NULL,
 	anagrafica VARCHAR(70),
@@ -608,16 +578,61 @@ CREATE TABLE soggetti_debitori
 	cellulare VARCHAR(35),
 	-- fk/pk columns
 	id BIGINT IDENTITY,
-	id_documento BIGINT NOT NULL,
-	-- unique constraints
-	CONSTRAINT unique_soggetti_debitori_1 UNIQUE (id_documento,ordine),
 	-- fk/pk keys constraints
-	CONSTRAINT fk_sgd_id_documento FOREIGN KEY (id_documento) REFERENCES documenti(id),
-	CONSTRAINT pk_soggetti_debitori PRIMARY KEY (id)
+	CONSTRAINT pk_debitori PRIMARY KEY (id)
 );
 
 -- index
-CREATE INDEX idx_sgd_identificativo ON soggetti_debitori (identificativo);
+CREATE INDEX idx_deb_identificativo ON debitori (identificativo);
+
+
+
+
+CREATE TABLE pd_debitori
+(
+	posizione INT NOT NULL,
+	data_rimozione DATETIME2,
+	-- fk/pk columns
+	id BIGINT IDENTITY,
+	id_documento BIGINT NOT NULL,
+	id_debitore BIGINT NOT NULL,
+	-- unique constraints
+	CONSTRAINT unique_pd_debitori_1 UNIQUE (id_documento,id_debitore),
+	-- fk/pk keys constraints
+	CONSTRAINT fk_pdd_id_documento FOREIGN KEY (id_documento) REFERENCES documenti(id),
+	CONSTRAINT fk_pdd_id_debitore FOREIGN KEY (id_debitore) REFERENCES debitori(id),
+	CONSTRAINT pk_pd_debitori PRIMARY KEY (id)
+);
+
+-- index
+CREATE INDEX idx_pdd_id_debitore ON pd_debitori (id_debitore);
+
+
+
+
+CREATE TABLE opzioni_pagamento
+(
+	id_opzione_pagamento UNIQUEIDENTIFIER NOT NULL,
+	tipologia VARCHAR(35) NOT NULL,
+	giorni INT,
+	stato VARCHAR(35) NOT NULL,
+	data_inizio_validita DATE,
+	data_scadenza DATE,
+	data_creazione DATETIME2 NOT NULL,
+	data_ultimo_aggiornamento DATETIME2 NOT NULL,
+	versione BIGINT NOT NULL,
+	-- fk/pk columns
+	id BIGINT IDENTITY,
+	id_pd_debitore BIGINT NOT NULL,
+	-- unique constraints
+	CONSTRAINT unique_opzioni_pagamento_1 UNIQUE (id_opzione_pagamento),
+	-- fk/pk keys constraints
+	CONSTRAINT fk_opz_id_pd_debitore FOREIGN KEY (id_pd_debitore) REFERENCES pd_debitori(id),
+	CONSTRAINT pk_opzioni_pagamento PRIMARY KEY (id)
+);
+
+-- index
+CREATE INDEX idx_opz_id_pd_debitore ON opzioni_pagamento (id_pd_debitore);
 
 
 

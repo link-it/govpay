@@ -543,8 +543,6 @@ CREATE TABLE documenti
 	descrizione VARCHAR(1024) NOT NULL COMMENT 'Descrizione del documento',
 	id_unita_operativa BIGINT COMMENT 'Identificativo dell\'unita operativa della posizione debitoria',
 	data_pubblicazione DATE COMMENT 'Data di pubblicazione della posizione debitoria',
-	notifica_send BOOLEAN NOT NULL DEFAULT false COMMENT 'Indica se la posizione debitoria va notificata tramite SEND',
-	nav_notifica VARCHAR(18) COMMENT 'Numero avviso della notifica SEND',
 	data_ultima_modifica_aca DATETIME(3) COMMENT 'Data ultima modifica rilevante per l\'ACA',
 	data_ultima_comunicazione_aca DATETIME(3) COMMENT 'Data ultima comunicazione all\'ACA',
 	data_creazione DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3) COMMENT 'Data di creazione del documento',
@@ -570,36 +568,8 @@ CREATE INDEX idx_doc_app_data_creaz ON documenti (id_applicazione,data_creazione
 
 
 
-CREATE TABLE opzioni_pagamento
+CREATE TABLE debitori
 (
-	id_opzione_pagamento BINARY(16) NOT NULL COMMENT 'Identificativo UUID dell\'opzione di pagamento',
-	tipologia VARCHAR(35) NOT NULL COMMENT 'Tipologia dell\'opzione di pagamento',
-	giorni INT COMMENT 'Giorni per le tipologie SOLUZIONE_UNICA_ENTRO e SOLUZIONE_UNICA_OLTRE',
-	stato VARCHAR(35) NOT NULL COMMENT 'Stato dell\'opzione di pagamento',
-	data_inizio_validita DATE COMMENT 'Data di inizio validita\'',
-	data_scadenza DATE COMMENT 'Data di scadenza',
-	data_creazione DATETIME(3) NOT NULL COMMENT 'Data di creazione',
-	data_ultimo_aggiornamento DATETIME(3) NOT NULL COMMENT 'Data di ultimo aggiornamento',
-	versione BIGINT NOT NULL COMMENT 'Versione per il lock ottimistico di govpay-common-pendenze',
-	-- fk/pk columns
-	id BIGINT AUTO_INCREMENT COMMENT 'Identificativo fisico',
-	id_documento BIGINT NOT NULL COMMENT 'Riferimento alla posizione debitoria',
-	-- unique constraints
-	CONSTRAINT unique_opzioni_pagamento_1 UNIQUE (id_opzione_pagamento),
-	-- fk/pk keys constraints
-	CONSTRAINT fk_opz_id_documento FOREIGN KEY (id_documento) REFERENCES documenti(id),
-	CONSTRAINT pk_opzioni_pagamento PRIMARY KEY (id)
-)ENGINE INNODB CHARACTER SET latin1 COLLATE latin1_general_cs COMMENT 'Opzioni di pagamento delle posizioni debitorie';
-
--- index
-CREATE INDEX idx_opz_id_documento ON opzioni_pagamento (id_documento);
-
-
-
-
-CREATE TABLE soggetti_debitori
-(
-	ordine INT NOT NULL COMMENT 'Posizione del soggetto nella posizione debitoria',
 	tipo VARCHAR(1) NOT NULL COMMENT 'Tipo soggetto, persona fisica (F) o giuridica (G)',
 	identificativo VARCHAR(35) NOT NULL COMMENT 'Codice fiscale o partita iva del soggetto',
 	anagrafica VARCHAR(70) COMMENT 'Nome e cognome o ragione sociale',
@@ -613,16 +583,61 @@ CREATE TABLE soggetti_debitori
 	cellulare VARCHAR(35) COMMENT 'Numero di cellulare',
 	-- fk/pk columns
 	id BIGINT AUTO_INCREMENT COMMENT 'Identificativo fisico',
-	id_documento BIGINT NOT NULL COMMENT 'Riferimento alla posizione debitoria',
-	-- unique constraints
-	CONSTRAINT unique_soggetti_debitori_1 UNIQUE (id_documento,ordine),
 	-- fk/pk keys constraints
-	CONSTRAINT fk_sgd_id_documento FOREIGN KEY (id_documento) REFERENCES documenti(id),
-	CONSTRAINT pk_soggetti_debitori PRIMARY KEY (id)
-)ENGINE INNODB CHARACTER SET latin1 COLLATE latin1_general_cs COMMENT 'Soggetti debitori delle posizioni debitorie';
+	CONSTRAINT pk_debitori PRIMARY KEY (id)
+)ENGINE INNODB CHARACTER SET latin1 COLLATE latin1_general_cs COMMENT 'Debitori delle posizioni debitorie, una riga per ogni legame con una posizione';
 
 -- index
-CREATE INDEX idx_sgd_identificativo ON soggetti_debitori (identificativo);
+CREATE INDEX idx_deb_identificativo ON debitori (identificativo);
+
+
+
+
+CREATE TABLE pd_debitori
+(
+	posizione INT NOT NULL COMMENT 'Ordine del debitore nella posizione debitoria',
+	data_rimozione DATETIME(3) COMMENT 'Data della rimozione logica del debitore',
+	-- fk/pk columns
+	id BIGINT AUTO_INCREMENT COMMENT 'Identificativo fisico',
+	id_documento BIGINT NOT NULL COMMENT 'Riferimento alla posizione debitoria',
+	id_debitore BIGINT NOT NULL COMMENT 'Riferimento al debitore',
+	-- unique constraints
+	CONSTRAINT unique_pd_debitori_1 UNIQUE (id_documento,id_debitore),
+	-- fk/pk keys constraints
+	CONSTRAINT fk_pdd_id_documento FOREIGN KEY (id_documento) REFERENCES documenti(id),
+	CONSTRAINT fk_pdd_id_debitore FOREIGN KEY (id_debitore) REFERENCES debitori(id),
+	CONSTRAINT pk_pd_debitori PRIMARY KEY (id)
+)ENGINE INNODB CHARACTER SET latin1 COLLATE latin1_general_cs COMMENT 'Debitori delle posizioni debitorie, a cui si agganciano le opzioni di pagamento';
+
+-- index
+CREATE INDEX idx_pdd_id_debitore ON pd_debitori (id_debitore);
+
+
+
+
+CREATE TABLE opzioni_pagamento
+(
+	id_opzione_pagamento BINARY(16) NOT NULL COMMENT 'Identificativo UUID dell\'opzione di pagamento',
+	tipologia VARCHAR(35) NOT NULL COMMENT 'Tipologia dell\'opzione di pagamento',
+	giorni INT COMMENT 'Giorni per le tipologie SOLUZIONE_UNICA_ENTRO e SOLUZIONE_UNICA_OLTRE',
+	stato VARCHAR(35) NOT NULL COMMENT 'Stato dell\'opzione di pagamento',
+	data_inizio_validita DATE COMMENT 'Data di inizio validita\'',
+	data_scadenza DATE COMMENT 'Data di scadenza',
+	data_creazione DATETIME(3) NOT NULL COMMENT 'Data di creazione',
+	data_ultimo_aggiornamento DATETIME(3) NOT NULL COMMENT 'Data di ultimo aggiornamento',
+	versione BIGINT NOT NULL COMMENT 'Versione per il lock ottimistico di govpay-common-pendenze',
+	-- fk/pk columns
+	id BIGINT AUTO_INCREMENT COMMENT 'Identificativo fisico',
+	id_pd_debitore BIGINT NOT NULL COMMENT 'Riferimento al debitore della posizione debitoria',
+	-- unique constraints
+	CONSTRAINT unique_opzioni_pagamento_1 UNIQUE (id_opzione_pagamento),
+	-- fk/pk keys constraints
+	CONSTRAINT fk_opz_id_pd_debitore FOREIGN KEY (id_pd_debitore) REFERENCES pd_debitori(id),
+	CONSTRAINT pk_opzioni_pagamento PRIMARY KEY (id)
+)ENGINE INNODB CHARACTER SET latin1 COLLATE latin1_general_cs COMMENT 'Opzioni di pagamento delle posizioni debitorie';
+
+-- index
+CREATE INDEX idx_opz_id_pd_debitore ON opzioni_pagamento (id_pd_debitore);
 
 
 

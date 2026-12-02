@@ -393,14 +393,26 @@ qui che l'installazione sia davvero a quella versione.
 La patch `patch/3.11.0.sql` di ogni dialetto, oltre a creare le tabelle e le
 colonne del modello v3 delle posizioni debitorie (Issue #901), migra i dati v2:
 la sezione che inizia con il marcatore `-- Migrazione dei dati al modello v3`
-segue le regole degli script `migrazione/05` e `06` di govpay-common-pendenze,
-piu' i soggetti debitori e le colonne nuove di `documenti`. I casi non migrabili
+segue le regole degli script `migrazione/05` e `06` di govpay-common-pendenze:
+le pendenze di un documento si raggruppano per debitore, e ogni debitore ha una
+riga in `debitori`, una in `pd_debitori` e le proprie opzioni di pagamento. Le
+date ACA di `documenti` non si migrano. I casi non migrabili, o da controllare,
 finiscono in `migrazione_v3_scarti`, che non e' in `gov_pay.sql` e si elimina a
-bonifica conclusa. La patch e' rieseguibile.
+bonifica conclusa; in fondo la patch riporta quanti sono per motivo. La patch e'
+rieseguibile.
+
+Le colonne `data_creazione` e `data_ultimo_aggiornamento` di `documenti` nascono
+nella patch con il valore `1970-01-01` sulle righe esistenti, che la migrazione
+sostituisce con le date dei versamenti; subito dopo il DEFAULT diventa
+`CURRENT_TIMESTAMP`, come in `gov_pay.sql`.
+
+Su HSQL la migrazione termina con un `COMMIT`: SqlTool, senza, annulla le
+modifiche a fine script.
 
 Al passaggio all'API v3 si esegue `<dialetto>/migrazione/riallineamento-v3.sql`,
-che recupera le modifiche fatte dalle API v2 dopo l'aggiornamento e poi ripete
-la stessa sezione di migrazione. La sezione e' scritta due volte, nella patch e
+che recupera le modifiche fatte dalle API v2 dopo l'aggiornamento (pendenze
+aggiunte a un debitore gia' migrato, stato delle opzioni) e poi ripete la stessa
+sezione di migrazione. La sezione e' scritta due volte, nella patch e
 nel riallineamento: si modifica nella patch e si ricopia, dal marcatore fino
 alla fine del file. `check-riallineamento-v3.sh` verifica che le due copie
 coincidano nei 5 dialetti:
