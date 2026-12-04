@@ -22,7 +22,7 @@ Scenario: Eventi verifica pendenza annullata
 
 * def backofficeBaseurl = getGovPayApiBaseUrl({api: 'backoffice', versione: 'v1', autenticazione: 'basic'})
 
-* call sleep(500)
+* call sleep 500
 
 Given url backofficeBaseurl
 And path '/eventi'
@@ -110,7 +110,7 @@ Scenario: Evento verifica pendenza scaduta
 
 * def backofficeBaseurl = getGovPayApiBaseUrl({api: 'backoffice', versione: 'v1', autenticazione: 'basic'})
 
-* call sleep(500)
+* call sleep 500
 
 Given url backofficeBaseurl
 And path '/eventi'
@@ -191,7 +191,7 @@ Scenario: Evento verifica pendenza sconosciuta
 
 * def backofficeBaseurl = getGovPayApiBaseUrl({api: 'backoffice', versione: 'v1', autenticazione: 'basic'})
 
-* call sleep(500)
+* call sleep 500
 
 Given url backofficeBaseurl
 And path '/eventi'
@@ -276,7 +276,7 @@ Scenario: Evento verifica pendenza
 
 * def backofficeBaseurl = getGovPayApiBaseUrl({api: 'backoffice', versione: 'v1', autenticazione: 'basic'})
 
-* call sleep(500)
+* call sleep 500
 
 Given url backofficeBaseurl
 And path '/eventi'

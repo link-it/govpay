@@ -9,7 +9,7 @@ Background:
 * callonce read('classpath:utils/nodo-genera-rendicontazioni.feature')
 * callonce read('classpath:utils/govpay-op-acquisisci-rendicontazioni.feature')
 
-* callonce sleep(10000)
+* callonce read('classpath:utils/pausa.feature') { millisecondi: 10000 }
 
 * def ragioneriaBaseurl = getGovPayApiBaseUrl({api: 'ragioneria', versione: 'v3', autenticazione: 'basic'})
 * def basicAutenticationHeader = getBasicAuthenticationHeader( { username: idA2A, password: pwdA2A } )
@@ -33,7 +33,7 @@ Scenario: Riconciliazione cumulativa
 
 * call read('classpath:utils/govpay-op-acquisisci-rendicontazioni.feature')
 
-* call sleep(10000)
+* call sleep 10000
 
 * def basicAutenticationHeader = getBasicAuthenticationHeader( { username: idA2A, password: pwdA2A } )
 
@@ -49,7 +49,7 @@ Then status 202
 * def riconciliazioneLocation = responseHeaders['Location'][0]
 
 # Attesa batch elaborazione rendicontazioni
-* call sleep(10000)
+* call sleep 10000
 
 Given url ragioneriaBaseurl
 And path riconciliazioneLocation
@@ -77,7 +77,7 @@ Scenario: Idempotenza riconciliazione cumulativa
 
 * call read('classpath:utils/govpay-op-acquisisci-rendicontazioni.feature')
 
-* call sleep(10000)
+* call sleep 10000
 
 * def basicAutenticationHeader = getBasicAuthenticationHeader( { username: idA2A, password: pwdA2A } )
 
@@ -93,7 +93,7 @@ Then status 202
 * def riconciliazioneLocation = responseHeaders['Location'][0]
 
 # Attesa batch elaborazione rendicontazioni
-* call sleep(10000)
+* call sleep 10000
 
 Given url ragioneriaBaseurl
 And path riconciliazioneLocation
@@ -132,7 +132,7 @@ Scenario: Riconciliazione cumulativa con IDFlusso
 
 * call read('classpath:utils/govpay-op-acquisisci-rendicontazioni.feature')
 
-* call sleep(10000)
+* call sleep 10000
 
 * def basicAutenticationHeader = getBasicAuthenticationHeader( { username: idA2A, password: pwdA2A } )
 
@@ -149,7 +149,7 @@ Then status 202
 * def riconciliazioneLocation = responseHeaders['Location'][0]
 
 # Attesa batch elaborazione rendicontazioni
-* call sleep(10000)
+* call sleep 10000
 
 Given url ragioneriaBaseurl
 And path riconciliazioneLocation
@@ -191,7 +191,7 @@ Then status 202
 * def riconciliazioneLocation = responseHeaders['Location'][0]
 
 # Attesa batch elaborazione rendicontazioni
-* call sleep(10000)
+* call sleep 10000
 
 Given url ragioneriaBaseurl
 And path riconciliazioneLocation
@@ -202,12 +202,12 @@ And match response == read('msg/riconciliazione-cumulativa-idflusso-errore-respo
 And match response.descrizioneStato == '#("Flusso rendicontazione non trovato.: L\'identificativo "+ idFlussoRendicontazione +" estratto dalla causale di incasso non identifica alcun flusso di rendicontazione")'
 
 # Attesa batch elaborazione rendicontazioni
-* call sleep(10000)
+* call sleep 10000
 
 * call read('classpath:utils/govpay-op-acquisisci-rendicontazioni.feature')
 
 # Attesa elaborazione flussi di rendicontazione acquisiti
-* call sleep(10000)
+* call sleep 10000
 
 * def basicAutenticationHeader = getBasicAuthenticationHeader( { username: idA2A, password: pwdA2A } )
 
@@ -221,7 +221,7 @@ Then status 202
 * def riconciliazioneLocation = responseHeaders['Location'][0]
 
 # Attesa batch elaborazione rendicontazioni
-* call sleep(10000)
+* call sleep 10000
 
 Given url ragioneriaBaseurl
 And path riconciliazioneLocation

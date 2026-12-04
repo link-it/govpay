@@ -39,7 +39,7 @@ Scenario: Caricamento pendenze
 * call read('classpath:utils/api/v1/pendenze/caricamento-pendenza-generico.feature')
 
 * def dataInizio = getDateTime()
-* call sleep(1000)
+* call sleep 1000
 
 # idPendenza_Rossi_DOM1_SEGRETERIA_NONESEGUITO_idA2A
 
@@ -268,7 +268,7 @@ Scenario: Caricamento pendenze
 
 
 * def dataFine = getDateTime()
-* call sleep(1000)
+* call sleep 1000
 
 # rilassamento
 * def idDominioPendenza = idDominio_2

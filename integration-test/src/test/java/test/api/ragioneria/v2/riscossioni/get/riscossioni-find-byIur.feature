@@ -149,7 +149,7 @@ Then status 201
 
 * call read('classpath:utils/pa-notifica-terminazione.feature')
 
-* call sleep(3000)
+* call sleep 3000
 
 * def dataEnd = getDateTime()
 

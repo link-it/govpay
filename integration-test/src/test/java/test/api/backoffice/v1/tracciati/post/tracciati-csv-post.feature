@@ -601,7 +601,7 @@ Then status 200
 * call read('classpath:configurazione/v1/operazioni-resetCache.feature')
 
 * def idPendenza = getCurrentTimeMillis()
-* call sleep(200)
+* call sleep 200
 * def idPendenza2 = getCurrentTimeMillis()
 
 * def tracciato = karate.readAsString('classpath:test/api/backoffice/v1/tracciati/post/msg/tracciato-pendenze-multipendenza.csv')
@@ -694,7 +694,7 @@ Then status 200
 * call read('classpath:configurazione/v1/operazioni-resetCache.feature')
 
 * def idPendenza = getCurrentTimeMillis()
-* call sleep(200)
+* call sleep 200
 * def idPendenza2 = getCurrentTimeMillis()
 
 * def tracciato = karate.readAsString('classpath:test/api/backoffice/v1/tracciati/post/msg/tracciato-pendenze-multipendenza.csv')

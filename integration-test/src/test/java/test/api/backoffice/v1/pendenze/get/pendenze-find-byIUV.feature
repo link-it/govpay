@@ -41,12 +41,12 @@ And match response ==
 Scenario: Ricerca pendenze operatore filtrato per numero avviso parziale
 
 * def dataInizio = getDateTime()
-* call sleep(1000)
+* call sleep 1000
 * call read('classpath:utils/api/v1/pendenze/caricamento-pendenza-generico.feature')
 * def numeroAvviso1 = numeroAvviso 
 * def idPendenza1 = idPendenza 
 * call read('classpath:utils/api/v1/pendenze/caricamento-pendenza-generico.feature')
-* call sleep(1000)
+* call sleep 1000
 * def dataFine = getDateTime()
 
 * def numeroAvviso1 = numeroAvviso 

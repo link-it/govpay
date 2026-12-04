@@ -13,12 +13,12 @@ Background:
 * call read('classpath:utils/api/v1/pendenze/caricamento-pendenza-generico.feature')
 * def idPendenzaI = idPendenza 
 * def dataInizio = getDateTime()
-* call sleep(1000)
+* call sleep 1000
 * call read('classpath:utils/api/v1/pendenze/caricamento-pendenza-generico.feature')
 * def idPendenza1 = idPendenza 
 * call read('classpath:utils/api/v1/pendenze/caricamento-pendenza-generico.feature')
 * def idPendenza2 = idPendenza 
-* call sleep(1000)
+* call sleep 1000
 * def dataFine = getDateTime()
 * call read('classpath:utils/api/v1/pendenze/caricamento-pendenza-generico.feature')
 * def idPendenzaF = idPendenza

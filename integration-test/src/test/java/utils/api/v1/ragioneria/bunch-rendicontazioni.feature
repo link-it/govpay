@@ -23,9 +23,9 @@ Scenario: Generazione rendicontazioni cumulative
 * call read('classpath:utils/nodo-genera-rendicontazioni.feature')
 * call read('classpath:utils/govpay-op-acquisisci-rendicontazioni.feature')
 
-* call sleep(1000)
+* call sleep 1000
 * def dataInizio = getDateTime()
-* call sleep(1000)
+* call sleep 1000
 
 * def idPendenza = getCurrentTimeMillis()
 * def tipoRicevuta = 'R01'
@@ -149,9 +149,9 @@ Then assert responseStatus == 200
 
 * call read('classpath:utils/govpay-op-acquisisci-rendicontazioni.feature')
 
-* call sleep(1000)
+* call sleep 1000
 * def dataFine = getDateTime()
-* call sleep(1000)
+* call sleep 1000
 
 
 

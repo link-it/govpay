@@ -21,7 +21,7 @@ Scenario: Evento verifica pendenza annullata
 
 * call read('classpath:utils/psp-paVerifyPaymentNotice.feature')
 
-* call sleep(200)
+* call sleep 200
 
 Given url backofficeBaseurl
 And path '/eventi'
@@ -96,7 +96,7 @@ Scenario: Evento verifica pendenza scaduta
 * call read('classpath:utils/pa-prepara-avviso-scaduto.feature')
 * call read('classpath:utils/psp-paVerifyPaymentNotice.feature')
 
-* call sleep(200)
+* call sleep 200
 
 Given url backofficeBaseurl
 And path '/eventi'
@@ -165,7 +165,7 @@ Scenario: Evento verifica pendenza sconosciuta
 
 * call read('classpath:utils/psp-paVerifyPaymentNotice.feature')
 
-* call sleep(200)
+* call sleep 200
 
 Given url backofficeBaseurl
 And path '/eventi'
@@ -237,7 +237,7 @@ Scenario: Evento verifica pendenza
 
 * call read('classpath:utils/psp-paVerifyPaymentNotice.feature')
 
-* call sleep(200)
+* call sleep 200
 
 Given url backofficeBaseurl
 And path '/eventi'
@@ -328,7 +328,7 @@ And param numeroAvviso = numeroAvviso
 And param versione = '2'
 When method get
 
-* call sleep(120200)
+* call sleep 120200
 
 Given url backofficeBaseurl
 And path '/eventi'
@@ -413,7 +413,7 @@ Then assert responseStatus == 200 || responseStatus == 201
 
 * call read('classpath:utils/psp-paVerifyPaymentNotice.feature')
 
-* call sleep(200)
+* call sleep 200
 
 Given url backofficeBaseurl
 And path '/eventi'
@@ -514,7 +514,7 @@ Then status 200
 
 * call read('classpath:utils/psp-paVerifyPaymentNotice.feature')
 
-* call sleep(200)
+* call sleep 200
 
 Given url backofficeBaseurl
 And path '/eventi'

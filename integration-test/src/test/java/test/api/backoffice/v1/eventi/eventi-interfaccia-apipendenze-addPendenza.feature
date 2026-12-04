@@ -22,7 +22,7 @@ Then status 201
 
 * def pendenzaPutResponse = response
 
-* call sleep(200)
+* call sleep 200
 * def backofficeBaseurl = getGovPayApiBaseUrl({api: 'backoffice', versione: 'v1', autenticazione: 'basic'})
 
 Given url backofficeBaseurl
@@ -104,7 +104,7 @@ Then status 400
 
 * def pendenzaPutResponse = response
 
-* call sleep(200)
+* call sleep 200
 * def backofficeBaseurl = getGovPayApiBaseUrl({api: 'backoffice', versione: 'v1', autenticazione: 'basic'})
 
 Given url backofficeBaseurl
@@ -188,7 +188,7 @@ Then status 400
 
 * def pendenzaPutResponse = response
 
-* call sleep(200)
+* call sleep 200
 * def backofficeBaseurl = getGovPayApiBaseUrl({api: 'backoffice', versione: 'v1', autenticazione: 'basic'})
 
 Given url backofficeBaseurl
@@ -283,7 +283,7 @@ Then status 403
 
 * def pendenzaPutResponse = response
 
-* call sleep(200)
+* call sleep 200
 * def backofficeBaseurl = getGovPayApiBaseUrl({api: 'backoffice', versione: 'v1', autenticazione: 'basic'})
 
 Given url backofficeBaseurl
