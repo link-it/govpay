@@ -104,7 +104,8 @@ pipeline {
     }
     stage('test') {
       steps {
-        sh 'cd ./integration-test; JAVA_HOME=/etc/alternatives/jre_1.8.0 /opt/apache-maven-3.6.3/bin/mvn clean test'
+        // Karate 1.x richiede almeno Java 17 (Issue #928)
+        sh 'cd ./integration-test; JAVA_HOME=/usr/lib/jvm/java-21-openjdk /opt/apache-maven-3.6.3/bin/mvn clean test'
       }
       post {
         // Lo smontaggio non sta piu' qui: ZAP e l'analisi di accessibilita'
