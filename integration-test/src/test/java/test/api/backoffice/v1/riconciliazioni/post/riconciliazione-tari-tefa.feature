@@ -90,7 +90,7 @@ Then assert responseStatus == 200 || responseStatus == 201
 
 * call read('classpath:configurazione/v1/operazioni-resetCacheConSleep.feature')
 
-* callonce read('classpath:utils/common-utils.feature')
+# callonce di common-utils.feature gia' alla riga 5: con Karate 1.x ripeterlo ripristina le variabili di quella chiamata e cancella le def successive (pendenzeBaseurl, ...)
 * callonce read('classpath:configurazione/v1/anagrafica.feature')
 * callonce read('classpath:utils/nodo-genera-rendicontazioni.feature')
 * callonce read('classpath:utils/govpay-op-acquisisci-rendicontazioni.feature')

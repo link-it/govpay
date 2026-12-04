@@ -19,6 +19,7 @@ Background:
 * def basicAutenticationHeader = getBasicAuthenticationHeader( { username: govpay_backoffice_user, password: govpay_backoffice_password } )
 * def consoleBaseurl = getGovPayApiBaseUrl({api: 'backoffice', versione: 'v2', autenticazione: 'basic'})
 * def idDominio = '12345678901'
+* configure cookies = null
 
 Scenario: Lettura di una riconciliazione acquisita da flusso
 

@@ -103,6 +103,9 @@ And match response ==
 """ 
 
 Scenario: Ricerca riconciliazioni con un idFlusso non presente
+* def backofficeBaseurl = getGovPayApiBaseUrl({api: 'backoffice', versione: 'v1', autenticazione: 'basic'})
+* def dataFine = getDateTime()
+* def dataInizio = getDateTime()
 
 Given url backofficeBaseurl
 And path '/incassi'

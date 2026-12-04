@@ -29,6 +29,7 @@ function(db, principal) {
   db.update("DELETE FROM utenze WHERE principal = '" + principal + "'");
 }
 """
+* configure cookies = null
 
 Scenario: Aggiunta di un operatore
 

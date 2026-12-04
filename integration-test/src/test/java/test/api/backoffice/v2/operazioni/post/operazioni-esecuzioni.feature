@@ -18,6 +18,7 @@ Background:
 * def basicAutenticationHeader = getBasicAuthenticationHeader( { username: govpay_backoffice_user, password: govpay_backoffice_password } )
 * def consoleBaseurl = getGovPayApiBaseUrl({api: 'backoffice', versione: 'v2', autenticazione: 'basic'})
 * def idOperazione = 'RESET_CACHE'
+* configure cookies = null
 
 Scenario: Richiesta di esecuzione
 

@@ -85,6 +85,7 @@ Then status 200
 * match response.faultBean.description contains 'NumeroAvviso'
 
 Scenario: Caricamento pendenza con contabilita errore validazione importi
+* def pendenza = read('classpath:test/api/pendenza/v1/pendenze/put/msg/pendenza-put_monovoce_definito.json')
 
 * def pendenzaPut = read('classpath:test/api/backoffice/v1/pendenze/put/msg/pendenza-put_monovoce_riferimento_contabilita.json')
 * def pendenzaPutImportoOrig = pendenzaPut.voci[0].importo

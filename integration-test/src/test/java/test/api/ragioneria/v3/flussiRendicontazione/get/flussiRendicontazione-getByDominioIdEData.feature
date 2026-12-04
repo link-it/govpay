@@ -90,6 +90,7 @@ And match response.dataFlusso == dataFlusso
 And match response.rendicontazioni == '#[6]'
 
 Scenario: Test per bug conteggio risultati backoffice
+* def backofficeBaseurl = getGovPayApiBaseUrl({api: 'backoffice', versione: 'v1', autenticazione: 'basic'})
 
 Given url backofficeBaseurl
 And path 'flussiRendicontazione'
