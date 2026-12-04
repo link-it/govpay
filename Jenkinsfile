@@ -115,7 +115,9 @@ pipeline {
             junit 'integration-test/target/surefire-reports/*.xml'
             sh 'tar -cvf ./integration-test/target/surefire-reports.tar ./integration-test/target/surefire-reports/ --transform s#./integration-test/target/##'
             sh 'gzip ./integration-test/target/surefire-reports.tar'
-            archiveArtifacts 'integration-test/target/surefire-reports.tar.gz'
+            // Karate 1.x scrive i report HTML in karate-reports, non piu' in surefire-reports (Issue #928)
+            sh 'tar -czf ./integration-test/target/karate-reports.tar.gz -C ./integration-test/target karate-reports'
+            archiveArtifacts 'integration-test/target/surefire-reports.tar.gz, integration-test/target/karate-reports.tar.gz'
         }
       }
     }
