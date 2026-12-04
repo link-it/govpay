@@ -140,7 +140,7 @@ And match response.risultati[0].iuv == rpt_Verdi_ESEGUITO_DOM1_SEGRETERIA_A2A2.c
 And match response == 
 """
 {
-	numRisultati: 1,
+	numRisultati: 1, maxRisultati: '##number',
 	numPagine: 1,
 	risultatiPerPagina: 25,
 	pagina: 1,

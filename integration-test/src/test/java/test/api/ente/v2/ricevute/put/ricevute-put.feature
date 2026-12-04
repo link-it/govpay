@@ -78,7 +78,7 @@ Then status 200
 And match response == 
 """
 {
-	numRisultati: 2,
+	numRisultati: 2, maxRisultati: '##number',
 	numPagine: '#number',
 	risultatiPerPagina: 25,
 	pagina: 1,
@@ -232,7 +232,7 @@ Then status 200
 And match response == 
 """
 {
-	numRisultati: 2,
+	numRisultati: 2, maxRisultati: '##number',
 	numPagine: '#number',
 	risultatiPerPagina: 25,
 	pagina: 1,
@@ -408,7 +408,7 @@ Then status 200
 And match response == 
 """
 {
-	numRisultati: 1,
+	numRisultati: 1, maxRisultati: '##number',
 	numPagine: '#number',
 	risultatiPerPagina: 25,
 	pagina: 1,
@@ -544,7 +544,7 @@ Then status 200
 And match response == 
 """
 {
-	numRisultati: 1,
+	numRisultati: 1, maxRisultati: '##number',
 	numPagine: '#number',
 	risultatiPerPagina: 25,
 	pagina: 1,
@@ -679,7 +679,7 @@ Then status 200
 And match response == 
 """
 {
-	numRisultati: 1,
+	numRisultati: 1, maxRisultati: '##number',
 	numPagine: '#number',
 	risultatiPerPagina: 25,
 	pagina: 1,

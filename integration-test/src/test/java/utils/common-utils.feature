@@ -64,7 +64,9 @@ Scenario:
   	"""
   	function(dominio, applicazione) {
   		var NumeroAvvisoBuilder = Java.type('utils.java.NumeroAvvisoBuilder');
-  		return NumeroAvvisoBuilder.newNumeroAvviso(dominio.stazione, dominio.auxDigit, dominio.segregationCode, applicazione.codificaAvvisi.codificaIuv);
+  		// GraalJS (Karate 1.x) non converte da solo la stringa del segregationCode ('00') nell'Integer del metodo Java
+  		var segregationCode = dominio.segregationCode == null ? null : parseInt(dominio.segregationCode, 10);
+  		return NumeroAvvisoBuilder.newNumeroAvviso(dominio.stazione, dominio.auxDigit, segregationCode, applicazione.codificaAvvisi.codificaIuv);
 		}
 		"""
 		

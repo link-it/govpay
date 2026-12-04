@@ -12,6 +12,8 @@ function() {
 	}
 	karate.configure('connectTimeout', 20000);
 	karate.configure('readTimeout', 20000);
+	// Karate 1.x: "match each" su una lista vuota fallisce, con Karate 0.9 passava (Issue #928)
+	karate.configure('matchEachEmptyAllowed', true);
 	var protocol = 'http';
 	var servizioNotificaVerificaPort = '8888';
 	var govpayUrl = 'http://localhost:8080';
