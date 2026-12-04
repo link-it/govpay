@@ -48,8 +48,8 @@ And headers {'Content-Type' : 'application/xml'}
 And request paVerifyPaymentNoticeReq
 When method post
 Then status 200
-And match response contains 'PAA_PAGAMENTO_SCONOSCIUTO'
-And match response contains 'Pagamento in attesa risulta sconosciuto'
+And match karate.toString(response) contains 'PAA_PAGAMENTO_SCONOSCIUTO'
+And match karate.toString(response) contains 'Pagamento in attesa risulta sconosciuto'
 
 
 Scenario: Verifica sonda pagoPA con dominio non intermediato
@@ -93,5 +93,5 @@ And headers {'Content-Type' : 'application/xml'}
 And request paVerifyPaymentNoticeReq
 When method post
 Then status 200
-And match response contains 'PAA_PAGAMENTO_SCONOSCIUTO'
-And match response contains 'Pagamento in attesa risulta sconosciuto'
+And match karate.toString(response) contains 'PAA_PAGAMENTO_SCONOSCIUTO'
+And match karate.toString(response) contains 'Pagamento in attesa risulta sconosciuto'
