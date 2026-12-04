@@ -14,7 +14,7 @@ Scenario:
 		function(param) {
 		  var temp = param.username + ':' + param.password;
 		  var Base64 = Java.type('java.util.Base64');
-		  var encoded = Base64.getEncoder().encodeToString(temp.bytes);
+		  var encoded = Base64.getEncoder().encodeToString(new (Java.type('java.lang.String'))(temp).getBytes());
 		  return {'Authorization': 'Basic ' + encoded};
 		}
     """
