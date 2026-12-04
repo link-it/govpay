@@ -27,6 +27,7 @@ Background:
   acl: [ { servizio: 'Pagamenti', autorizzazioni: [ 'R', 'W' ] } ]
 }
 """
+* configure cookies = null
 
 Scenario: Aggiunta di un ruolo
 

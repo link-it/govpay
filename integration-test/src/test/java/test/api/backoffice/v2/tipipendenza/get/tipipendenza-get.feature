@@ -7,6 +7,7 @@ Background:
 * def basicAutenticationHeader = getBasicAuthenticationHeader( { username: govpay_backoffice_user, password: govpay_backoffice_password } )
 * def consoleBaseurl = getGovPayApiBaseUrl({api: 'backoffice', versione: 'v2', autenticazione: 'basic'})
 * def idTipoPendenza = 'LIBERO'
+* configure cookies = null
 
 Scenario: Lettura di un tipo pendenza censito
 

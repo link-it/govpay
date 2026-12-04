@@ -73,6 +73,7 @@ Then status 200
 And match response == response1
 
 Scenario: Riconciliazione singola IUV ISO
+* def riversamentoCumulativo = "false"
 
 * def tipoRicevuta = "R01"
 * def cumulativo = "0"
@@ -97,6 +98,7 @@ Then status 201
 And match response == read('msg/riconciliazione-singola-response.json')
 
 Scenario: Idempotenza riconciliazione singola IUV ISO
+* def riversamentoCumulativo = "false"
 
 * def tipoRicevuta = "R01"
 * def cumulativo = "0"

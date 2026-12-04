@@ -16,6 +16,7 @@ Background:
 * def consoleBaseurl = getGovPayApiBaseUrl({api: 'backoffice', versione: 'v2', autenticazione: 'basic'})
 * def idRuolo = 'RuoloTestV2'
 * def creaRuolo = call read('classpath:utils/api/v2/backoffice/crea-ruolo.feature') { idRuolo: '#(idRuolo)' }
+* configure cookies = null
 
 Scenario Outline: Modifica delle acl di un ruolo (<servizio>)
 

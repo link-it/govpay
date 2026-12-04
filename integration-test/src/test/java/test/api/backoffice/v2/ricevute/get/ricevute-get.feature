@@ -19,6 +19,7 @@ And headers basicAutenticationHeader
 When method get
 Then status 200
 * def presente = response.results[0]
+* configure cookies = null
 
 Scenario: Lettura di una ricevuta
 

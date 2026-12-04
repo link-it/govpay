@@ -19,6 +19,7 @@ Background:
 * def DbUtils = Java.type('utils.java.DbUtils')
 * def db = new DbUtils(govpayDbConfig)
 * def contaAudit = function(azione, id){ return db.readValue("SELECT count(*) FROM gp_audit WHERE tipo_oggetto = '" + azione + "' AND id_oggetto = " + id) }
+* configure cookies = null
 
 Scenario: Dettaglio di un evento
 

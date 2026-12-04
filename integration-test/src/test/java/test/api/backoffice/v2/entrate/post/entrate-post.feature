@@ -25,6 +25,7 @@ Background:
   codiceContabilita: 'CONTAB_V2'
 }
 """
+* configure cookies = null
 
 Scenario: Aggiunta di una entrata
 

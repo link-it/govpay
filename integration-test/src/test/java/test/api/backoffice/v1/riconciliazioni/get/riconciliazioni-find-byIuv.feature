@@ -113,6 +113,9 @@ And match response == read('msg/riconciliazione-cumulativa-idflusso-response.jso
 
 
 Scenario: Ricerca riconciliazioni con uno iuv non presente
+* def backofficeBaseurl = getGovPayApiBaseUrl({api: 'backoffice', versione: 'v1', autenticazione: 'basic'})
+* def dataFine = getDateTime()
+* def dataInizio = getDateTime()
 
 Given url backofficeBaseurl
 And path '/incassi'

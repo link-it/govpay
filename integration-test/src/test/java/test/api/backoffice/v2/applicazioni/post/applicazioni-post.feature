@@ -30,6 +30,7 @@ function(db, idA2A) {
   db.update("DELETE FROM utenze WHERE principal = '" + idA2A + "'");
 }
 """
+* configure cookies = null
 
 Scenario: Aggiunta di una applicazione
 

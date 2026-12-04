@@ -13,6 +13,7 @@ Background:
 * def consoleBaseurl = getGovPayApiBaseUrl({api: 'backoffice', versione: 'v2', autenticazione: 'basic'})
 * def idEntrata = 'ENTRATA_TEST_V2'
 * def creaEntrata = call read('classpath:utils/api/v2/backoffice/crea-entrata.feature') { idEntrata: '#(idEntrata)' }
+* configure cookies = null
 
 Scenario Outline: Modifica di una entrata (<campo>)
 

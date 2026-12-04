@@ -12,6 +12,7 @@ Background:
 * def consoleBaseurl = getGovPayApiBaseUrl({api: 'backoffice', versione: 'v2', autenticazione: 'basic'})
 * def idIntermediario = '11111111113'
 * def idStazione = '11111111113_01'
+* configure cookies = null
 
 Scenario: Elenco paginato delle stazioni
 

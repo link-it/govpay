@@ -14,6 +14,7 @@ Background:
 * def consoleBaseurl = getGovPayApiBaseUrl({api: 'backoffice', versione: 'v2', autenticazione: 'basic'})
 * def idDominio = '99999999997'
 * def creaDominio = call read('classpath:utils/api/v2/backoffice/crea-dominio.feature') { idDominio: '#(idDominio)' }
+* configure cookies = null
 
 Scenario Outline: Lettura del connettore <connettore>
 
