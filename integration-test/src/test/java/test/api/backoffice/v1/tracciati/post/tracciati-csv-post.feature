@@ -907,7 +907,7 @@ And headers basicAutenticationHeader
 When method get
 Then status 200
 And assert responseBytes != null && responseBytes.length > 0
-Then match response contains '#("inserita con esito \'ESEGUITO_OK\': scrittura dell\'esito sul file csv conclusa con con errore.")' 
+Then match response contains ("inserita con esito \'ESEGUITO_OK\': scrittura dell\'esito sul file csv conclusa con con errore.") 
 
 Given url backofficeBaseurl
 And path 'pendenze', 'tracciati', idTracciato, 'stampe'
@@ -1575,7 +1575,7 @@ And headers basicAutenticationHeader
 When method get
 Then status 404
 And match response == { categoria: 'OPERAZIONE', codice: '404000', descrizione: 'Risorsa non trovata', dettaglio: '#notnull' }
-And match response.dettaglio contains '#("La stampa degli avvisi di pagamento non e\' stata richiesta per il tracciato")' 
+And match response.dettaglio contains ("La stampa degli avvisi di pagamento non e\' stata richiesta per il tracciato") 
 
 Given url backofficeBaseurl
 And path 'pendenze', 'tracciati', idTracciato, 'richiesta'

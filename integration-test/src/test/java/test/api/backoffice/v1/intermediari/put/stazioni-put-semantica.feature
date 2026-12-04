@@ -43,4 +43,4 @@ When method put
 Then status 422
 
 * match response == { categoria: 'RICHIESTA', codice: 'SEMANTICA', descrizione: 'Richiesta non valida', dettaglio: '#notnull' }
-* match response.dettaglio contains '#("L\'intermediario " + idIntermediarioNonCensito + " indicato non esiste.")' 
+* match response.dettaglio contains ("L\'intermediario " + idIntermediarioNonCensito + " indicato non esiste.") 
