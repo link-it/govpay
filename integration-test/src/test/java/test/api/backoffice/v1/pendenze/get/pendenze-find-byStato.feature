@@ -29,7 +29,7 @@ Then status 200
 And match response == 
 """
 {
-	numRisultati: 0,
+	numRisultati: 0, maxRisultati: '##number',
 	numPagine: 1,
 	risultatiPerPagina: 25,
 	pagina: 1,
@@ -42,8 +42,8 @@ Scenario: Controllo di sintassi sul valore del filtro per stato
 
 Given url backofficeBaseurl
 And path '/pendenze'
-And param dataDa = dataInizio
-And param dataA = dataFine	
+And param dataDa = getDateTime()
+And param dataA = getDateTime()	
 And param stato = 'STATO_NON_VALIDO' 
 And headers gpAdminBasicAutenticationHeader
 When method get

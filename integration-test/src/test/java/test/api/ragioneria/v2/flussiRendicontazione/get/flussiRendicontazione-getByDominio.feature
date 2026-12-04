@@ -38,7 +38,7 @@ Then status 200
 And match response ==
 """
 {
-	numRisultati: '#notnull',
+	numRisultati: '#notnull', maxRisultati: '##number',
 	numPagine: '#notnull',
 	risultatiPerPagina: '#notnull',
 	pagina: '#notnull',

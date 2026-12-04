@@ -107,7 +107,7 @@ Then status 200
 And match response == 
 """
 {
-	numRisultati: 1,
+	numRisultati: 1, maxRisultati: '##number',
 	numPagine: 1,
 	risultatiPerPagina: 25,
 	pagina: 1,

@@ -169,7 +169,7 @@ Then status 200
 And match response ==
 """
 {
-	numRisultati: 4,
+	numRisultati: 4, maxRisultati: '##number',
 	numPagine: 1,
 	risultatiPerPagina: 25,
 	pagina: 1,
@@ -193,7 +193,7 @@ Then status 200
 And match response ==
 """
 {
-	numRisultati: 8,
+	numRisultati: 8, maxRisultati: '##number',
 	numPagine: 1,
 	risultatiPerPagina: 25,
 	pagina: 1,
@@ -221,7 +221,7 @@ Then status 200
 And match response ==
 """
 {
-	numRisultati: 12,
+	numRisultati: 12, maxRisultati: '##number',
 	numPagine: 1,
 	risultatiPerPagina: 25,
 	pagina: 1,

@@ -24,5 +24,7 @@
    "UUID":"#notnull",
    "voci": "#[]",
    "rpp":"#[]",
-   "pagamenti":"#[]"
+   "pagamenti":"#[]",
+   "dataUltimaModificaAca":"##regex \\d\\d\\d\\d-\\d\\d-\\d\\dT\\d\\d:\\d\\d:\\d\\d.\\d\\d\\d\\+\\d\\d\\d\\d",
+   "sendAbilitato":"##boolean"
 }

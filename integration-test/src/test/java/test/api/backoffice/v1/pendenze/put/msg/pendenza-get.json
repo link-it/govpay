@@ -31,5 +31,7 @@
    "sendDataAggiornamento":"#ignore",
    "voci": "#[]",
    "rpp":"#[]",
-   "pagamenti":"#[]"
+   "pagamenti":"#[]",
+   "allegati":"##[]",
+   "proprieta":"##object"
 }

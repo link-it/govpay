@@ -29,7 +29,7 @@ And match response.risultati[9].idPendenza == '#(""+ idPendenza_Rossi_DOM1_SEGRE
 And match response == 
 """
 {
-	numRisultati: 10,
+	numRisultati: 10, maxRisultati: '##number',
 	numPagine: 1,
 	risultatiPerPagina: 25,
 	pagina: 1,
@@ -58,7 +58,7 @@ And match response.risultati[9].idPendenza == '#(""+ idPendenza_Rossi_DOM1_SEGRE
 And match response == 
 """
 {
-	numRisultati: 10,
+	numRisultati: 10, maxRisultati: '##number',
 	numPagine: 1,
 	risultatiPerPagina: 25,
 	pagina: 1,
