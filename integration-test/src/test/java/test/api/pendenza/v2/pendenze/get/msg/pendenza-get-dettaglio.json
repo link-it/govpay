@@ -22,5 +22,6 @@
    "UUID":"#string",
    "allegati": "##[]",
    "iuvAvviso":"##string", 
-   "iuvPagamento":"##string"
+   "iuvPagamento":"##string",
+  "sendAbilitato": "##boolean"
 }

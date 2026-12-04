@@ -109,7 +109,7 @@ When method put
 Then status 422
 
 * match response == { categoria: 'RICHIESTA', codice: 'SEMANTICA', descrizione: 'Richiesta non valida', dettaglio: '#notnull' }
-* match response.dettaglio contains '#("Il dominio " + idDominioNonCensito + " indicato non esiste.")' 
+* match response.dettaglio contains ("Il dominio " + idDominioNonCensito + " indicato non esiste.") 
 
 
 Scenario: Autorizzazioni alla creazione delle uo
