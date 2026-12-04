@@ -92,6 +92,7 @@ public class Pendenze extends BaseRsServiceV2{
     @POST
     @Path("/{idA2A}/{idPendenza}")
     @Consumes({ "application/json" })
+    @Produces({ "application/json" })
     public Response updatePendenza(@Context UriInfo uriInfo, @Context HttpHeaders httpHeaders, @PathParam("idA2A") String idA2A, @PathParam("idPendenza") String idPendenza, java.io.InputStream is, @QueryParam("stampaAvviso") @DefaultValue(value="false") Boolean stampaAvviso, @QueryParam("data_avvisatura") String dataAvvisatura){
         this.buildContext();
         if(httpHeaders.getRequestHeader("X-HTTP-Method-Override") != null && !httpHeaders.getRequestHeader("X-HTTP-Method-Override").isEmpty() && httpHeaders.getRequestHeader("X-HTTP-Method-Override").get(0).equals("PATCH"))

@@ -98,6 +98,7 @@ public class Pendenze extends BaseRsServiceV1{
     @PATCH
     @Path("/{idA2A}/{idPendenza}")
     @Consumes({ "application/json" })
+    @Produces({ "application/json" })
     public Response updatePendenza(@Context UriInfo uriInfo, @Context HttpHeaders httpHeaders, @PathParam("idA2A") String idA2A, @PathParam("idPendenza") String idPendenza, java.io.InputStream is){
         this.buildContext();
         return this.controller.updatePendenza(this.getUser(), idA2A,  idPendenza, is,true);
