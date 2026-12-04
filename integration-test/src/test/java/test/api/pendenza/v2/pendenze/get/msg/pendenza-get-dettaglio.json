@@ -23,5 +23,6 @@
    "allegati": "##[]",
    "iuvAvviso":"##string", 
    "iuvPagamento":"##string",
-  "sendAbilitato": "##boolean"
+  "sendAbilitato": "##boolean",
+  "proprieta": "##object"
 }
