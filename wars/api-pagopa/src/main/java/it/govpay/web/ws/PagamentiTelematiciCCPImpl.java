@@ -675,7 +675,7 @@ public class PagamentiTelematiciCCPImpl implements PagamentiTelematiciCCP {
 			ctPaymentOptionDescriptionPA.setOptions(stAmountOption );
 			BigDecimal importoTotaleConSend = VersamentoUtils.getImportoTotaleConSend(versamento);
 			ctPaymentOptionDescriptionPA.setAmount(importoTotaleConSend);
-			ctPaymentOptionDescriptionPA.setDetailDescription(versamento.getCausaleVersamento().getSimple());
+			ctPaymentOptionDescriptionPA.setDetailDescription(versamento.getCausaleVersamento() != null ? versamento.getCausaleVersamento().getSimple() : " ");
 			ctPaymentOptionDescriptionPA.setDueDate(DateUtils.toLocalDate(versamento.getDataValidita()));
 			ctPaymentOptionDescriptionPA.setAllCCP(VersamentoUtils.isAllIBANPostali(versamento, configWrapper));
 			paymentList.setPaymentOptionDescription(ctPaymentOptionDescriptionPA);

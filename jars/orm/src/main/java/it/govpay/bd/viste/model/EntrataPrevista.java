@@ -241,11 +241,8 @@ public class EntrataPrevista extends BasicModel implements Comparable<EntrataPre
 	public Causale getCausaleVersamento() {
 		return causaleVersamento;
 	}
-	public void setCausaleVersamento(String causaleVersamentoEncoded) throws UnsupportedEncodingException {
-		if(causaleVersamentoEncoded == null) 
-			this.causaleVersamento = null;
-		else
-			this.causaleVersamento = Versamento.decode(causaleVersamentoEncoded);
+	public void setCausaleVersamento(String causaleVersamento) throws UnsupportedEncodingException {
+		this.causaleVersamento = Versamento.toCausale(causaleVersamento);
 	}
 	public Date getDataScadenza() {
 		return dataScadenza;
