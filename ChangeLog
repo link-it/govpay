@@ -6,6 +6,11 @@
         Documentazione: docs/validazione, requisiti, esecuzione, report della testsuite e forme da usare con Karate 1.x.
         Verifica: pipeline Jenkins sul ramo 928-testsuite-karate-1.x (run 5): 5.571 test, 0 falliti; confronto scenario per scenario con il run 76 di 3.10.x (Karate 0.9) senza scenari mancanti, aggiunti o con esito diverso; copertura del core 44,23% delle linee (run 76 44,43%, ultimi run di 3.10.x tra 43,71% e 44,43%); accessibilita', ZAP, Sonar e raccolta delle evidenze eseguiti.
 
+2026-12-04  Giuliano Pintori <pintori@link.it>
+
+        * Issue #929 Nuovo script di censimento della causale dei versamenti, da lanciare prima della patch 3.10.0 che salva la causale in chiaro: src/main/resources/db/sql/<dialetto>/utility/censimento-causale-versamento.sql nei 5 dialetti (PostgreSQL, Oracle, MySQL/MariaDB, SQL Server, HSQL). Solo letture: set di caratteri della colonna causale_versamento, righe per formato (01, 02, 03, NULL, vuota, in chiaro) con la lunghezza massima, e per il formato 01 i base64 non validi, i byte massimi del testo decodificato e i testi con caratteri che la colonna non puo' rappresentare (non calcolato su HSQL, che non ha una funzione base64).
+        Verifica: schema 3.10 con init.sql e un dataset con un caso per categoria su PostgreSQL 16, MySQL 8.4, MariaDB 11.4, SQL Server 2022, Oracle Free 23 e HSQL 2.7.3: lo script gira senza errori e i conteggi coincidono con quelli attesi in tutti i dialetti.
+
 2026-12-02  Giuliano Pintori <pintori@link.it>
 
         * Issue #901 Schema SQL 3.11.0 riallineato a govpay-common-pendenze dopo link-it/govpay-common-pendenze#26, #30 e #34: ogni debitore della posizione ha le proprie opzioni di pagamento.
