@@ -31,7 +31,7 @@ Scenario: Verifica tutti gli eventi di un Pagamento eseguito dovuto non precaric
 
 # Verifico lo stato della pendenza
 
-* call sleep(10000)
+* call sleep 10000
 
 * call read('classpath:utils/api/v1/backoffice/pendenza-get-dettaglio.feature')
 * match response.stato == 'ESEGUITA'
@@ -40,7 +40,7 @@ Scenario: Verifica tutti gli eventi di un Pagamento eseguito dovuto non precaric
 
 * def backofficeBaseurl = getGovPayApiBaseUrl({api: 'backoffice', versione: 'v1', autenticazione: 'basic'})
 
-* call sleep(200)
+* call sleep 200
 
 Given url backofficeBaseurl
 And path '/eventi'

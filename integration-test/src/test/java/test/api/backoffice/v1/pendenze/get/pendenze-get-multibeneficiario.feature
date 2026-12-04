@@ -124,7 +124,7 @@ And match response == read('classpath:test/api/backoffice/v1/pendenze/put/msg/pe
 
 # Verifico la notifica di terminazione
 
-* call sleep(10000)
+* call sleep 10000
 
 * def ccp = numeroAvviso
 * call read('classpath:utils/pa-notifica-terminazione.feature')
@@ -220,7 +220,7 @@ And match response == read('classpath:test/api/backoffice/v1/pendenze/put/msg/pe
 
 # Verifico la notifica di terminazione
 
-* call sleep(10000)
+* call sleep 10000
 
 * def ccp = numeroAvviso
 * call read('classpath:utils/pa-notifica-terminazione.feature')

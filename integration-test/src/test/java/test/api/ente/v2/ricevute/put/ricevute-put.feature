@@ -64,7 +64,7 @@ Scenario: Verifica tutti gli eventi di un Pagamento eseguito dovuto non precaric
 
 * def backofficeBaseurl = getGovPayApiBaseUrl({api: 'backoffice', versione: 'v1', autenticazione: 'basic'})
 
-* call sleep(200)
+* call sleep 200
 
 Given url backofficeBaseurl
 And path '/eventi'
@@ -218,7 +218,7 @@ Scenario: Verifica tutti gli eventi di un Pagamento eseguito di un dovuto non pr
 
 * def backofficeBaseurl = getGovPayApiBaseUrl({api: 'backoffice', versione: 'v1', autenticazione: 'basic'})
 
-* call sleep(200)
+* call sleep 200
 
 Given url backofficeBaseurl
 And path '/eventi'
@@ -394,7 +394,7 @@ Then status 201
 
 * def backofficeBaseurl = getGovPayApiBaseUrl({api: 'backoffice', versione: 'v1', autenticazione: 'basic'})
 
-* call sleep(200)
+* call sleep 200
 
 Given url backofficeBaseurl
 And path '/eventi'
@@ -530,7 +530,7 @@ Then status 201
 
 * def backofficeBaseurl = getGovPayApiBaseUrl({api: 'backoffice', versione: 'v1', autenticazione: 'basic'})
 
-* call sleep(200)
+* call sleep 200
 
 Given url backofficeBaseurl
 And path '/eventi'
@@ -665,7 +665,7 @@ Then status 201
 
 * def backofficeBaseurl = getGovPayApiBaseUrl({api: 'backoffice', versione: 'v1', autenticazione: 'basic'})
 
-* call sleep(200)
+* call sleep 200
 
 Given url backofficeBaseurl
 And path '/eventi'

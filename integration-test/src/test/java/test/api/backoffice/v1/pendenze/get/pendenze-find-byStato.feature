@@ -7,14 +7,14 @@ Background:
 
 Scenario: Ricerca pendenze operatore filtrato per stato non eseguito
 
-* call sleep(500)
+* call sleep 500
 * def dataInizio = getDateTime()
-* call sleep(500)
+* call sleep 500
 * def idPendenza = getCurrentTimeMillis()
 * def pendenzaPut = read('classpath:test/api/pendenza/v1/pendenze/put/msg/pendenza-put_monovoce_riferimento.json')
 * set pendenzaPut.dataScadenza = '1999-12-31'
 * call read('classpath:utils/pa-carica-avviso.feature')
-* call sleep(500)
+* call sleep 500
 * def dataFine = getDateTime()
 
 Given url backofficeBaseurl

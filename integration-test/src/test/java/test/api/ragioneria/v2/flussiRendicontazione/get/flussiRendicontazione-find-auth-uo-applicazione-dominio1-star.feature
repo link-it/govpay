@@ -10,7 +10,7 @@ Background:
 * def pathServizio = '/flussiRendicontazione'
 * def rendicontazioneSchema = read('msg/rendicontazione.json')
 
-* callonce sleep(10000)
+* callonce read('classpath:utils/pausa.feature') { millisecondi: 10000 }
 
 Scenario Outline: Lettura dettaglio applicazione [<applicazione>] del flusso di rendicontazione [<idFlusso>]
 

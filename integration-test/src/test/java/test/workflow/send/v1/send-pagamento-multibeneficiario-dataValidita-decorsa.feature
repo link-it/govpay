@@ -137,7 +137,7 @@ And match response.voci[1].importo == pendenzaPut.voci[1].importo
 
 # Verifico la notifica di terminazione (ricevuta)
 
-* call sleep(10000)
+* call sleep 10000
 
 * def ccp = numeroAvviso
 * call read('classpath:utils/pa-notifica-terminazione.feature')
@@ -269,7 +269,7 @@ Then assert responseStatus == 200
 
 # Verifico la notifica di terminazione (ricevuta)
 
-* call sleep(10000)
+* call sleep 10000
 
 * def ccp = numeroAvviso
 * call read('classpath:utils/pa-notifica-terminazione.feature')
@@ -365,7 +365,7 @@ Then assert responseStatus == 200
 # la nuova interrogazione restituirebbe la stessa commissione e il riaggiornamento dell'importo
 # non sarebbe osservabile.
 
-* call sleep(5000)
+* call sleep 5000
 
 Given url ndpsym_url + '/pagopa/rs/delivery/v2.3'
 And path 'reset'
@@ -409,7 +409,7 @@ Then assert responseStatus == 200
 
 # Verifico la notifica di terminazione (ricevuta), con gli importi della nuova commissione
 
-* call sleep(10000)
+* call sleep 10000
 
 * def ccp = numeroAvviso
 * call read('classpath:utils/pa-notifica-terminazione.feature')

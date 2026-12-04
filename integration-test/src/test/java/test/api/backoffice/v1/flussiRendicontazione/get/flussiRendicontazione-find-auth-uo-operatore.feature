@@ -5,7 +5,7 @@ Background:
 * callonce read('classpath:utils/api/v1/ragioneria/bunch-rendicontazioni.feature')
 * def rendicontazioneSchema = read('msg/rendicontazione.json')
 
-* callonce sleep(10000)
+* callonce read('classpath:utils/pausa.feature') { millisecondi: 10000 }
 
 Scenario Outline: Lettura dettaglio operatore [<operatore>] del flusso di rendicontazione [<idFlusso>]
 

@@ -41,9 +41,9 @@ Scenario: Pagamento ad iniziativa Ente
 * def idPagamentoAnonimo0 = idCart
 * def idSessionAnonimo0 = idCart
 
-* call sleep(1000)
+* call sleep 1000
 * def dataInizio = getDateTime()
-* call sleep(1000)
+* call sleep 1000
 
 # idPagamentoAnonimo_INCORSO_DOM1_SEGRETERIA: pagamento come anonimo SEGRETERIA, idDominio
 * def tipoRicevuta = "R02"
@@ -409,9 +409,9 @@ Then status 404
 # * def notificaTerminazione_Rossi_NONESEGUITO_DOM2_ENTRATASIOPE_A2A2 = notificaAttivazione
 # * def idMessaggioRichiesta_Rossi_NONESEGUITO_DOM2_ENTRATASIOPE_A2A2 = rptNotificaAttivazione.creditorReferenceId
 
-* call sleep(1000)
+* call sleep 1000
 * def dataFine = getDateTime()
-* call sleep(1000)
+* call sleep 1000
 
 # idPagamentoAnonimo2: pagamento come anonimo SEGRETERIA, idDominio
 * def tipoRicevuta = "R02"

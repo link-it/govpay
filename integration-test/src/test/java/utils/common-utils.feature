@@ -142,6 +142,15 @@ Scenario:
 	function(inputstream){ 
 	  var IOUtils = Java.type('org.apache.commons.io.IOUtils');
 		var Base64 = Java.type('java.util.Base64');
+		// Karate 1.x: read() di un file con estensione non riconosciuta (.ftl, .payload) restituisce
+		// i byte del file, non un InputStream; karate.readAsString restituisce una stringa
+		if (karate.typeOf(inputstream) == 'bytes') {
+			return Base64.getEncoder().encodeToString(inputstream);
+		}
+		if (typeof inputstream === 'string') {
+			var JString = Java.type('java.lang.String');
+			return Base64.getEncoder().encodeToString(new JString(inputstream).getBytes('UTF-8'));
+		}
 		return Base64.getEncoder().encodeToString(IOUtils.toByteArray(inputstream));
 	}
 	"""

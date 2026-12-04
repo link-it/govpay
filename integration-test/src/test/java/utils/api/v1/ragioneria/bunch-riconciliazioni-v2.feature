@@ -12,9 +12,9 @@ Scenario: Rendicontazioni
 * callonce read('classpath:utils/nodo-genera-rendicontazioni.feature')
 * callonce read('classpath:utils/govpay-op-acquisisci-rendicontazioni.feature')
 
-* call sleep(1000)
+* call sleep 1000
 * def dataInizioFR = getDateTime()
-* call sleep(1000)
+* call sleep 1000
 
 * call read('classpath:utils/workflow/modellounico/v1/modellounico-bunch-pagamenti-v3-no-conf.feature')
 
@@ -34,6 +34,6 @@ Then assert responseStatus == 200
 
 * call read('classpath:utils/govpay-op-acquisisci-rendicontazioni.feature')
 
-* call sleep(1000)
+* call sleep 1000
 * def dataFineFR = getDateTime()
-* call sleep(1000)
+* call sleep 1000
