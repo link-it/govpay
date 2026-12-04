@@ -18,7 +18,7 @@
          "importo":"#(importo1)",
          "data":"#regex \\d\\d\\d\\d-\\d\\d-\\d\\d",
          "commissioni":"##number",
-         "vocePendenza": {
+         "vocePendenza": { "descrizione": "##string",
 			"indice":1,
 			"idVocePendenza":"1",
 			"importo": "#(importo1)",
@@ -56,7 +56,7 @@
          "importo":"#(importo2)",
          "data":"#regex \\d\\d\\d\\d-\\d\\d-\\d\\d",
          "commissioni":"##number",
-         "vocePendenza": {
+         "vocePendenza": { "descrizione": "##string",
 			"indice":1,
 			"idVocePendenza":"1",
 			"importo": "#(importo2)",
