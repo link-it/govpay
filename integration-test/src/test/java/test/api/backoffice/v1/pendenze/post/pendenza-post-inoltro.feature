@@ -44,6 +44,9 @@ Scenario: Pendenza da form inoltrata all'applicazione
 * def numeroAvviso = buildNumeroAvviso(dominio, applicazione)
 * def iuv = getIuvFromNumeroAvviso(numeroAvviso)	
 * call read('classpath:utils/pa-prepara-avviso.feature')
+* def pendenza = pendenzaPut
+* def pendenzaV2 = pendenzaPut
+* set pendenzaVerificataV2.pendenza = pendenzaPut
 * def ccp = numeroAvviso
 
 
@@ -84,6 +87,9 @@ Scenario: Pendenza da form inoltrata all'applicazione con indicazione dell'UO
 * def numeroAvviso = buildNumeroAvviso(dominio, applicazione)
 * def iuv = getIuvFromNumeroAvviso(numeroAvviso)	
 * call read('classpath:utils/pa-prepara-avviso.feature')
+* def pendenza = pendenzaPut
+* def pendenzaV2 = pendenzaPut
+* set pendenzaVerificataV2.pendenza = pendenzaPut
 * def ccp = numeroAvviso
 
 * set pendenza.idA2A = idA2A
@@ -128,6 +134,9 @@ Scenario Outline: Pendenza da form inoltrata all'applicazione con <field> non va
 * def numeroAvviso = buildNumeroAvviso(dominio, applicazione)
 * def iuv = getIuvFromNumeroAvviso(numeroAvviso)	
 * call read('classpath:utils/pa-prepara-avviso.feature')
+* def pendenza = pendenzaPut
+* def pendenzaV2 = pendenzaPut
+* set pendenzaVerificataV2.pendenza = pendenzaPut
 * def ccp = numeroAvviso
 * def importo = 100.99
 
@@ -246,6 +255,9 @@ Scenario: Pendenza da form inoltrata all'applicazione con risposta contenente un
 * def numeroAvviso = buildNumeroAvviso(dominio, applicazione)
 * def iuv = getIuvFromNumeroAvviso(numeroAvviso)	
 * call read('classpath:utils/pa-prepara-avviso.feature')
+* def pendenza = pendenzaPut
+* def pendenzaV2 = pendenzaPut
+* set pendenzaVerificataV2.pendenza = pendenzaPut
 * def ccp = numeroAvviso
 #* def importo = 100.99
 
@@ -396,6 +408,9 @@ Scenario: Pendenza da form inoltrata all'applicazione risposta pendenza scaduta
 * def numeroAvviso = buildNumeroAvviso(dominio, applicazione)
 * def iuv = getIuvFromNumeroAvviso(numeroAvviso)	
 * call read('classpath:utils/pa-prepara-avviso.feature')
+* def pendenza = pendenzaPut
+* def pendenzaV2 = pendenzaPut
+* set pendenzaVerificataV2.pendenza = pendenzaPut
 * def ccp = numeroAvviso
 #* def importo = 100.99
 
@@ -459,6 +474,9 @@ Scenario: Pendenza da form inoltrata all'applicazione risposta pendenza annullat
 * def numeroAvviso = buildNumeroAvviso(dominio, applicazione)
 * def iuv = getIuvFromNumeroAvviso(numeroAvviso)	
 * call read('classpath:utils/pa-prepara-avviso.feature')
+* def pendenza = pendenzaPut
+* def pendenzaV2 = pendenzaPut
+* set pendenzaVerificataV2.pendenza = pendenzaPut
 * def ccp = numeroAvviso
 #* def importo = 100.99
 

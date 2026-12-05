@@ -77,6 +77,9 @@ Scenario: Attivazione RPT pendenza precaricata con data validita decorsa e aggio
 * set pendenzaPut.importo = pendenzaPut.importo + 10
 * set pendenzaPut.voci[0].importo = pendenzaPut.voci[0].importo + 10
 * call read('classpath:utils/pa-prepara-avviso.feature')
+* def pendenza = pendenzaPut
+* def pendenzaV2 = pendenzaPut
+* set pendenzaVerificataV2.pendenza = pendenzaPut
 * def ccp = numeroAvviso
 * def importo = pendenzaPut.importo
 

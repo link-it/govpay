@@ -65,6 +65,9 @@ And match response == { idDominio: '#(idDominio)', numeroAvviso: '#regex[0-9]{18
 * def iuv = getIuvFromNumeroAvviso(numeroAvviso)
 * remove pendenzaPut.sendAbilitato
 * call read('classpath:utils/pa-prepara-avviso.feature')
+* def pendenza = pendenzaPut
+* def pendenzaV2 = pendenzaPut
+* set pendenzaVerificataV2.pendenza = pendenzaPut
 
 Given url pendenzeBaseurl
 And path '/pendenze', idA2A, idPendenza
@@ -176,6 +179,9 @@ And match response == { idDominio: '#(idDominio)', numeroAvviso: '#regex[0-9]{18
 * remove pendenzaPut.sendAbilitato
 # Caricamento pendenza nel servizio ENTE
 * call read('classpath:utils/pa-prepara-avviso.feature')
+* def pendenza = pendenzaPut
+* def pendenzaV2 = pendenzaPut
+* set pendenzaVerificataV2.pendenza = pendenzaPut
 
 # Azzero la cache dei prezzi del simulatore (non tocca RPT/rendicontazioni) per partire da
 # uno stato noto: al caricamento della pendenza SEND non e' stato interrogato.
@@ -319,6 +325,9 @@ And match response == { idDominio: '#(idDominio)', numeroAvviso: '#regex[0-9]{18
 * remove pendenzaPut.sendAbilitato
 # Caricamento pendenza nel servizio ENTE
 * call read('classpath:utils/pa-prepara-avviso.feature')
+* def pendenza = pendenzaPut
+* def pendenzaV2 = pendenzaPut
+* set pendenzaVerificataV2.pendenza = pendenzaPut
 
 # Azzero la cache dei prezzi del simulatore per partire da uno stato noto
 
