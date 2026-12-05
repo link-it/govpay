@@ -88,5 +88,6 @@
          "commissioni": "##number",
          "allegato":"#ignore"
       }
-   ]
+   ],
+  "stato": "##string"
 }

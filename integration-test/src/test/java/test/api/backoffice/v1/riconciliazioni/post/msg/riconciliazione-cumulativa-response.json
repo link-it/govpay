@@ -96,5 +96,6 @@
          "idVocePendenza":"1", 
          "allegato":"{}"
       }
-   ]
+   ],
+  "stato": "##string"
 }
