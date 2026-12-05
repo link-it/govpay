@@ -54,5 +54,7 @@
 				}
 			}
       }
-   ]
+   ],
+  "iuv": "##string",
+  "idFlussoRendicontazione": "##string"
 }
