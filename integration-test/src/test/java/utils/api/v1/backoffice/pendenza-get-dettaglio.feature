@@ -62,7 +62,7 @@ And match response.soggettoPagatore contains
 And match each response.rpp ==
 """
 {
-   "stato":"#notnull",
+   "stato":"#notnull", "dettaglioStato":"##string",
    "bloccante":"#notnull",
    "rpt": "#notnull",
    "rt":"#ignore",

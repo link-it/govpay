@@ -65,7 +65,7 @@ And match response.risultati[0] ==
 	"idA2A": "#(idA2A)",
 	"idPendenza": "#ignore",
 	"idPagamento":"##null",
-	"componente": "API_ENTE",
+	"componente": "API_ENTE", "severita": "##number",
 	"categoriaEvento": "INTERFACCIA",
 	"ruolo": "CLIENT",
 	"tipoEvento": "getAvviso",
@@ -153,7 +153,7 @@ And match response.risultati[0] ==
 	"ccp":"##null",
 	"idA2A": "#(idA2A)",
 	"idPendenza": "#ignore",
-	"componente": "API_ENTE",
+	"componente": "API_ENTE", "severita": "##number",
 	"categoriaEvento": "INTERFACCIA",
 	"ruolo": "CLIENT",
 	"tipoEvento": "getAvviso",
@@ -237,7 +237,7 @@ And match response.risultati[0] ==
 	"ccp":"##null",
 	"idA2A": "#(idA2A)",
 	"idPendenza": "##null",
-	"componente": "API_ENTE",
+	"componente": "API_ENTE", "severita": "##number",
 	"categoriaEvento": "INTERFACCIA",
 	"ruolo": "CLIENT",
 	"tipoEvento": "getAvviso",
@@ -323,7 +323,7 @@ And match response.risultati[0] ==
 	"ccp":"##null",
 	"idA2A": "#(idA2A)",
 	"idPendenza": "#(''+idPendenza)",
-	"componente": "API_ENTE",
+	"componente": "API_ENTE", "severita": "##number",
 	"categoriaEvento": "INTERFACCIA",
 	"ruolo": "CLIENT",
 	"tipoEvento": "getAvviso",
@@ -428,7 +428,7 @@ And match response.risultati[0] ==
 	"ccp":"##null",
 	"idA2A": "#(idA2A)",
 	"idPendenza": "##string",
-	"componente": "API_ENTE",
+	"componente": "API_ENTE", "severita": "##number",
 	"categoriaEvento": "INTERFACCIA",
 	"ruolo": "CLIENT",
 	"tipoEvento": "getAvviso",
@@ -527,7 +527,7 @@ And match response.risultati[0] ==
 	"ccp":"##null",
 	"idA2A": "#(idA2A)",
 	"idPendenza": "##null",
-	"componente": "API_ENTE",
+	"componente": "API_ENTE", "severita": "##number",
 	"categoriaEvento": "INTERFACCIA",
 	"ruolo": "CLIENT",
 	"tipoEvento": "getAvviso",
@@ -555,7 +555,7 @@ And match response.risultati[0] ==
 	}
 }
 """
-* def payloadRisposta = decodeBase64(response.risultati[0].parametriRisposta.payload)
+* xml payloadRisposta = decodeBase64(response.risultati[0].parametriRisposta.payload)
 * match payloadRisposta ==
 """
 <SOAP-ENV:Envelope xmlns:SOAP-ENV = "http://schemas.xmlsoap.org/soap/envelope/"
@@ -655,7 +655,7 @@ And match response.risultati[0] ==
 	"ccp":"##null",
 	"idA2A": "#(idA2A)",
 	"idPendenza": "#(''+idPendenza)",
-	"componente": "API_ENTE",
+	"componente": "API_ENTE", "severita": "##number", "id": "##number",
 	"categoriaEvento": "INTERFACCIA",
 	"ruolo": "CLIENT",
 	"tipoEvento": "getAvviso",
