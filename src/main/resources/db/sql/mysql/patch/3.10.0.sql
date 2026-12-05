@@ -314,3 +314,94 @@ SELECT versamenti.id,
     versamenti.send_data_aggiornamento,
     versamenti.send_nav
     FROM versamenti LEFT JOIN documenti ON versamenti.id_documento = documenti.id;
+
+-- Causale dei versamenti in chiaro (#929). Fino alla 3.9 versamenti.causale_versamento
+-- e' codificata: '01 ' seguito dal testo in base64 (UTF-8); i formati '02' (spezzoni)
+-- e '03' (spezzoni con importo) non dovrebbero esistere. Dalla 3.10 la colonna
+-- contiene il testo in chiaro. Prima della patch si puo' lanciare
+-- utility/censimento-causale-versamento.sql per sapere cosa verra' convertito.
+-- Si convertono solo i valori nel formato atteso: un base64 non valido resta com'e'
+-- ed e' contato nel riepilogo. La validita' del base64 si controlla prima, perche'
+-- su MariaDB FROM_BASE64 di un testo non valido e' un errore. Il testo decodificato
+-- si converte in latin1, il set di caratteri delle tabelle: i caratteri che latin1
+-- non ha diventano '?'. In strict mode MariaDB tratta questa sostituzione come un
+-- errore: per le istruzioni della conversione lo strict mode e' disattivato e poi
+-- ripristinato. Le righe convertite non hanno piu' il prefisso, quindi la
+-- patch si puo' rieseguire. Non cambia nessun'altra colonna:
+-- data_ora_ultimo_aggiornamento e le date ACA restano come sono.
+-- Le patch MySQL non usano procedure, quindi la conversione e' un solo UPDATE: su
+-- tabelle grandi va previsto il tempo necessario e lo spazio di undo e binlog.
+
+SET @gp_sql_mode = @@SESSION.sql_mode;
+SET SESSION sql_mode = REPLACE(REPLACE(@@SESSION.sql_mode, 'STRICT_TRANS_TABLES', ''), 'STRICT_ALL_TABLES', '');
+
+-- Formato 01.
+UPDATE versamenti
+   SET causale_versamento = COALESCE(CONVERT(CONVERT(FROM_BASE64(SUBSTRING(causale_versamento, 4)) USING utf8mb4) USING latin1), causale_versamento)
+ WHERE SUBSTRING(causale_versamento, 1, 3) = '01 '
+   AND SUBSTRING(causale_versamento, 4) REGEXP '^[A-Za-z0-9+/]+={0,2}$'
+   AND MOD(LENGTH(SUBSTRING(causale_versamento, 4)), 4) = 0;
+
+-- Formati 02 e 03: gli spezzoni in base64 sono separati da uno spazio. Si uniscono
+-- con '; ' come faceva Versamento.toString(); nel formato 03 ogni spezzone e'
+-- seguito dal suo importo e diventa 'importo: spezzone'. Una riga con uno spezzone
+-- non valido, o nel formato 03 con un numero dispari di elementi, resta com'e'.
+-- Gli spezzoni passano da una tabella di lavoro, eliminata in fondo.
+DROP TABLE IF EXISTS gp_causale_pezzi;
+CREATE TABLE gp_causale_pezzi
+(
+	id BIGINT NOT NULL,
+	formato VARCHAR(2) NOT NULL,
+	pos INT NOT NULL,
+	pezzo VARCHAR(1024),
+	testo VARCHAR(1024)
+)ENGINE INNODB CHARACTER SET latin1 COLLATE latin1_general_cs;
+
+INSERT INTO gp_causale_pezzi (id, formato, pos, pezzo)
+SELECT v.id, SUBSTRING(v.causale_versamento, 1, 2), n.n,
+       SUBSTRING_INDEX(SUBSTRING_INDEX(SUBSTRING(v.causale_versamento, 4), ' ', n.n), ' ', -1)
+  FROM versamenti v
+  JOIN (SELECT c.d * 100 + b.d * 10 + a.d + 1 AS n
+          FROM (SELECT 0 AS d UNION ALL SELECT 1 UNION ALL SELECT 2 UNION ALL SELECT 3 UNION ALL SELECT 4
+                UNION ALL SELECT 5 UNION ALL SELECT 6 UNION ALL SELECT 7 UNION ALL SELECT 8 UNION ALL SELECT 9) a,
+               (SELECT 0 AS d UNION ALL SELECT 1 UNION ALL SELECT 2 UNION ALL SELECT 3 UNION ALL SELECT 4
+                UNION ALL SELECT 5 UNION ALL SELECT 6 UNION ALL SELECT 7 UNION ALL SELECT 8 UNION ALL SELECT 9) b,
+               (SELECT 0 AS d UNION ALL SELECT 1 UNION ALL SELECT 2 UNION ALL SELECT 3 UNION ALL SELECT 4
+                UNION ALL SELECT 5 UNION ALL SELECT 6 UNION ALL SELECT 7 UNION ALL SELECT 8 UNION ALL SELECT 9) c) n
+    ON n.n <= 1 + LENGTH(SUBSTRING(v.causale_versamento, 4)) - LENGTH(REPLACE(SUBSTRING(v.causale_versamento, 4), ' ', ''))
+ WHERE SUBSTRING(v.causale_versamento, 1, 3) IN ('02 ', '03 ');
+
+UPDATE gp_causale_pezzi
+   SET testo = CONVERT(CONVERT(FROM_BASE64(pezzo) USING utf8mb4) USING latin1)
+ WHERE pezzo REGEXP '^[A-Za-z0-9+/]+={0,2}$'
+   AND MOD(LENGTH(pezzo), 4) = 0;
+
+UPDATE versamenti v
+  JOIN (SELECT id, GROUP_CONCAT(testo ORDER BY pos SEPARATOR '; ') AS testo
+          FROM gp_causale_pezzi
+         WHERE formato = '02'
+         GROUP BY id
+        HAVING COUNT(testo) = COUNT(*)) p ON p.id = v.id
+   SET v.causale_versamento = SUBSTRING(p.testo, 1, 1024);
+
+UPDATE versamenti v
+  JOIN (SELECT s.id, GROUP_CONCAT(CONCAT(i.testo, ': ', s.testo) ORDER BY s.pos SEPARATOR '; ') AS testo
+          FROM gp_causale_pezzi s
+          JOIN gp_causale_pezzi i ON i.id = s.id AND i.pos = s.pos + 1
+         WHERE s.formato = '03' AND MOD(s.pos, 2) = 1
+           AND NOT EXISTS (SELECT 1 FROM gp_causale_pezzi x WHERE x.id = s.id AND x.testo IS NULL)
+           AND (SELECT MOD(COUNT(*), 2) FROM gp_causale_pezzi x WHERE x.id = s.id) = 0
+         GROUP BY s.id) p ON p.id = v.id
+   SET v.causale_versamento = SUBSTRING(p.testo, 1, 1024);
+
+DROP TABLE gp_causale_pezzi;
+
+SET SESSION sql_mode = @gp_sql_mode;
+
+-- Riepilogo: righe ancora con un prefisso di codifica, da controllare con
+-- utility/censimento-causale-versamento.sql.
+SELECT CONCAT('causale_versamento: ', COUNT(*), ' righe ancora nel formato ', formato) AS riepilogo
+  FROM (SELECT SUBSTRING(causale_versamento, 1, 2) AS formato FROM versamenti
+         WHERE SUBSTRING(causale_versamento, 1, 3) IN ('01 ', '02 ', '03 ')) x
+ GROUP BY formato
+ ORDER BY formato;
