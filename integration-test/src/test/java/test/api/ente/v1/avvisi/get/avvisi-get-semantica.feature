@@ -94,6 +94,9 @@ Scenario: Caricamento pendenza con contabilita errore validazione importi
 * def numeroAvviso = buildNumeroAvviso(dominio, applicazione)
 * def iuv = getIuvFromNumeroAvviso(numeroAvviso)	
 * call read('classpath:utils/pa-prepara-avviso.feature')
+* def pendenza = pendenzaPut
+* def pendenzaV2 = pendenzaPut
+* set pendenzaVerificataV2.pendenza = pendenzaPut
 * def ccp = numeroAvviso
 * def importo = 100.99
 
