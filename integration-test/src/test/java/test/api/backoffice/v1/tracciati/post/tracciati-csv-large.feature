@@ -84,7 +84,9 @@ And path 'pendenze', 'tracciati', idTracciato, 'stampe'
 And headers basicAutenticationHeader
 When method get
 Then status 200
-And assert responseTime < 1000
+# Karate 1.x misura fino alla lettura completa dello zip delle stampe, generato a blocchi (circa 4 s nei run 2 e 3);
+# Karate 0.9 misurava fino agli header della risposta (circa 25 ms nel run 76 di 3.10.x). Issue #928
+And assert responseTime < 10000
 
 Given url backofficeBaseurl
 And path 'pendenze', 'tracciati', idTracciato, 'richiesta'
