@@ -1,3 +1,11 @@
+2026-12-06  Giuliano Pintori <pintori@link.it>
+
+        * Issue #928 Testsuite di integrazione da Karate 0.9.2 (JUnit 4, Java 8) a Karate 1.5.2 (JUnit 5, Java 21). integration-test/pom.xml: io.karatelabs:karate-junit5 al posto di karate-junit4 e karate-apache, Java 21, tolti gli starter Spring Boot 1.5 non usati, spring-jdbc 7.0.9 come il core. I 66 runner usano @Karate.Test e avviano mock-ente.feature con MockServer. Jenkinsfile: stage test con Java 21 e archivio di target/karate-reports; jenkins.vulnerabilities-collector.sh copia in test_karate i report HTML di karate-reports.
+        Feature adeguate alle differenze di Karate 1.x (call sleep N, utils/pausa.feature per callonce sleep, contains senza apici, parametri con piu' valori come array, matchEachEmptyAllowed, cookie del Background, variabili non piu' condivise tra scenari, alias di pendenzaPut ricreati dopo pa-prepara-avviso, conversioni verso Java con GraalJS, confronti XML). Gli attesi dichiarano come facoltativi i campi aggiunti alle risposte (maxRisultati, sendAbilitato, tassonomia, codEntrata, ...), che con Karate 0.9 passavano senza essere confrontati.
+        API Backoffice: PATCH /pendenze/{idA2A}/{idPendenza} dichiara @Produces application/json (rispondeva application/octet-stream); stessa correzione per la POST con X-HTTP-Method-Override delle API Pendenze v1 e v2.
+        Documentazione: docs/validazione, requisiti, esecuzione, report della testsuite e forme da usare con Karate 1.x.
+        Verifica: pipeline Jenkins sul ramo 928-testsuite-karate-1.x (run 5): 5.571 test, 0 falliti; confronto scenario per scenario con il run 76 di 3.10.x (Karate 0.9) senza scenari mancanti, aggiunti o con esito diverso; copertura del core 44,23% delle linee (run 76 44,43%, ultimi run di 3.10.x tra 43,71% e 44,43%); accessibilita', ZAP, Sonar e raccolta delle evidenze eseguiti.
+
 2026-12-02  Giuliano Pintori <pintori@link.it>
 
         * Issue #901 Schema SQL 3.11.0 riallineato a govpay-common-pendenze dopo link-it/govpay-common-pendenze#26, #30 e #34: ogni debitore della posizione ha le proprie opzioni di pagamento.
