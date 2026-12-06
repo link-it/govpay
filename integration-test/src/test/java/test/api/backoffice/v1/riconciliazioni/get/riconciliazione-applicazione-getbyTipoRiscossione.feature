@@ -37,7 +37,7 @@ And match response.riscossioni == '#[0]'
 
 Given url backofficeBaseurl
 And path '/incassi', <idDominio>, <idRiconciliazione>
-And param riscossioni.tipo = 'ENTRATA','MBT'
+And param riscossioni.tipo = ['ENTRATA','MBT']
 And headers idA2ABasicAutenticationHeader
 When method get
 Then status <httpStatus>
@@ -46,7 +46,7 @@ And match response.riscossioni[0].tipo == 'ENTRATA'
 
 Given url backofficeBaseurl
 And path '/incassi', <idDominio>, <idRiconciliazione>
-And param riscossioni.tipo = 'ENTRATA','MBT', 'ALTRO_INTERMEDIARIO'
+And param riscossioni.tipo = ['ENTRATA','MBT', 'ALTRO_INTERMEDIARIO']
 And headers idA2ABasicAutenticationHeader
 When method get
 Then status <httpStatus>

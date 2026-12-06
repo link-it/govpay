@@ -213,7 +213,7 @@ Given url backofficeBaseurl
 And path pathServizio
 And param dataDa = dataStart 
 And param dataA = dataEnd
-And param tipo = 'ENTRATA','MBT'
+And param tipo = ['ENTRATA','MBT']
 And headers gpAdminBasicAutenticationHeader
 When method get
 Then status 200
@@ -245,7 +245,7 @@ Given url backofficeBaseurl
 And path pathServizio
 And param dataDa = dataStart 
 And param dataA = dataEnd
-And param tipo = 'ENTRATA','MBT','ALTRO_INTERMEDIARIO'
+And param tipo = ['ENTRATA','MBT','ALTRO_INTERMEDIARIO']
 And headers gpAdminBasicAutenticationHeader
 When method get
 Then status 200
