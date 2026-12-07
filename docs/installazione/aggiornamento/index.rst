@@ -206,6 +206,11 @@ leggono la causale (govpay-console-api, govpay-portal-api e la vista
 versione precedente con il database convertito, o una nuova con il database non
 convertito, mostra la causale in modo errato.
 
+La vista ``v_versamenti_gpd`` si aggiorna con lo script
+``sql/<dialetto>/patch/3.10.0.sql`` del pacchetto SQL di govpay-aca-batch, da
+eseguire dopo la patch del core e con il batch
+fermo: elimina la vista e la ricrea nella forma che legge la causale in chiaro.
+
 **Prima della patch** si può eseguire lo script di sola lettura
 ``sql/<dialetto>/utility/censimento-causale-versamento.sql``. Riporta il set di
 caratteri della colonna, il numero di causali per formato, quelle con un base64 non
