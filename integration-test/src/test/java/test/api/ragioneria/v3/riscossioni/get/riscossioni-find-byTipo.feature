@@ -150,7 +150,7 @@ Then status 201
 
 * call read('classpath:utils/pa-notifica-terminazione.feature')
 
-* call sleep(3000)
+* call sleep 3000
 
 * def dataEnd = getDateTime()
 
@@ -169,7 +169,7 @@ Then status 200
 And match response ==
 """
 {
-	numRisultati: 4,
+	numRisultati: 4, maxRisultati: '##number',
 	numPagine: 1,
 	risultatiPerPagina: 25,
 	pagina: 1,
@@ -193,7 +193,7 @@ Then status 200
 And match response ==
 """
 {
-	numRisultati: 8,
+	numRisultati: 8, maxRisultati: '##number',
 	numPagine: 1,
 	risultatiPerPagina: 25,
 	pagina: 1,
@@ -214,14 +214,14 @@ Given url ragioneriaBaseurl
 And path pathServizio
 And param dataDa = dataStart
 And param dataA = dataEnd
-And param tipo = 'ENTRATA','MBT'
+And param tipo = ['ENTRATA','MBT']
 And headers basicAutenticationHeader
 When method get
 Then status 200
 And match response ==
 """
 {
-	numRisultati: 12,
+	numRisultati: 12, maxRisultati: '##number',
 	numPagine: 1,
 	risultatiPerPagina: 25,
 	pagina: 1,
@@ -246,7 +246,7 @@ Given url ragioneriaBaseurl
 And path pathServizio
 And param dataDa = dataStart
 And param dataA = dataEnd
-And param tipo = 'ENTRATA','MBT','ALTRO_INTERMEDIARIO'
+And param tipo = ['ENTRATA','MBT','ALTRO_INTERMEDIARIO']
 And headers basicAutenticationHeader
 When method get
 Then status 200

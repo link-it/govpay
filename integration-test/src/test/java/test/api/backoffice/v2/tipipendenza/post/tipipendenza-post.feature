@@ -13,6 +13,7 @@ Background:
 * def idTipoPendenza = 'TIPO_TEST_V2'
 * def DbUtils = Java.type('utils.java.DbUtils')
 * def db = new DbUtils(govpayDbConfig)
+* configure cookies = null
 
 Scenario: Aggiunta di un tipo pendenza
 

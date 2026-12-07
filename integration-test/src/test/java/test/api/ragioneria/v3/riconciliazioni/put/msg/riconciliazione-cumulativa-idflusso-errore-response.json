@@ -11,5 +11,6 @@
    "data": "#regex \\d\\d\\d\\d-\\d\\d-\\d\\dT\\d\\d:\\d\\d:\\d\\d.\\d\\d\\d\\+\\d\\d\\d\\d",
    "sct":"#notnull",
    "trn":"#notnull",
-   "riscossioni":[]
+   "riscossioni":[],
+  "iuv": "##string"
 }

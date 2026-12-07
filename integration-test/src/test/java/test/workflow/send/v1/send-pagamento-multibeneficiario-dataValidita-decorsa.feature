@@ -65,6 +65,9 @@ And match response == { idDominio: '#(idDominio)', numeroAvviso: '#regex[0-9]{18
 * def iuv = getIuvFromNumeroAvviso(numeroAvviso)
 * remove pendenzaPut.sendAbilitato
 * call read('classpath:utils/pa-prepara-avviso.feature')
+* def pendenza = pendenzaPut
+* def pendenzaV2 = pendenzaPut
+* set pendenzaVerificataV2.pendenza = pendenzaPut
 
 Given url pendenzeBaseurl
 And path '/pendenze', idA2A, idPendenza
@@ -137,7 +140,7 @@ And match response.voci[1].importo == pendenzaPut.voci[1].importo
 
 # Verifico la notifica di terminazione (ricevuta)
 
-* call sleep(10000)
+* call sleep 10000
 
 * def ccp = numeroAvviso
 * call read('classpath:utils/pa-notifica-terminazione.feature')
@@ -176,6 +179,9 @@ And match response == { idDominio: '#(idDominio)', numeroAvviso: '#regex[0-9]{18
 * remove pendenzaPut.sendAbilitato
 # Caricamento pendenza nel servizio ENTE
 * call read('classpath:utils/pa-prepara-avviso.feature')
+* def pendenza = pendenzaPut
+* def pendenzaV2 = pendenzaPut
+* set pendenzaVerificataV2.pendenza = pendenzaPut
 
 # Azzero la cache dei prezzi del simulatore (non tocca RPT/rendicontazioni) per partire da
 # uno stato noto: al caricamento della pendenza SEND non e' stato interrogato.
@@ -269,7 +275,7 @@ Then assert responseStatus == 200
 
 # Verifico la notifica di terminazione (ricevuta)
 
-* call sleep(10000)
+* call sleep 10000
 
 * def ccp = numeroAvviso
 * call read('classpath:utils/pa-notifica-terminazione.feature')
@@ -319,6 +325,9 @@ And match response == { idDominio: '#(idDominio)', numeroAvviso: '#regex[0-9]{18
 * remove pendenzaPut.sendAbilitato
 # Caricamento pendenza nel servizio ENTE
 * call read('classpath:utils/pa-prepara-avviso.feature')
+* def pendenza = pendenzaPut
+* def pendenzaV2 = pendenzaPut
+* set pendenzaVerificataV2.pendenza = pendenzaPut
 
 # Azzero la cache dei prezzi del simulatore per partire da uno stato noto
 
@@ -365,7 +374,7 @@ Then assert responseStatus == 200
 # la nuova interrogazione restituirebbe la stessa commissione e il riaggiornamento dell'importo
 # non sarebbe osservabile.
 
-* call sleep(5000)
+* call sleep 5000
 
 Given url ndpsym_url + '/pagopa/rs/delivery/v2.3'
 And path 'reset'
@@ -409,7 +418,7 @@ Then assert responseStatus == 200
 
 # Verifico la notifica di terminazione (ricevuta), con gli importi della nuova commissione
 
-* call sleep(10000)
+* call sleep 10000
 
 * def ccp = numeroAvviso
 * call read('classpath:utils/pa-notifica-terminazione.feature')

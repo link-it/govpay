@@ -68,7 +68,7 @@
          "iur":"#notnull",
          "indice":2,
          "pendenza":"#string",
-         "vocePendenza":{
+         "vocePendenza":{ "codEntrata": "##string",
             "indice":2,
             "idVocePendenza":"2",
             "importo":"#(importo2)",
@@ -88,5 +88,6 @@
          "commissioni": "##number",
          "allegato":"#ignore"
       }
-   ]
+   ],
+  "stato": "##string"
 }

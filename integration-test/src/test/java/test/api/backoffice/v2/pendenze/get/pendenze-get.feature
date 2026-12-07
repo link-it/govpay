@@ -18,6 +18,7 @@ And headers basicAutenticationHeader
 When method get
 Then status 200
 * def pendenza = response.results[0]
+* configure cookies = null
 
 Scenario: Lettura di una pendenza
 

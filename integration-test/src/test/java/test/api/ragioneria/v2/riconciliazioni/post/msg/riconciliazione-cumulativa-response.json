@@ -18,12 +18,12 @@
          "importo":"#(importo1)",
          "data":"#regex \\d\\d\\d\\d-\\d\\d-\\d\\d",
          "commissioni":"##number",
-         "vocePendenza": {
+         "vocePendenza": { "codEntrata": "##string", "descrizione": "##string",
 			"indice":1,
 			"idVocePendenza":"1",
 			"importo": "#(importo1)",
 			"datiAllegati": "##object",
-			"pendenza": {
+			"pendenza": { "tassonomia": "##string", "UUID": "##string",
 				"idA2A":"#string",
 				"idPendenza":"#string",
 				"idDominio":"#string",
@@ -56,12 +56,12 @@
          "importo":"#(importo2)",
          "data":"#regex \\d\\d\\d\\d-\\d\\d-\\d\\d",
          "commissioni":"##number",
-         "vocePendenza": {
+         "vocePendenza": { "codEntrata": "##string", "descrizione": "##string",
 			"indice":1,
 			"idVocePendenza":"1",
 			"importo": "#(importo2)",
 			"datiAllegati": "##object",
-			"pendenza": {
+			"pendenza": { "tassonomia": "##string", "UUID": "##string",
 				"idA2A":"#string",
 				"idPendenza":"#string",
 				"idDominio":"#string",

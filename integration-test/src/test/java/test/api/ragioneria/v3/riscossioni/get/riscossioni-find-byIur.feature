@@ -149,7 +149,7 @@ Then status 201
 
 * call read('classpath:utils/pa-notifica-terminazione.feature')
 
-* call sleep(3000)
+* call sleep 3000
 
 * def dataEnd = getDateTime()
 
@@ -168,7 +168,7 @@ Then status 200
 And match response ==
 """
 {
-	numRisultati: 1,
+	numRisultati: 1, maxRisultati: '##number',
 	numPagine: 1,
 	risultatiPerPagina: 25,
 	pagina: 1,
@@ -189,7 +189,7 @@ Then status 200
 And match response ==
 """
 {
-	numRisultati: 0,
+	numRisultati: 0, maxRisultati: '##number',
 	numPagine: 1,
 	risultatiPerPagina: 25,
 	pagina: 1,

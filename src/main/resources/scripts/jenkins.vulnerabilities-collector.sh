@@ -12,7 +12,8 @@ sudo su -c "mkdir -p ${DIR_VERSIONE_GOVPAY_VERIFICATA}"
 
 echo "Copia risultati testsuite..."
 sudo su -c "mkdir -p ${DIR_VERSIONE_GOVPAY_VERIFICATA}/test_karate"
-sudo su -c "cp integration-test/target/surefire-reports/*.html ${DIR_VERSIONE_GOVPAY_VERIFICATA}/test_karate/"
+# Karate 1.x: report HTML in karate-reports (una pagina per feature, riepilogo e risorse) (Issue #928)
+sudo su -c "cp -r integration-test/target/karate-reports/. ${DIR_VERSIONE_GOVPAY_VERIFICATA}/test_karate/"
 
 echo "Copia risultati spotbugs..."
 sudo su -c "mkdir -p ${DIR_VERSIONE_GOVPAY_VERIFICATA}/static_analysis"

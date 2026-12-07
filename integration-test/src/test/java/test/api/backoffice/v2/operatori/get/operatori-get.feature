@@ -6,6 +6,7 @@ Background:
 * callonce read('classpath:configurazione/v1/anagrafica.feature')
 * def basicAutenticationHeader = getBasicAuthenticationHeader( { username: govpay_backoffice_user, password: govpay_backoffice_password } )
 * def consoleBaseurl = getGovPayApiBaseUrl({api: 'backoffice', versione: 'v2', autenticazione: 'basic'})
+* configure cookies = null
 
 Scenario: Lettura di un operatore censito
 

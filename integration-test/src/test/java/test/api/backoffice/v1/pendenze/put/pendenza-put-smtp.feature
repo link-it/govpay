@@ -140,13 +140,13 @@ And match response == read('msg/pendenza-get.json')
 * def importo = pendenzaPut.importo
 
 # sleep
-* call sleep(60000)
+* call sleep 60000
 
 # elaborazione promemoria
 * call read('classpath:utils/govpay-op-gestione-promemoria.feature')
 
 # sleep
-* call sleep(60000)
+* call sleep 60000
 
 # elaborazione promemoria
 * call read('classpath:utils/govpay-op-gestione-promemoria.feature')
@@ -204,7 +204,7 @@ Then status 200
 And match response == 
 """
 {
-	numRisultati: 1,
+	numRisultati: 1, maxRisultati: '##number',
 	numPagine: 1,
 	risultatiPerPagina: 25,
 	pagina: 1,
@@ -214,13 +214,13 @@ And match response ==
 """
 
 # sleep
-* call sleep(60000)
+* call sleep 60000
 
 # elaborazione promemoria
 * call read('classpath:utils/govpay-op-gestione-promemoria.feature')
 
 # sleep
-* call sleep(60000)
+* call sleep 60000
 
 # elaborazione promemoria
 * call read('classpath:utils/govpay-op-gestione-promemoria.feature')

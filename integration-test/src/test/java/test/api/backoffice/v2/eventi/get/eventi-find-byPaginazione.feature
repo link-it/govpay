@@ -116,7 +116,7 @@ And headers basicAutenticationHeader
 When method get
 Then status 200
 * def secondaPagina = $response.results[*].id
-* def comuni = karate.filter(secondaPagina, function(x){ return primaPagina.contains(x) })
+* def comuni = karate.filter(secondaPagina, function(x){ return primaPagina.indexOf(x) != -1 })
 And match comuni == '#[0]'
 
 Scenario: Cursore e paginazione per pagina sono alternative

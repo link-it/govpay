@@ -12,9 +12,9 @@ Background:
 Scenario: Riconciliazione singola IUV non ISO
 
 
-* call sleep(1000)
+* call sleep 1000
 * def dataInizio = getDateTime()
-* call sleep(1000)
+* call sleep 1000
 
 
 ## idRiconciliazioneSin_DOM1_A2A
@@ -29,7 +29,7 @@ Scenario: Riconciliazione singola IUV non ISO
 
 * call read('classpath:utils/govpay-op-acquisisci-rendicontazioni.feature')
 
-* call sleep(10000)
+* call sleep 10000
 
 Given url ragioneriaBaseurl
 And path '/incassi', idDominio
@@ -54,7 +54,7 @@ And match response == read('classpath:test/api/ragioneria/v1/riconciliazioni/pos
 
 * call read('classpath:utils/govpay-op-acquisisci-rendicontazioni.feature')
 
-* call sleep(10000)
+* call sleep 10000
 
 Given url ragioneriaBaseurl
 And path '/incassi', idDominio
@@ -85,7 +85,7 @@ Then status 201
 
 * call read('classpath:utils/govpay-op-acquisisci-rendicontazioni.feature')
 
-* call sleep(10000)
+* call sleep 10000
 
 * def basicAutenticationHeader = getBasicAuthenticationHeader( { username: idA2A, password: pwdA2A } )
 
@@ -118,7 +118,7 @@ Then status 201
 
 * call read('classpath:utils/govpay-op-acquisisci-rendicontazioni.feature')
 
-* call sleep(10000)
+* call sleep 10000
 
 * def basicAutenticationHeader = getBasicAuthenticationHeader( { username: idA2A, password: pwdA2A } )
 
@@ -132,7 +132,7 @@ Then status 201
 * def idRiconciliazioneCum_DOM1_A2A2 = response.idIncasso
 * def riconciliazioneSin_DOM1_A2A2 = response
 
-* call sleep(1000)
+* call sleep 1000
 * def dataFine = getDateTime()
-* call sleep(1000)
+* call sleep 1000
 

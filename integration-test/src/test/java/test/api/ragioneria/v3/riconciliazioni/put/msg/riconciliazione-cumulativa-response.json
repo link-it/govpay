@@ -25,14 +25,14 @@
       	 "importo":"#? isImportoConDueDecimali(_)",
       	 "data":"#regex \\d\\d\\d\\d-\\d\\d-\\d\\d",
       	 "commissioni":"##number",
-         "vocePendenza": {
+         "vocePendenza": { "codEntrata": "##string",
          	"dominio" : "##object",
 			"idVocePendenza":"1",
 			"descrizione": "##string",
 			"datiAllegati": "##object",
 			"descrizioneCausaleRPT": "##string",
 			"contabilita": "##object",
-			"pendenza": {
+			"pendenza": { "UUID": "##string",
 				"idA2A":"#string",
 				"idPendenza":"#string",
 				"dominio" : {
@@ -66,14 +66,14 @@
       	 "importo":"#? isImportoConDueDecimali(_)",
       	 "data":"#regex \\d\\d\\d\\d-\\d\\d-\\d\\d",
       	 "commissioni":"##number",
-         "vocePendenza": {
+         "vocePendenza": { "codEntrata": "##string",
          	"dominio" : "##object",
 			"idVocePendenza":"1",
 			"descrizione": "##string",
 			"datiAllegati": "##object",
 			"descrizioneCausaleRPT": "##string",
 			"contabilita": "##object",
-			"pendenza": {
+			"pendenza": { "UUID": "##string",
 				"idA2A":"#string",
 				"idPendenza":"#string",
 				"dominio" : {
@@ -94,5 +94,7 @@
 					}
 				}
       }
-   ]
+   ],
+  "iuv": "##string",
+  "idFlussoRendicontazione": "##string"
 }

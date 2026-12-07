@@ -62,6 +62,7 @@
          "incasso":"#string",
          "allegato": "#ignore"
       }
-   ]
+   ],
+  "stato": "##string"
 }
 

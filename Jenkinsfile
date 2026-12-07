@@ -104,7 +104,8 @@ pipeline {
     }
     stage('test') {
       steps {
-        sh 'cd ./integration-test; JAVA_HOME=/etc/alternatives/jre_1.8.0 /opt/apache-maven-3.6.3/bin/mvn clean test'
+        // Karate 1.x richiede almeno Java 17 (Issue #928)
+        sh 'cd ./integration-test; JAVA_HOME=/usr/lib/jvm/java-21-openjdk /opt/apache-maven-3.6.3/bin/mvn clean test'
       }
       post {
         // Lo smontaggio non sta piu' qui: ZAP e l'analisi di accessibilita'
@@ -114,7 +115,9 @@ pipeline {
             junit 'integration-test/target/surefire-reports/*.xml'
             sh 'tar -cvf ./integration-test/target/surefire-reports.tar ./integration-test/target/surefire-reports/ --transform s#./integration-test/target/##'
             sh 'gzip ./integration-test/target/surefire-reports.tar'
-            archiveArtifacts 'integration-test/target/surefire-reports.tar.gz'
+            // Karate 1.x scrive i report HTML in karate-reports, non piu' in surefire-reports (Issue #928)
+            sh 'tar -czf ./integration-test/target/karate-reports.tar.gz -C ./integration-test/target karate-reports'
+            archiveArtifacts 'integration-test/target/surefire-reports.tar.gz, integration-test/target/karate-reports.tar.gz'
         }
       }
     }

@@ -59,5 +59,5 @@ When method put
 Then status 422
 
 * match response == { categoria: 'RICHIESTA', codice: 'SEMANTICA', descrizione: 'Richiesta non valida', dettaglio: '#notnull' }
-* match response.dettaglio contains '#("La stazione intermediaria " + dominio.stazione + " indicata non esiste.")' 
+* match response.dettaglio contains ("La stazione intermediaria " + dominio.stazione + " indicata non esiste.") 
 

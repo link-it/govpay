@@ -25,6 +25,7 @@ function(db, idDominio) {
   db.update("DELETE FROM domini WHERE cod_dominio = '" + idDominio + "'");
 }
 """
+* configure cookies = null
 
 Scenario: Aggiunta di un dominio
 

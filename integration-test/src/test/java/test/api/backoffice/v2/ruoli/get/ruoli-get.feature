@@ -16,6 +16,7 @@ Background:
 # Il ruolo deve esistere: la creazione e' idempotente nell'esito, 201 la prima
 # volta e 409 dalla seconda.
 * def creaRuolo = call read('classpath:utils/api/v2/backoffice/crea-ruolo.feature') { idRuolo: '#(idRuolo)' }
+* configure cookies = null
 
 Scenario: Lettura di un ruolo censito
 

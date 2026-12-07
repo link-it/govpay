@@ -40,7 +40,7 @@ Then status 201
 
 * def pendenzaPutResponse = response
 
-* call sleep(200)
+* call sleep 200
 * def backofficeBaseurl = getGovPayApiBaseUrl({api: 'backoffice', versione: 'v1', autenticazione: 'basic'})
 
 Given url backofficeBaseurl
@@ -54,7 +54,7 @@ Then status 200
 And match response == 
 """
 {
-	numRisultati: '#number',
+	numRisultati: '#number', maxRisultati: '##number',
 	numPagine: '#number',
 	risultatiPerPagina: 25,
 	pagina: 1,
@@ -124,7 +124,7 @@ Then status 201
 
 * def pendenzaPutResponse = response
 
-* call sleep(200)
+* call sleep 200
 * def backofficeBaseurl = getGovPayApiBaseUrl({api: 'backoffice', versione: 'v1', autenticazione: 'basic'})
 
 Given url backofficeBaseurl
@@ -138,7 +138,7 @@ Then status 200
 And match response == 
 """
 {
-	numRisultati: '#number',
+	numRisultati: '#number', maxRisultati: '##number',
 	numPagine: '#number',
 	risultatiPerPagina: 25,
 	pagina: 1,
@@ -205,7 +205,7 @@ Then status 201
 
 * def pendenzaPutResponse = response
 
-* call sleep(200)
+* call sleep 200
 * def backofficeBaseurl = getGovPayApiBaseUrl({api: 'backoffice', versione: 'v1', autenticazione: 'basic'})
 
 Given url backofficeBaseurl
@@ -219,7 +219,7 @@ Then status 200
 And match response == 
 """
 {
-	numRisultati: '#number',
+	numRisultati: '#number', maxRisultati: '##number',
 	numPagine: '#number',
 	risultatiPerPagina: 25,
 	pagina: 1,

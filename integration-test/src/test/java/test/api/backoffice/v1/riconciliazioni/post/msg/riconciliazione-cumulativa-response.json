@@ -44,7 +44,7 @@
          "iur":"#notnull",
          "indice":1,
          "pendenza":"#notnull",
-         "vocePendenza":{
+         "vocePendenza":{ "codEntrata": "##string",
             "indice":1,
             "idVocePendenza":"1",
             "importo":"#(importo1)",
@@ -73,7 +73,7 @@
          "iur":"#notnull",
          "indice":1,
          "pendenza":"#notnull",
-         "vocePendenza":{
+         "vocePendenza":{ "codEntrata": "##string",
             "indice":1,
             "idVocePendenza":"1",
             "importo":"#(importo2)",
@@ -96,5 +96,6 @@
          "idVocePendenza":"1", 
          "allegato":"{}"
       }
-   ]
+   ],
+  "stato": "##string"
 }

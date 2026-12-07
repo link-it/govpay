@@ -11,6 +11,7 @@ Background:
 * def consoleBaseurl = getGovPayApiBaseUrl({api: 'backoffice', versione: 'v2', autenticazione: 'basic'})
 * def idIntermediario = '99999999998'
 * def creaIntermediario = call read('classpath:utils/api/v2/backoffice/crea-intermediario.feature') { idIntermediario: '#(idIntermediario)' }
+* configure cookies = null
 
 Scenario Outline: Modifica di un intermediario (<campo>)
 

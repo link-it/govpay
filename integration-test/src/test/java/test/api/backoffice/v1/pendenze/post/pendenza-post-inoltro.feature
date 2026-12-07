@@ -44,6 +44,9 @@ Scenario: Pendenza da form inoltrata all'applicazione
 * def numeroAvviso = buildNumeroAvviso(dominio, applicazione)
 * def iuv = getIuvFromNumeroAvviso(numeroAvviso)	
 * call read('classpath:utils/pa-prepara-avviso.feature')
+* def pendenza = pendenzaPut
+* def pendenzaV2 = pendenzaPut
+* set pendenzaVerificataV2.pendenza = pendenzaPut
 * def ccp = numeroAvviso
 
 
@@ -84,6 +87,9 @@ Scenario: Pendenza da form inoltrata all'applicazione con indicazione dell'UO
 * def numeroAvviso = buildNumeroAvviso(dominio, applicazione)
 * def iuv = getIuvFromNumeroAvviso(numeroAvviso)	
 * call read('classpath:utils/pa-prepara-avviso.feature')
+* def pendenza = pendenzaPut
+* def pendenzaV2 = pendenzaPut
+* set pendenzaVerificataV2.pendenza = pendenzaPut
 * def ccp = numeroAvviso
 
 * set pendenza.idA2A = idA2A
@@ -121,12 +127,16 @@ And match response.idUnitaOperativa == idUnitaOperativa
 
 
 Scenario Outline: Pendenza da form inoltrata all'applicazione con <field> non valida
+* def idPendenza = getCurrentTimeMillis()
 
 * def pendenzaPut = read('classpath:test/api/pendenza/v1/pendenze/put/msg/pendenza-put_monovoce_definito.json')
 
 * def numeroAvviso = buildNumeroAvviso(dominio, applicazione)
 * def iuv = getIuvFromNumeroAvviso(numeroAvviso)	
 * call read('classpath:utils/pa-prepara-avviso.feature')
+* def pendenza = pendenzaPut
+* def pendenzaV2 = pendenzaPut
+* set pendenzaVerificataV2.pendenza = pendenzaPut
 * def ccp = numeroAvviso
 * def importo = 100.99
 
@@ -237,6 +247,7 @@ Examples:
 
 
 Scenario: Pendenza da form inoltrata all'applicazione con risposta contenente un tipo pendenza errato
+* def importo = 100.99
 
 * def idPendenza = getCurrentTimeMillis()
 * def pendenzaPut = read('classpath:test/api/pendenza/v1/pendenze/put/msg/pendenza-put_monovoce_definito.json')
@@ -244,6 +255,9 @@ Scenario: Pendenza da form inoltrata all'applicazione con risposta contenente un
 * def numeroAvviso = buildNumeroAvviso(dominio, applicazione)
 * def iuv = getIuvFromNumeroAvviso(numeroAvviso)	
 * call read('classpath:utils/pa-prepara-avviso.feature')
+* def pendenza = pendenzaPut
+* def pendenzaV2 = pendenzaPut
+* set pendenzaVerificataV2.pendenza = pendenzaPut
 * def ccp = numeroAvviso
 #* def importo = 100.99
 
@@ -299,6 +313,7 @@ And match response ==
 
 
 Scenario: Pendenza da form inoltrata all'applicazione con risposta errata
+* def importo = 100.99
 
 * set applicazione.servizioIntegrazione.url = ente_api_url + "/vERROR"
 
@@ -341,6 +356,7 @@ And match response ==
 """
 
 Scenario: Pendenza da form inoltrata all'applicazione risposta pendenza sconosciuta
+* def importo = 100.99
 
 * set applicazione.servizioIntegrazione.url = ente_api_url + "/v1"
 
@@ -384,6 +400,7 @@ And match response ==
 """
 
 Scenario: Pendenza da form inoltrata all'applicazione risposta pendenza scaduta
+* def importo = 100.99
 
 * def idPendenza = getCurrentTimeMillis()
 * def pendenzaPut = read('classpath:test/api/pendenza/v1/pendenze/put/msg/pendenza-put_monovoce_definito.json')
@@ -391,6 +408,9 @@ Scenario: Pendenza da form inoltrata all'applicazione risposta pendenza scaduta
 * def numeroAvviso = buildNumeroAvviso(dominio, applicazione)
 * def iuv = getIuvFromNumeroAvviso(numeroAvviso)	
 * call read('classpath:utils/pa-prepara-avviso.feature')
+* def pendenza = pendenzaPut
+* def pendenzaV2 = pendenzaPut
+* set pendenzaVerificataV2.pendenza = pendenzaPut
 * def ccp = numeroAvviso
 #* def importo = 100.99
 
@@ -446,6 +466,7 @@ And match response ==
 """
 
 Scenario: Pendenza da form inoltrata all'applicazione risposta pendenza annullata
+* def importo = 100.99
 
 * def idPendenza = getCurrentTimeMillis()
 * def pendenzaPut = read('classpath:test/api/pendenza/v1/pendenze/put/msg/pendenza-put_monovoce_definito.json')
@@ -453,6 +474,9 @@ Scenario: Pendenza da form inoltrata all'applicazione risposta pendenza annullat
 * def numeroAvviso = buildNumeroAvviso(dominio, applicazione)
 * def iuv = getIuvFromNumeroAvviso(numeroAvviso)	
 * call read('classpath:utils/pa-prepara-avviso.feature')
+* def pendenza = pendenzaPut
+* def pendenzaV2 = pendenzaPut
+* set pendenzaVerificataV2.pendenza = pendenzaPut
 * def ccp = numeroAvviso
 #* def importo = 100.99
 

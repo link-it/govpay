@@ -16,6 +16,7 @@ Background:
 * def consoleBaseurl = getGovPayApiBaseUrl({api: 'backoffice', versione: 'v2', autenticazione: 'basic'})
 * def principal = 'OPERATORE_TEST_V2'
 * def creaOperatore = call read('classpath:utils/api/v2/backoffice/crea-operatore.feature') { principal: '#(principal)' }
+* configure cookies = null
 
 Scenario: Impostazione della password e accesso con le nuove credenziali
 

@@ -12,6 +12,8 @@ function() {
 	}
 	karate.configure('connectTimeout', 20000);
 	karate.configure('readTimeout', 20000);
+	// Karate 1.x: "match each" su una lista vuota fallisce, con Karate 0.9 passava (Issue #928)
+	karate.configure('matchEachEmptyAllowed', true);
 	var protocol = 'http';
 	var servizioNotificaVerificaPort = '8888';
 	var govpayUrl = 'http://localhost:8080';
@@ -81,8 +83,10 @@ function() {
 
 	// Header delle chiamate all'API config del simulatore (Issue #906)
 	var Base64 = Java.type('java.util.Base64');
+	// GraalJS (Karate 1.x): una stringa JavaScript non e' una java.lang.String, quindi .bytes non esiste
+	var JString = Java.type('java.lang.String');
 	var ndpsymConfigCredenziali = config.ndpsym_config_user + ':' + config.ndpsym_config_password;
-	config.ndpsymConfigAutenticationHeader = { 'Authorization': 'Basic ' + Base64.getEncoder().encodeToString(ndpsymConfigCredenziali.bytes) };
+	config.ndpsymConfigAutenticationHeader = { 'Authorization': 'Basic ' + Base64.getEncoder().encodeToString(new JString(ndpsymConfigCredenziali).getBytes()) };
 
 	return config;
 }

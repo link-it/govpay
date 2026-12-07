@@ -29,7 +29,7 @@ And match response.risultati[0].idPendenza == '#(""+ idPendenza1)'
 And match response == 
 """
 {
-	numRisultati: 1,
+	numRisultati: 1, maxRisultati: '##number',
 	numPagine: 1,
 	risultatiPerPagina: 25,
 	pagina: 1,
@@ -41,12 +41,12 @@ And match response ==
 Scenario: Ricerca pendenze operatore filtrato per numero avviso parziale
 
 * def dataInizio = getDateTime()
-* call sleep(1000)
+* call sleep 1000
 * call read('classpath:utils/api/v1/pendenze/caricamento-pendenza-generico.feature')
 * def numeroAvviso1 = numeroAvviso 
 * def idPendenza1 = idPendenza 
 * call read('classpath:utils/api/v1/pendenze/caricamento-pendenza-generico.feature')
-* call sleep(1000)
+* call sleep 1000
 * def dataFine = getDateTime()
 
 * def numeroAvviso1 = numeroAvviso 
@@ -64,7 +64,7 @@ Then status 200
 And match response == 
 """
 {
-	numRisultati: 0,
+	numRisultati: 0, maxRisultati: '##number',
 	numPagine: 1,
 	risultatiPerPagina: 25,
 	pagina: 1,

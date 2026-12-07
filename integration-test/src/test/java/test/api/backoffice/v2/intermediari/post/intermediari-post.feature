@@ -21,6 +21,7 @@ function(db, idIntermediario) {
   db.update("DELETE FROM intermediari WHERE cod_intermediario = '" + idIntermediario + "'");
 }
 """
+* configure cookies = null
 
 Scenario: Aggiunta di un intermediario
 

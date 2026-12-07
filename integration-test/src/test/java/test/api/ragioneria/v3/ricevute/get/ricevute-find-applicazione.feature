@@ -39,7 +39,7 @@ And match response.risultati[5].iuv == rpt_Verdi_ESEGUITO_DOM2_ENTRATASIOPE.cred
 And match response == 
 """
 {
-	numRisultati: 6,
+	numRisultati: 6, maxRisultati: '##number',
 	numPagine: 1,
 	risultatiPerPagina: 25,
 	pagina: 1,

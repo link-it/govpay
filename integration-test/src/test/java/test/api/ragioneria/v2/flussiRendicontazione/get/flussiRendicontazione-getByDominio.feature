@@ -4,7 +4,7 @@ Background:
 
 * callonce read('classpath:utils/api/v2/ragioneria/bunch-riconciliazioni-idFlussoNonUnivoco-v2.feature')
 
-* callonce sleep(10000)
+* callonce read('classpath:utils/pausa.feature') { millisecondi: 10000 }
 
 Scenario: Ricerca rendicontazioni da applicazione applicazione_dominio1.
 
@@ -38,7 +38,7 @@ Then status 200
 And match response ==
 """
 {
-	numRisultati: '#notnull',
+	numRisultati: '#notnull', maxRisultati: '##number',
 	numPagine: '#notnull',
 	risultatiPerPagina: '#notnull',
 	pagina: '#notnull',

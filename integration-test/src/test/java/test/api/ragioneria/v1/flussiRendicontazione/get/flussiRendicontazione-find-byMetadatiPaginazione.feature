@@ -10,7 +10,7 @@ Background:
 * def basicAutenticationHeader = getBasicAuthenticationHeader( { username: idA2A, password: pwdA2A } )
 * def pathServizio = '/flussiRendicontazione'
 
-* callonce sleep(10000)
+* callonce read('classpath:utils/pausa.feature') { millisecondi: 10000 }
 
 Scenario: Ricerca tracciati senza filtri sui metadati di paginazione
 
@@ -22,7 +22,7 @@ Then status 200
 And match response == 
 """
 {
-	numRisultati: '#notnull',
+	numRisultati: '#notnull', maxRisultati: '##number',
 	numPagine: '#notnull',
 	risultatiPerPagina: '#notnull',
 	pagina: '#notnull',
@@ -42,7 +42,7 @@ Then status 200
 And match response == 
 """
 {
-	numRisultati: '#notnull',
+	numRisultati: '#notnull', maxRisultati: '##number',
 	numPagine: '#notnull',
 	risultatiPerPagina: '#notnull',
 	pagina: '#notnull',
@@ -62,7 +62,7 @@ Then status 200
 And match response == 
 """
 {
-	numRisultati: '#notpresent',
+	numRisultati: '#notpresent', maxRisultati: '##number',
 	numPagine: '#notpresent',
 	risultatiPerPagina: '#notnull',
 	pagina: '#notnull',
@@ -83,7 +83,7 @@ Then status 200
 And match response == 
 """
 {
-	numRisultati: '#notnull',
+	numRisultati: '#notnull', maxRisultati: '##number',
 	numPagine: '#notpresent',
 	risultatiPerPagina: 0,
 	pagina: '#notnull',
@@ -103,7 +103,7 @@ Then status 200
 And match response == 
 """
 {
-	numRisultati: '#notnull',
+	numRisultati: '#notnull', maxRisultati: '##number',
 	numPagine: '#notnull',
 	risultatiPerPagina: '#notnull',
 	pagina: '#notnull',
@@ -123,7 +123,7 @@ Then status 200
 And match response == 
 """
 {
-	numRisultati: '#notnull',
+	numRisultati: '#notnull', maxRisultati: '##number',
 	numPagine: '#notnull',
 	risultatiPerPagina: '#notnull',
 	pagina: '#notnull',

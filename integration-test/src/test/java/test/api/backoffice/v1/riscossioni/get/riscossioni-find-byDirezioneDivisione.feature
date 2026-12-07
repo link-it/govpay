@@ -178,7 +178,7 @@ Then status 200
 And match response ==
 """
 {
-	numRisultati: 6,
+	numRisultati: 6, maxRisultati: '##number',
 	numPagine: 1,
 	risultatiPerPagina: 25,
 	pagina: 1,
@@ -198,7 +198,7 @@ Then status 200
 And match response ==
 """
 {
-	numRisultati: 3,
+	numRisultati: 3, maxRisultati: '##number',
 	numPagine: 1,
 	risultatiPerPagina: 25,
 	pagina: 1,
@@ -218,7 +218,7 @@ Then status 200
 And match response == 
 """
 {
-	numRisultati: 0,
+	numRisultati: 0, maxRisultati: '##number',
 	numPagine: 1,
 	risultatiPerPagina: 25,
 	pagina: 1,
@@ -238,7 +238,7 @@ Then status 200
 And match response ==
 """
 {
-	numRisultati: 3,
+	numRisultati: 3, maxRisultati: '##number',
 	numPagine: 1,
 	risultatiPerPagina: 25,
 	pagina: 1,
@@ -258,7 +258,7 @@ Then status 200
 And match response ==
 """
 {
-	numRisultati: 6,
+	numRisultati: 6, maxRisultati: '##number',
 	numPagine: 1,
 	risultatiPerPagina: 25,
 	pagina: 1,
@@ -278,7 +278,7 @@ Then status 200
 And match response == 
 """
 {
-	numRisultati: 0,
+	numRisultati: 0, maxRisultati: '##number',
 	numPagine: 1,
 	risultatiPerPagina: 25,
 	pagina: 1,
@@ -299,7 +299,7 @@ Then status 200
 And match response ==
 """
 {
-	numRisultati: 3,
+	numRisultati: 3, maxRisultati: '##number',
 	numPagine: 1,
 	risultatiPerPagina: 25,
 	pagina: 1,
@@ -320,7 +320,7 @@ Then status 200
 And match response == 
 """
 {
-	numRisultati: 0,
+	numRisultati: 0, maxRisultati: '##number',
 	numPagine: 1,
 	risultatiPerPagina: 25,
 	pagina: 1,

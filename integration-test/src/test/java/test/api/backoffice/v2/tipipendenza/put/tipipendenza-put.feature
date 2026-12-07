@@ -11,6 +11,7 @@ Background:
 * def consoleBaseurl = getGovPayApiBaseUrl({api: 'backoffice', versione: 'v2', autenticazione: 'basic'})
 * def idTipoPendenza = 'TIPO_TEST_V2'
 * def creaTipo = call read('classpath:utils/api/v2/backoffice/crea-tipo-pendenza.feature') { idTipoPendenza: '#(idTipoPendenza)' }
+* configure cookies = null
 
 Scenario Outline: Modifica di un tipo pendenza (<campo>)
 

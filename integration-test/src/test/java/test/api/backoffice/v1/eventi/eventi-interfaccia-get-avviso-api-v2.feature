@@ -33,7 +33,7 @@ Then assert responseStatus == 200 || responseStatus == 201
 
 * call read('classpath:utils/psp-paVerifyPaymentNotice.feature')
 
-* call sleep(200)
+* call sleep 200
 
 Given url backofficeBaseurl
 And path '/eventi'
@@ -47,7 +47,7 @@ Then status 200
 And match response == 
 """
 {
-	numRisultati: '#number',
+	numRisultati: '#number', maxRisultati: '##number',
 	numPagine: '#number',
 	risultatiPerPagina: 25,
 	pagina: 1,
@@ -65,7 +65,7 @@ And match response.risultati[0] ==
 	"idA2A": "#(idA2A)",
 	"idPendenza": "#ignore",
 	"idPagamento":"##null",
-	"componente": "API_ENTE",
+	"componente": "API_ENTE", "severita": "##number",
 	"categoriaEvento": "INTERFACCIA",
 	"ruolo": "CLIENT",
 	"tipoEvento": "getAvviso",
@@ -122,7 +122,7 @@ Then assert responseStatus == 200 || responseStatus == 201
 * call read('classpath:utils/pa-prepara-avviso-scaduto.feature')
 * call read('classpath:utils/psp-paVerifyPaymentNotice.feature')
 
-* call sleep(200)
+* call sleep 200
 
 Given url backofficeBaseurl
 And path '/eventi'
@@ -136,7 +136,7 @@ Then status 200
 And match response == 
 """
 {
-	numRisultati: '#number',
+	numRisultati: '#number', maxRisultati: '##number',
 	numPagine: '#number',
 	risultatiPerPagina: 25,
 	pagina: 1,
@@ -153,7 +153,7 @@ And match response.risultati[0] ==
 	"ccp":"##null",
 	"idA2A": "#(idA2A)",
 	"idPendenza": "#ignore",
-	"componente": "API_ENTE",
+	"componente": "API_ENTE", "severita": "##number",
 	"categoriaEvento": "INTERFACCIA",
 	"ruolo": "CLIENT",
 	"tipoEvento": "getAvviso",
@@ -206,7 +206,7 @@ Then assert responseStatus == 200 || responseStatus == 201
 
 * call read('classpath:utils/psp-paVerifyPaymentNotice.feature')
 
-* call sleep(200)
+* call sleep 200
 
 Given url backofficeBaseurl
 And path '/eventi'
@@ -220,7 +220,7 @@ Then status 200
 And match response == 
 """
 {
-	numRisultati: '#number',
+	numRisultati: '#number', maxRisultati: '##number',
 	numPagine: '#number',
 	risultatiPerPagina: 25,
 	pagina: 1,
@@ -237,7 +237,7 @@ And match response.risultati[0] ==
 	"ccp":"##null",
 	"idA2A": "#(idA2A)",
 	"idPendenza": "##null",
-	"componente": "API_ENTE",
+	"componente": "API_ENTE", "severita": "##number",
 	"categoriaEvento": "INTERFACCIA",
 	"ruolo": "CLIENT",
 	"tipoEvento": "getAvviso",
@@ -292,7 +292,7 @@ Then assert responseStatus == 200 || responseStatus == 201
 
 * call read('classpath:utils/psp-paVerifyPaymentNotice.feature')
 
-* call sleep(200)
+* call sleep 200
 
 Given url backofficeBaseurl
 And path '/eventi'
@@ -306,7 +306,7 @@ Then status 200
 And match response == 
 """
 {
-	numRisultati: '#number',
+	numRisultati: '#number', maxRisultati: '##number',
 	numPagine: '#number',
 	risultatiPerPagina: 25,
 	pagina: 1,
@@ -323,7 +323,7 @@ And match response.risultati[0] ==
 	"ccp":"##null",
 	"idA2A": "#(idA2A)",
 	"idPendenza": "#(''+idPendenza)",
-	"componente": "API_ENTE",
+	"componente": "API_ENTE", "severita": "##number",
 	"categoriaEvento": "INTERFACCIA",
 	"ruolo": "CLIENT",
 	"tipoEvento": "getAvviso",
@@ -397,7 +397,7 @@ And param numeroAvviso = numeroAvviso
 And param versione = '2'
 When method get
 
-* call sleep(120200)
+* call sleep 120200
 
 Given url backofficeBaseurl
 And path '/eventi'
@@ -411,7 +411,7 @@ Then status 200
 And match response ==
 """
 {
-	"numRisultati": "#number",
+	"numRisultati": "#number", "maxRisultati": "##number",
 	"numPagine": "#number",
 	"risultatiPerPagina": 25,
 	"pagina": 1,
@@ -428,7 +428,7 @@ And match response.risultati[0] ==
 	"ccp":"##null",
 	"idA2A": "#(idA2A)",
 	"idPendenza": "##string",
-	"componente": "API_ENTE",
+	"componente": "API_ENTE", "severita": "##number",
 	"categoriaEvento": "INTERFACCIA",
 	"ruolo": "CLIENT",
 	"tipoEvento": "getAvviso",
@@ -496,7 +496,7 @@ Then assert responseStatus == 200 || responseStatus == 201
 
 * call read('classpath:utils/psp-paVerifyPaymentNotice.feature')
 
-* call sleep(200)
+* call sleep 200
 
 Given url backofficeBaseurl
 And path '/eventi'
@@ -510,7 +510,7 @@ Then status 200
 And match response ==
 """
 {
-	"numRisultati": "#number",
+	"numRisultati": "#number", "maxRisultati": "##number",
 	"numPagine": "#number",
 	"risultatiPerPagina": 25,
 	"pagina": 1,
@@ -527,7 +527,7 @@ And match response.risultati[0] ==
 	"ccp":"##null",
 	"idA2A": "#(idA2A)",
 	"idPendenza": "##null",
-	"componente": "API_ENTE",
+	"componente": "API_ENTE", "severita": "##number",
 	"categoriaEvento": "INTERFACCIA",
 	"ruolo": "CLIENT",
 	"tipoEvento": "getAvviso",
@@ -555,7 +555,7 @@ And match response.risultati[0] ==
 	}
 }
 """
-* def payloadRisposta = decodeBase64(response.risultati[0].parametriRisposta.payload)
+* xml payloadRisposta = decodeBase64(response.risultati[0].parametriRisposta.payload)
 * match payloadRisposta ==
 """
 <SOAP-ENV:Envelope xmlns:SOAP-ENV = "http://schemas.xmlsoap.org/soap/envelope/"
@@ -601,6 +601,9 @@ Then assert responseStatus == 200 || responseStatus == 201
 * def numeroAvviso = buildNumeroAvviso(dominio, applicazione)
 * def iuv = getIuvFromNumeroAvviso(numeroAvviso)	
 * call read('classpath:utils/pa-prepara-avviso.feature')
+* def pendenza = pendenzaPut
+* def pendenzaV2 = pendenzaPut
+* set pendenzaVerificataV2.pendenza = pendenzaPut
 * def ccp = numeroAvviso
 * def importo = 100.99
 
@@ -622,7 +625,7 @@ Then status 200
 
 * call read('classpath:utils/psp-paVerifyPaymentNotice.feature')
 
-* call sleep(200)
+* call sleep 200
 
 Given url backofficeBaseurl
 And path '/eventi'
@@ -636,7 +639,7 @@ Then status 200
 And match response ==
 """
 {
-	"numRisultati": "#number",
+	"numRisultati": "#number", "maxRisultati": "##number",
 	"numPagine": "#number",
 	"risultatiPerPagina": 25,
 	"pagina": 1,
@@ -652,7 +655,7 @@ And match response.risultati[0] ==
 	"ccp":"##null",
 	"idA2A": "#(idA2A)",
 	"idPendenza": "#(''+idPendenza)",
-	"componente": "API_ENTE",
+	"componente": "API_ENTE", "severita": "##number", "id": "##number",
 	"categoriaEvento": "INTERFACCIA",
 	"ruolo": "CLIENT",
 	"tipoEvento": "getAvviso",

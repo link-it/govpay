@@ -16,6 +16,7 @@ Background:
 * def consoleBaseurl = getGovPayApiBaseUrl({api: 'backoffice', versione: 'v2', autenticazione: 'basic'})
 * def idA2A = 'APP-TEST-V2'
 * def creaApplicazione = call read('classpath:utils/api/v2/backoffice/crea-applicazione.feature') { idA2A: '#(idA2A)' }
+* configure cookies = null
 
 Scenario: Impostazione della password e accesso con le nuove credenziali
 
