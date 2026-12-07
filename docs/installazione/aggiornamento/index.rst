@@ -190,3 +190,47 @@ L'aggiornamento alla 3.10 richiede, oltre alla sostituzione degli archivi:
   descritto in :ref:`inst_componenti_aggiuntivi`.
 - **Componenti esterni**: gli altri batch e govpay-gde-api si installano separatamente,
   nelle versioni previste dal rilascio.
+- **Causale dei versamenti in chiaro**: la patch converte la causale delle pendenze,
+  vedi :ref:`update_ambiente_310_causale`.
+
+.. _update_ambiente_310_causale:
+
+Causale dei versamenti in chiaro
+^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+Fino alla 3.9 la colonna ``versamenti.causale_versamento`` contiene la causale
+codificata in base64, preceduta da ``01``. Dalla 3.10 contiene il testo in chiaro, e
+la patch ``3.10.0.sql`` converte le pendenze esistenti. Il core e i componenti che
+leggono la causale (govpay-console-api, govpay-portal-api e la vista
+``v_versamenti_gpd`` di govpay-aca-batch) vanno aggiornati insieme alla patch: una
+versione precedente con il database convertito, o una nuova con il database non
+convertito, mostra la causale in modo errato.
+
+**Prima della patch** si può eseguire lo script di sola lettura
+``sql/<dialetto>/utility/censimento-causale-versamento.sql``. Riporta il set di
+caratteri della colonna, il numero di causali per formato, quelle con un base64 non
+valido e quelle con caratteri che la colonna non può rappresentare.
+
+**Cosa converte la patch**: solo le causali nel formato atteso. Un valore non valido
+resta com'è e in fondo alla patch è riportato il numero di righe ancora codificate.
+Le altre colonne non cambiano, comprese la data di ultimo aggiornamento e le date di
+comunicazione all'Archivio Centralizzato Avvisi. Il testo prende il set di caratteri
+della colonna: su MySQL e MariaDB (tabelle ``latin1``), su SQL Server (``VARCHAR``) e
+su un database Oracle non UTF-8, i caratteri che la colonna non ha diventano ``?`` o
+il carattere più simile.
+
+**Durata**: nelle prove la conversione di 1 milione di pendenze ha richiesto circa
+35 secondi su PostgreSQL e 25 secondi su MySQL. Il tempo reale dipende dall'hardware
+e dal carico; l'application server deve restare spento fino alla fine della patch.
+
+- **PostgreSQL**: la conversione avanza a blocchi, con un commit per blocco, e se
+  interrotta riprende da dove era arrivata rieseguendo la patch. Per questo la patch
+  non va applicata in un'unica transazione (niente opzione ``-1`` di ``psql``). Al
+  termine eseguire ``VACUUM (ANALYZE) versamenti``: l'aggiornamento di tutte le righe
+  fa crescere la tabella e i suoi indici.
+- **Oracle**: la conversione avanza a blocchi, con un commit per blocco.
+- **SQL Server**: la conversione avanza a blocchi. Con il database in recovery FULL il
+  log cresce durante la conversione: eseguire un backup del log, o passare
+  temporaneamente in recovery SIMPLE.
+- **MySQL e MariaDB**: la conversione è un solo ``UPDATE``; va previsto lo spazio per
+  undo log e binlog.

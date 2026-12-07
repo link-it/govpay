@@ -211,3 +211,121 @@ SELECT versamenti.id,
     versamenti.send_nav
     FROM versamenti LEFT JOIN documenti ON versamenti.id_documento = documenti.id;
 GO
+
+-- Causale dei versamenti in chiaro (#929). Fino alla 3.9 versamenti.causale_versamento
+-- e' codificata: '01 ' seguito dal testo in base64 (UTF-8); i formati '02' (spezzoni)
+-- e '03' (spezzoni con importo) non dovrebbero esistere. Dalla 3.10 la colonna
+-- contiene il testo in chiaro. Prima della patch si puo' lanciare
+-- utility/censimento-causale-versamento.sql per sapere cosa verra' convertito.
+-- Si convertono solo i valori nel formato atteso: un base64 non valido, o un testo
+-- che non e' UTF-8 valido, resta com'e' ed e' contato nel riepilogo. I byte
+-- decodificati passano da un documento XML che dichiara UTF-8, come nella
+-- migrazione al modello v3; i caratteri che la code page della colonna non ha
+-- diventano il carattere piu' simile (per esempio L per Ł) o '?'. Le righe convertite non hanno piu' il prefisso, quindi la patch si
+-- puo' rieseguire, anche dopo un'interruzione: riparte dalle righe ancora
+-- codificate. Non cambia nessun'altra colonna: data_ora_ultimo_aggiornamento e le
+-- date ACA restano come sono. Con il database in recovery FULL il log cresce
+-- durante la conversione: fare un backup del log, o passare temporaneamente a SIMPLE.
+-- I metodi XML richiedono QUOTED_IDENTIFIER ON, che sqlcmd non imposta da solo.
+SET QUOTED_IDENTIFIER ON;
+GO
+
+-- Formato 01, a blocchi di id: ogni UPDATE e' una transazione, piccola anche su
+-- tabelle grandi.
+DECLARE @blocco BIGINT = 20000;
+DECLARE @da BIGINT;
+DECLARE @max BIGINT;
+SELECT @da = MIN(id), @max = MAX(id) FROM versamenti;
+WHILE @da <= @max
+BEGIN
+    UPDATE v
+       SET causale_versamento = d.testo
+      FROM versamenti v
+     CROSS APPLY (SELECT SUBSTRING(v.causale_versamento, 4, 8000) AS b64) b
+     CROSS APPLY (SELECT CASE WHEN LEN(b.b64) > 0 AND LEN(b.b64) % 4 = 0
+                               AND b.b64 COLLATE Latin1_General_BIN NOT LIKE '%[^A-Za-z0-9+/=]%'
+                               AND SUBSTRING(b.b64, 1, LEN(b.b64) - 2) NOT LIKE '%=%'
+                              THEN CAST(TRY_CONVERT(XML,
+                                       CONVERT(VARBINARY(MAX), '<?xml version="1.0" encoding="UTF-8"?><x><![CDATA[')
+                                       + CAST(N'' AS XML).value('xs:base64Binary(sql:column("b.b64"))', 'VARBINARY(MAX)')
+                                       + CONVERT(VARBINARY(MAX), ']]></x>')
+                                   ).value('(/x)[1]', 'NVARCHAR(1024)') AS VARCHAR(1024))
+                         END AS testo) d
+     WHERE v.id BETWEEN @da AND @da + @blocco - 1
+       AND SUBSTRING(v.causale_versamento, 1, 3) = '01 '
+       AND d.testo IS NOT NULL;
+    SET @da = @da + @blocco;
+END;
+GO
+
+-- Formati 02 e 03: gli spezzoni in base64 sono separati da uno spazio. Si uniscono
+-- con '; ' come faceva Versamento.toString(); nel formato 03 ogni spezzone e'
+-- seguito dal suo importo e diventa 'importo: spezzone'. Una riga con uno spezzone
+-- non decodificabile, o nel formato 03 con un numero dispari di elementi, resta
+-- com'e'.
+DECLARE @id BIGINT = -1;
+DECLARE @causale VARCHAR(1024);
+DECLARE @resto VARCHAR(1024);
+DECLARE @testo NVARCHAR(4000);
+DECLARE @valida BIT;
+DECLARE @pezzi TABLE (pos INT IDENTITY(1, 1), pezzo VARCHAR(1024), testo NVARCHAR(1024));
+WHILE 1 = 1
+BEGIN
+    SELECT TOP 1 @id = id, @causale = causale_versamento FROM versamenti
+     WHERE id > @id AND SUBSTRING(causale_versamento, 1, 3) IN ('02 ', '03 ')
+     ORDER BY id;
+    IF @@ROWCOUNT = 0 BREAK;
+    DELETE FROM @pezzi;
+    SET @resto = SUBSTRING(@causale, 4, 1024) + ' ';
+    WHILE CHARINDEX(' ', @resto) > 0
+    BEGIN
+        INSERT INTO @pezzi (pezzo) VALUES (SUBSTRING(@resto, 1, CHARINDEX(' ', @resto) - 1));
+        SET @resto = SUBSTRING(@resto, CHARINDEX(' ', @resto) + 1, 1024);
+    END;
+    UPDATE p
+       SET testo = CASE WHEN LEN(p.pezzo) > 0 AND LEN(p.pezzo) % 4 = 0
+                         AND p.pezzo COLLATE Latin1_General_BIN NOT LIKE '%[^A-Za-z0-9+/=]%'
+                         AND SUBSTRING(p.pezzo, 1, LEN(p.pezzo) - 2) NOT LIKE '%=%'
+                        THEN TRY_CONVERT(XML,
+                                 CONVERT(VARBINARY(MAX), '<?xml version="1.0" encoding="UTF-8"?><x><![CDATA[')
+                                 + CAST(N'' AS XML).value('xs:base64Binary(sql:column("p.pezzo"))', 'VARBINARY(MAX)')
+                                 + CONVERT(VARBINARY(MAX), ']]></x>')
+                             ).value('(/x)[1]', 'NVARCHAR(1024)')
+                   END
+      FROM @pezzi p;
+    SET @valida = CASE WHEN EXISTS (SELECT 1 FROM @pezzi WHERE testo IS NULL) THEN 0
+                       WHEN SUBSTRING(@causale, 1, 2) = '03' AND (SELECT COUNT(*) FROM @pezzi) % 2 <> 0 THEN 0
+                       ELSE 1 END;
+    IF @valida = 1
+    BEGIN
+        IF SUBSTRING(@causale, 1, 2) = '02'
+            SELECT @testo = STRING_AGG(CAST(testo AS NVARCHAR(MAX)), N'; ') WITHIN GROUP (ORDER BY pos)
+              FROM @pezzi;
+        ELSE
+            SELECT @testo = STRING_AGG(CAST(i.testo + N': ' + s.testo AS NVARCHAR(MAX)), N'; ') WITHIN GROUP (ORDER BY s.pos)
+              FROM @pezzi s JOIN @pezzi i ON i.pos = s.pos + 1
+             WHERE s.pos % 2 = 1;
+        UPDATE versamenti SET causale_versamento = CAST(SUBSTRING(@testo, 1, 1024) AS VARCHAR(1024)) WHERE id = @id;
+    END;
+END;
+GO
+
+-- Riepilogo: righe ancora con un prefisso di codifica, da controllare con
+-- utility/censimento-causale-versamento.sql.
+DECLARE @riepilogo VARCHAR(200);
+DECLARE riepilogo CURSOR LOCAL FAST_FORWARD FOR
+    SELECT 'causale_versamento: ' + CAST(COUNT(*) AS VARCHAR(20)) + ' righe ancora nel formato ' + SUBSTRING(causale_versamento, 1, 2)
+      FROM versamenti
+     WHERE SUBSTRING(causale_versamento, 1, 3) IN ('01 ', '02 ', '03 ')
+     GROUP BY SUBSTRING(causale_versamento, 1, 2)
+     ORDER BY SUBSTRING(causale_versamento, 1, 2);
+OPEN riepilogo;
+FETCH NEXT FROM riepilogo INTO @riepilogo;
+WHILE @@FETCH_STATUS = 0
+BEGIN
+    PRINT @riepilogo;
+    FETCH NEXT FROM riepilogo INTO @riepilogo;
+END;
+CLOSE riepilogo;
+DEALLOCATE riepilogo;
+GO

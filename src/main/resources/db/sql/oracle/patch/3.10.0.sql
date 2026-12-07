@@ -310,3 +310,99 @@ SELECT versamenti.id,
     versamenti.send_data_aggiornamento,
     versamenti.send_nav
     FROM versamenti LEFT JOIN documenti ON versamenti.id_documento = documenti.id;
+
+-- Causale dei versamenti in chiaro (#929). Fino alla 3.9 versamenti.causale_versamento
+-- e' codificata: '01 ' seguito dal testo in base64 (UTF-8); i formati '02' (spezzoni)
+-- e '03' (spezzoni con importo) non dovrebbero esistere. Dalla 3.10 la colonna
+-- contiene il testo in chiaro. Prima della patch si puo' lanciare
+-- utility/censimento-causale-versamento.sql per sapere cosa verra' convertito.
+-- Si convertono solo i valori nel formato atteso: un base64 non valido resta com'e'
+-- ed e' contato nel riepilogo. I byte che non sono UTF-8 valido, e i caratteri che il
+-- set del database non ha, diventano un carattere sostitutivo. Le righe convertite
+-- non hanno piu' il prefisso, quindi la patch si puo' rieseguire, anche dopo
+-- un'interruzione: riparte dalle righe ancora codificate. Non cambia nessun'altra
+-- colonna: data_ora_ultimo_aggiornamento e le date ACA restano come sono.
+
+-- Formato 01, a blocchi di id con un commit per blocco: transazioni piccole, undo
+-- contenuto e lock brevi anche su tabelle grandi.
+DECLARE
+    c_blocco CONSTANT NUMBER := 20000;
+    v_da NUMBER;
+    v_max NUMBER;
+BEGIN
+    SELECT MIN(id), MAX(id) INTO v_da, v_max FROM versamenti;
+    WHILE v_da <= v_max LOOP
+        UPDATE versamenti
+           SET causale_versamento = UTL_I18N.RAW_TO_CHAR(UTL_ENCODE.BASE64_DECODE(UTL_RAW.CAST_TO_RAW(SUBSTR(causale_versamento, 4))), 'AL32UTF8')
+         WHERE id BETWEEN v_da AND v_da + c_blocco - 1
+           AND SUBSTR(causale_versamento, 1, 3) = '01 '
+           AND REGEXP_LIKE(SUBSTR(causale_versamento, 4), '^[A-Za-z0-9+/]+={0,2}$')
+           AND MOD(LENGTH(SUBSTR(causale_versamento, 4)), 4) = 0;
+        COMMIT;
+        v_da := v_da + c_blocco;
+    END LOOP;
+END;
+/
+
+-- Formati 02 e 03: gli spezzoni in base64 sono separati da uno spazio. Si uniscono
+-- con '; ' come faceva Versamento.toString(); nel formato 03 ogni spezzone e'
+-- seguito dal suo importo e diventa 'importo: spezzone'. Una riga con uno spezzone
+-- non valido, o nel formato 03 con un numero dispari di elementi, resta com'e'.
+DECLARE
+    v_n NUMBER;
+    v_i NUMBER;
+    v_pezzo VARCHAR2(1024);
+    v_importo VARCHAR2(1024);
+    v_parte VARCHAR2(4000);
+    v_testo VARCHAR2(4000);
+    v_valida BOOLEAN;
+    FUNCTION decodifica(p_pezzo VARCHAR2) RETURN VARCHAR2 IS
+    BEGIN
+        RETURN UTL_I18N.RAW_TO_CHAR(UTL_ENCODE.BASE64_DECODE(UTL_RAW.CAST_TO_RAW(p_pezzo)), 'AL32UTF8');
+    END;
+    FUNCTION valido(p_pezzo VARCHAR2) RETURN BOOLEAN IS
+    BEGIN
+        RETURN REGEXP_LIKE(p_pezzo, '^[A-Za-z0-9+/]+={0,2}$') AND MOD(LENGTH(p_pezzo), 4) = 0;
+    END;
+BEGIN
+    FOR r IN (SELECT id, causale_versamento FROM versamenti
+               WHERE SUBSTR(causale_versamento, 1, 3) IN ('02 ', '03 ')) LOOP
+        v_n := REGEXP_COUNT(SUBSTR(r.causale_versamento, 4), '[^ ]+');
+        v_valida := NOT (SUBSTR(r.causale_versamento, 1, 2) = '03' AND MOD(v_n, 2) <> 0);
+        v_testo := NULL;
+        v_i := 1;
+        WHILE v_valida AND v_i <= v_n LOOP
+            v_pezzo := REGEXP_SUBSTR(SUBSTR(r.causale_versamento, 4), '[^ ]+', 1, v_i);
+            IF NOT valido(v_pezzo) THEN
+                v_valida := FALSE;
+            ELSE
+                v_parte := decodifica(v_pezzo);
+                IF SUBSTR(r.causale_versamento, 1, 2) = '03' THEN
+                    v_importo := REGEXP_SUBSTR(SUBSTR(r.causale_versamento, 4), '[^ ]+', 1, v_i + 1);
+                    IF NOT valido(v_importo) THEN
+                        v_valida := FALSE;
+                    ELSE
+                        v_parte := decodifica(v_importo) || ': ' || v_parte;
+                    END IF;
+                    v_i := v_i + 2;
+                ELSE
+                    v_i := v_i + 1;
+                END IF;
+                v_testo := CASE WHEN v_testo IS NULL THEN v_parte ELSE SUBSTR(v_testo || '; ' || v_parte, 1, 4000) END;
+            END IF;
+        END LOOP;
+        IF v_valida THEN
+            UPDATE versamenti SET causale_versamento = SUBSTR(v_testo, 1, 1024) WHERE id = r.id;
+        END IF;
+    END LOOP;
+    COMMIT;
+END;
+/
+
+-- Riepilogo: righe ancora con un prefisso di codifica, da controllare con
+-- utility/censimento-causale-versamento.sql.
+SELECT 'causale_versamento: ' || COUNT(*) || ' righe ancora nel formato ' || SUBSTR(causale_versamento, 1, 2) AS riepilogo
+  FROM versamenti
+ WHERE SUBSTR(causale_versamento, 1, 3) IN ('01 ', '02 ', '03 ')
+ GROUP BY SUBSTR(causale_versamento, 1, 2)
+ ORDER BY SUBSTR(causale_versamento, 1, 2);

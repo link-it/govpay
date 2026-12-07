@@ -226,7 +226,7 @@ public class VersamentoConverter {
 		vo.setDataScadenza(dto.getDataScadenza());
 		vo.setDataOraUltimoAggiornamento(dto.getDataUltimoAggiornamento());
 		if(dto.getCausaleVersamento() != null)
-			vo.setCausaleVersamento(dto.getCausaleVersamento().encode());
+			vo.setCausaleVersamento(dto.getCausaleVersamento().getSimple());
 		Anagrafica anagraficaDebitore = dto.getAnagraficaDebitore();
 		if(anagraficaDebitore.getTipo()!=null)
 			vo.setDebitoreTipo(anagraficaDebitore.getTipo().toString());

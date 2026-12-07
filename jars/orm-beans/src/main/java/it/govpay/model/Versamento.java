@@ -22,15 +22,10 @@ package it.govpay.model;
 import java.io.Serializable;
 import java.io.UnsupportedEncodingException;
 import java.math.BigDecimal;
-import java.nio.charset.StandardCharsets;
-import java.util.ArrayList;
 import java.util.Date;
-import java.util.List;
 import java.util.Objects;
 
-import org.apache.commons.codec.binary.Base64;
 import org.apache.commons.lang3.ArrayUtils;
-import org.apache.commons.lang3.StringUtils;
 
 import it.govpay.model.exception.CodificaInesistenteException;
 
@@ -415,27 +410,17 @@ public class Versamento extends BasicModel {
 		this.causaleVersamento = causaleVersamento;
 	}
 
-	public void setCausaleVersamento(String causaleVersamentoEncoded) throws UnsupportedEncodingException {
-		if(causaleVersamentoEncoded == null) 
-			this.causaleVersamento = null;
-		else
-			this.causaleVersamento = Versamento.decode(causaleVersamentoEncoded);
+	public void setCausaleVersamento(String causaleVersamento) throws UnsupportedEncodingException {
+		this.causaleVersamento = Versamento.toCausale(causaleVersamento);
 	}
 
 	public interface Causale extends Serializable {
-		public String encode() throws UnsupportedEncodingException;
 		public String getSimple() throws UnsupportedEncodingException;
 	}
 
 	public class CausaleSemplice implements Causale {
 		private static final long serialVersionUID = 1L;
 		private String causale;
-
-		@Override
-		public String encode() throws UnsupportedEncodingException {
-			if(this.causale == null) return null;
-			return "01 " + Base64.encodeBase64String(this.causale.getBytes(StandardCharsets.UTF_8));
-		}
 
 		@Override
 		public String getSimple() throws UnsupportedEncodingException {
@@ -457,143 +442,17 @@ public class Versamento extends BasicModel {
 
 	}
 
-	public class CausaleSpezzoni implements Causale {
-		private static final long serialVersionUID = 1L;
-		private List<String> spezzoni;
-
-		@Override
-		public String encode() throws UnsupportedEncodingException {
-			if(this.spezzoni == null) return null;
-			StringBuilder sb = new StringBuilder("02");
-			for(String spezzone : this.spezzoni) {
-				sb.append(" " + Base64.encodeBase64String(spezzone.getBytes(StandardCharsets.UTF_8)));
-			}
-			return sb.toString();
-		}
-
-		@Override
-		public String getSimple() throws UnsupportedEncodingException {
-			if(this.spezzoni != null && !this.spezzoni.isEmpty())
-				return this.spezzoni.get(0);
-
-			return "";
-		}
-
-		public void setSpezzoni(List<String> spezzoni) {
-			this.spezzoni = spezzoni;
-		}
-
-		public List<String> getSpezzoni() {
-			return this.spezzoni;
-		}
-
-		@Override
-		public String toString() {
-			return StringUtils.join(this.spezzoni, "; ");
-		}
-	}
-
-	public class CausaleSpezzoniStrutturati implements Causale {
-		private static final long serialVersionUID = 1L;
-		private List<String> spezzoni;
-		private List<BigDecimal> importi;
-
-		@Override
-		public String encode() throws UnsupportedEncodingException {
-			if(this.spezzoni == null) return null;
-			StringBuilder sb = new StringBuilder("03");
-			for(int i=0; i<this.spezzoni.size(); i++) {
-				sb.append(" " + Base64.encodeBase64String(this.spezzoni.get(i).getBytes(StandardCharsets.UTF_8)) + " " + Base64.encodeBase64String(Double.toString(this.importi.get(i).doubleValue()).getBytes(StandardCharsets.UTF_8)));
-			}
-			return sb.toString();
-		}
-
-		@Override
-		public String getSimple() throws UnsupportedEncodingException {
-			if(this.spezzoni != null && !this.spezzoni.isEmpty()){
-				StringBuilder sb = new StringBuilder();
-				sb.append(this.importi.get(0).doubleValue() + ": " + this.spezzoni.get(0) );
-				return sb.toString();
-			}
-
-			return "";
-		}
-
-		public CausaleSpezzoniStrutturati() {
-			this.spezzoni = new ArrayList<>();
-			this.importi = new ArrayList<>();
-		}
-
-		public void setSpezzoni(List<String> spezzoni) {
-			this.spezzoni = spezzoni;
-		}
-
-		public List<String> getSpezzoni() {
-			return this.spezzoni;
-		}
-
-		public void setImporti(List<BigDecimal> importi) {
-			this.importi = importi;
-		}
-
-		public List<BigDecimal> getImporti() {
-			return this.importi;
-		}
-
-		public void addSpezzoneStrutturato(String spezzone, BigDecimal importo){
-			this.spezzoni.add(spezzone);
-			this.importi.add(importo);
-		}
-
-		@Override
-		public String toString() {
-			StringBuilder sb = new StringBuilder();
-			for(int i=0; i<this.spezzoni.size(); i++) {
-				sb.append(this.importi.get(i).doubleValue() + ": " + this.spezzoni.get(i) + "; ");
-			}
-			return sb.toString();
-		}
-	}
-
-	public static Causale decode(String encodedCausale) throws UnsupportedEncodingException {
-		if(encodedCausale == null || encodedCausale.trim().isEmpty())
+	/**
+	 * La causale e' salvata in chiaro nella colonna causale_versamento: un valore assente o
+	 * vuoto non ha causale.
+	 */
+	public static Causale toCausale(String causaleVersamento) {
+		if(causaleVersamento == null || causaleVersamento.trim().isEmpty())
 			return null;
 
-		String[] causaleSplit = encodedCausale.split(" ");
-		if(causaleSplit[0].equals("01")) {
-			CausaleSemplice causale = new Versamento().new CausaleSemplice();
-			if(causaleSplit.length > 1 && causaleSplit[1] != null) {
-				causale.setCausale(new String(Base64.decodeBase64(causaleSplit[1].getBytes()), StandardCharsets.UTF_8));
-				return causale;
-			} else {
-				return null;
-			}
-		}
-
-		if(causaleSplit[0].equals("02")) {
-			List<String> spezzoni = new ArrayList<>();
-			for(int i=1; i<causaleSplit.length; i++) {
-				spezzoni.add(new String(Base64.decodeBase64(causaleSplit[i].getBytes()), StandardCharsets.UTF_8));
-			}
-			CausaleSpezzoni causale = new Versamento().new CausaleSpezzoni();
-			causale.setSpezzoni(spezzoni);
-			return causale;
-		}
-
-		if(causaleSplit[0].equals("03")) {
-			List<String> spezzoni = new ArrayList<>();
-			List<BigDecimal> importi = new ArrayList<>();
-
-			for(int i=1; i<causaleSplit.length; i=i+2) {
-				spezzoni.add(new String(Base64.decodeBase64(causaleSplit[i].getBytes()), StandardCharsets.UTF_8));
-				importi.add(BigDecimal.valueOf(Double.parseDouble(new String(Base64.decodeBase64(causaleSplit[i+1].getBytes()), StandardCharsets.UTF_8))));
-			}
-			CausaleSpezzoniStrutturati causale = new Versamento().new CausaleSpezzoniStrutturati();
-			causale.setSpezzoni(spezzoni);
-			causale.setImporti(importi);
-			return causale;
-		}
-		throw new UnsupportedEncodingException();
+		CausaleSemplice causale = new Versamento().new CausaleSemplice();
+		causale.setCausale(causaleVersamento);
+		return causale;
 	}
 
 	public boolean isBolloTelematico() {
