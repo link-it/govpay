@@ -134,62 +134,15 @@ CREATE TABLE IF NOT EXISTS migrazione_v3_scarti
 
 DELETE FROM migrazione_v3_scarti;
 
-DROP TABLE IF EXISTS gp_mig_causali;
 DROP TABLE IF EXISTS gp_mig_gruppi;
 DROP TABLE IF EXISTS gp_mig_soglie;
 
 -- 1. Versamenti senza documento. In v3 ogni pendenza appartiene a una posizione
--- debitoria: per ciascuno si crea un documento 'MIGR-' || id del versamento, con
--- la causale come descrizione e la UO e le date del versamento. La causale v2 e'
--- '01 ' || base64(UTF-8), come la scrive Versamento.CausaleSemplice: la validita'
--- del base64 si controlla prima, perche' la decodifica di un testo non valido
--- interromperebbe la patch.
--- HSQLDB decodifica il base64 ma non converte byte UTF-8 in testo: lo fa la
--- query ricorsiva qui sotto, un carattere per passo, sulla rappresentazione
--- esadecimale dei byte. Un byte che non puo' aprire un carattere diventa U+FFFD.
--- E' una query e non una funzione perche' il corpo BEGIN ... END di una routine
--- non sopravvive a un esecutore che divide lo script a ogni ';'.
--- Se la causale manca o non si decodifica (i formati '02' e '03' non sono piu'
--- prodotti da nessun percorso di scrittura) la descrizione e' il codice della
--- pendenza; una causale presente ma non decodificabile si segnala. La decodifica
--- riguarda anche i versamenti gia' collegati a un documento 'MIGR-', perche' la
--- segnalazione si ripeta a ogni esecuzione. Si scartano i versamenti il cui
--- codice e' gia' usato da un documento della stessa applicazione e dello stesso
--- dominio.
-CREATE TABLE gp_mig_causali
-(
-	id BIGINT NOT NULL,
-	descrizione VARCHAR(1024)
-);
-
-INSERT INTO gp_mig_causali (id, descrizione)
-WITH RECURSIVE decodifica (id, h, pos, testo) AS (
-    SELECT v.id, LOWER(RAWTOHEX(FROM_BASE64(SUBSTRING(v.causale_versamento, 4)))), 1, CAST('' AS VARCHAR(1024))
-      FROM versamenti v
-     WHERE (v.id_documento IS NULL
-            OR EXISTS (SELECT 1 FROM documenti d
-                        WHERE d.id = v.id_documento AND d.cod_documento = 'MIGR-' || CAST(v.id AS VARCHAR(20))))
-       AND SUBSTRING(v.causale_versamento, 1, 3) = '01 '
-       AND REGEXP_MATCHES(SUBSTRING(v.causale_versamento, 4), '[A-Za-z0-9+/]+={0,2}')
-       AND MOD(CHAR_LENGTH(SUBSTRING(v.causale_versamento, 4)), 4) = 0
-    UNION ALL
-    SELECT id, h,
-           pos + 2 * CASE WHEN ((POSITION(SUBSTRING(h, pos, 1) IN '0123456789abcdef') - 1) * 16 + POSITION(SUBSTRING(h, pos + 1, 1) IN '0123456789abcdef') - 1) < 192 THEN 1
-                          WHEN ((POSITION(SUBSTRING(h, pos, 1) IN '0123456789abcdef') - 1) * 16 + POSITION(SUBSTRING(h, pos + 1, 1) IN '0123456789abcdef') - 1) >= 240 THEN 4
-                          WHEN ((POSITION(SUBSTRING(h, pos, 1) IN '0123456789abcdef') - 1) * 16 + POSITION(SUBSTRING(h, pos + 1, 1) IN '0123456789abcdef') - 1) >= 224 THEN 3
-                          ELSE 2 END,
-           testo || CHAR(CASE WHEN ((POSITION(SUBSTRING(h, pos, 1) IN '0123456789abcdef') - 1) * 16 + POSITION(SUBSTRING(h, pos + 1, 1) IN '0123456789abcdef') - 1) < 128 THEN ((POSITION(SUBSTRING(h, pos, 1) IN '0123456789abcdef') - 1) * 16 + POSITION(SUBSTRING(h, pos + 1, 1) IN '0123456789abcdef') - 1)
-                              WHEN ((POSITION(SUBSTRING(h, pos, 1) IN '0123456789abcdef') - 1) * 16 + POSITION(SUBSTRING(h, pos + 1, 1) IN '0123456789abcdef') - 1) < 192 THEN 65533
-                              WHEN ((POSITION(SUBSTRING(h, pos, 1) IN '0123456789abcdef') - 1) * 16 + POSITION(SUBSTRING(h, pos + 1, 1) IN '0123456789abcdef') - 1) >= 240 THEN (((POSITION(SUBSTRING(h, pos, 1) IN '0123456789abcdef') - 1) * 16 + POSITION(SUBSTRING(h, pos + 1, 1) IN '0123456789abcdef') - 1) - 240) * 262144 + (((POSITION(SUBSTRING(h, pos + 2, 1) IN '0123456789abcdef') - 1) * 16 + POSITION(SUBSTRING(h, pos + 2 + 1, 1) IN '0123456789abcdef') - 1) - 128) * 4096
-                                                    + (((POSITION(SUBSTRING(h, pos + 4, 1) IN '0123456789abcdef') - 1) * 16 + POSITION(SUBSTRING(h, pos + 4 + 1, 1) IN '0123456789abcdef') - 1) - 128) * 64 + (((POSITION(SUBSTRING(h, pos + 6, 1) IN '0123456789abcdef') - 1) * 16 + POSITION(SUBSTRING(h, pos + 6 + 1, 1) IN '0123456789abcdef') - 1) - 128)
-                              WHEN ((POSITION(SUBSTRING(h, pos, 1) IN '0123456789abcdef') - 1) * 16 + POSITION(SUBSTRING(h, pos + 1, 1) IN '0123456789abcdef') - 1) >= 224 THEN (((POSITION(SUBSTRING(h, pos, 1) IN '0123456789abcdef') - 1) * 16 + POSITION(SUBSTRING(h, pos + 1, 1) IN '0123456789abcdef') - 1) - 224) * 4096 + (((POSITION(SUBSTRING(h, pos + 2, 1) IN '0123456789abcdef') - 1) * 16 + POSITION(SUBSTRING(h, pos + 2 + 1, 1) IN '0123456789abcdef') - 1) - 128) * 64
-                                                    + (((POSITION(SUBSTRING(h, pos + 4, 1) IN '0123456789abcdef') - 1) * 16 + POSITION(SUBSTRING(h, pos + 4 + 1, 1) IN '0123456789abcdef') - 1) - 128)
-                              ELSE (((POSITION(SUBSTRING(h, pos, 1) IN '0123456789abcdef') - 1) * 16 + POSITION(SUBSTRING(h, pos + 1, 1) IN '0123456789abcdef') - 1) - 192) * 64 + (((POSITION(SUBSTRING(h, pos + 2, 1) IN '0123456789abcdef') - 1) * 16 + POSITION(SUBSTRING(h, pos + 2 + 1, 1) IN '0123456789abcdef') - 1) - 128) END)
-      FROM decodifica
-     WHERE pos < CHAR_LENGTH(h)
-)
-SELECT id, testo FROM decodifica WHERE pos >= CHAR_LENGTH(h);
-
+-- debitoria: per ciascuno si crea un documento 'MIGR-' || id del versamento,
+-- con la causale come descrizione e la UO e le date del versamento. La causale
+-- e' in chiaro dalla patch 3.10.0; se manca o e' vuota la descrizione e' il
+-- codice della pendenza. Si scartano i versamenti il cui codice e' gia' usato
+-- da un documento della stessa applicazione e dello stesso dominio.
 INSERT INTO migrazione_v3_scarti (id_versamento, motivo, dettaglio)
 SELECT v.id, 'COLLISIONE_COD_DOCUMENTO', 'MIGR-' || CAST(v.id AS VARCHAR(20))
   FROM versamenti v
@@ -202,14 +155,13 @@ SELECT v.id, 'COLLISIONE_COD_DOCUMENTO', 'MIGR-' || CAST(v.id AS VARCHAR(20))
 INSERT INTO documenti (cod_documento, descrizione, id_dominio, id_applicazione, id_unita_operativa,
         data_creazione, data_ultimo_aggiornamento)
 SELECT 'MIGR-' || CAST(v.id AS VARCHAR(20)),
-       COALESCE(NULLIF(c.descrizione, ''), v.cod_versamento_ente),
+       COALESCE(NULLIF(v.causale_versamento, ''), v.cod_versamento_ente),
        v.id_dominio,
        v.id_applicazione,
        v.id_uo,
        v.data_creazione,
        v.data_ora_ultimo_aggiornamento
   FROM versamenti v
-  LEFT JOIN gp_mig_causali c ON c.id = v.id
  WHERE v.id_documento IS NULL
    AND NOT EXISTS (SELECT 1 FROM migrazione_v3_scarti s WHERE s.id_versamento = v.id);
 
@@ -220,15 +172,6 @@ UPDATE versamenti v
                             AND d.id_dominio = v.id_dominio)
  WHERE v.id_documento IS NULL
    AND NOT EXISTS (SELECT 1 FROM migrazione_v3_scarti s WHERE s.id_versamento = v.id);
-
-INSERT INTO migrazione_v3_scarti (id_documento, id_versamento, motivo, dettaglio)
-SELECT v.id_documento, v.id, 'CAUSALE_NON_DECODIFICABILE', SUBSTRING(v.causale_versamento, 1, 255)
-  FROM versamenti v
-  JOIN documenti d ON d.id = v.id_documento
-  LEFT JOIN gp_mig_causali c ON c.id = v.id
- WHERE d.cod_documento = 'MIGR-' || CAST(v.id AS VARCHAR(20))
-   AND v.causale_versamento IS NOT NULL
-   AND NULLIF(c.descrizione, '') IS NULL;
 
 -- 2. Versamenti senza identificativo del debitore: non si puo' creare il
 -- debitore, restano fuori dalla migrazione.
@@ -465,7 +408,6 @@ USING (SELECT v.id_documento, CAST(MAX(v.data_pubblicazione) AS DATE) AS data_pu
    ON (d.id = x.id_documento AND d.data_pubblicazione IS NULL)
  WHEN MATCHED THEN UPDATE SET d.data_pubblicazione = x.data_pubblicazione;
 
-DROP TABLE gp_mig_causali;
 DROP TABLE gp_mig_gruppi;
 DROP TABLE gp_mig_soglie;
 

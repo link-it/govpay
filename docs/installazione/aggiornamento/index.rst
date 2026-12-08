@@ -273,8 +273,8 @@ esistenti nel nuovo modello:
 
 - ogni pendenza senza posizione debitoria ne riceve una, con codice
   ``MIGR-<id della pendenza>``, la causale come descrizione e l'unità operativa
-  e le date della pendenza; se la causale manca o non è leggibile, la
-  descrizione è il codice della pendenza;
+  e le date della pendenza; se la causale manca, la descrizione è il codice
+  della pendenza;
 - le pendenze di una posizione si raggruppano per debitore (codice fiscale o
   partita IVA, senza distinzione fra maiuscole e minuscole): ogni debitore
   diventa un debitore della posizione, nell'ordine in cui compare;
@@ -308,10 +308,6 @@ ciascun motivo.
 +------------------------------+------------------------------------------------------------+
 | Motivo                       | Significato                                                |
 +==============================+============================================================+
-| CAUSALE_NON_DECODIFICABILE   | la causale della pendenza non è in un formato leggibile:   |
-|                              | la posizione è creata, con il codice della pendenza come   |
-|                              | descrizione                                                |
-+------------------------------+------------------------------------------------------------+
 | COLLISIONE_COD_DOCUMENTO     | il codice ``MIGR-<id>`` è già usato da un'altra posizione: |
 |                              | la pendenza non è migrata                                  |
 +------------------------------+------------------------------------------------------------+

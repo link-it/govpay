@@ -251,30 +251,12 @@ CREATE TABLE IF NOT EXISTS migrazione_v3_scarti
 
 DELETE FROM migrazione_v3_scarti;
 
--- Decodifica della causale v2 nel formato '01 ' || base64(UTF-8), che
--- Versamento.CausaleSemplice scrive. Restituisce NULL se il testo non e' un
--- base64 valido o non e' UTF-8: la conversione altrimenti interromperebbe la
--- patch. La funzione e' in pg_temp e sparisce a fine sessione.
-CREATE OR REPLACE FUNCTION pg_temp.gp_decodifica_causale(causale TEXT) RETURNS TEXT AS $$
-BEGIN
-    IF substring(causale FROM 1 FOR 3) <> '01 ' THEN
-        RETURN NULL;
-    END IF;
-    RETURN NULLIF(convert_from(decode(substring(causale FROM 4), 'base64'), 'UTF8'), '');
-EXCEPTION
-    WHEN OTHERS THEN
-        RETURN NULL;
-END;
-$$ LANGUAGE plpgsql IMMUTABLE;
-
 -- 1. Versamenti senza documento. In v3 ogni pendenza appartiene a una posizione
--- debitoria: per ciascuno si crea un documento 'MIGR-' || id del versamento, con
--- la causale come descrizione e la UO e le date del versamento. Se la causale
--- manca o non si decodifica (i formati '02' e '03' non sono piu' prodotti da
--- nessun percorso di scrittura) la descrizione e' il codice della pendenza; una
--- causale presente ma non decodificabile si segnala. Si scartano i versamenti il
--- cui codice e' gia' usato da un documento della stessa applicazione e dello
--- stesso dominio.
+-- debitoria: per ciascuno si crea un documento 'MIGR-' || id del versamento,
+-- con la causale come descrizione e la UO e le date del versamento. La causale
+-- e' in chiaro dalla patch 3.10.0; se manca o e' vuota la descrizione e' il
+-- codice della pendenza. Si scartano i versamenti il cui codice e' gia' usato
+-- da un documento della stessa applicazione e dello stesso dominio.
 INSERT INTO migrazione_v3_scarti (id_versamento, motivo, dettaglio)
 SELECT v.id, 'COLLISIONE_COD_DOCUMENTO', 'MIGR-' || v.id
   FROM versamenti v
@@ -287,7 +269,7 @@ SELECT v.id, 'COLLISIONE_COD_DOCUMENTO', 'MIGR-' || v.id
 INSERT INTO documenti (cod_documento, descrizione, id_dominio, id_applicazione, id_unita_operativa,
         data_creazione, data_ultimo_aggiornamento)
 SELECT 'MIGR-' || v.id,
-       COALESCE(pg_temp.gp_decodifica_causale(v.causale_versamento), v.cod_versamento_ente),
+       COALESCE(NULLIF(v.causale_versamento, ''), v.cod_versamento_ente),
        v.id_dominio,
        v.id_applicazione,
        v.id_uo,
@@ -305,14 +287,6 @@ UPDATE versamenti v
    AND d.id_applicazione = v.id_applicazione
    AND d.id_dominio = v.id_dominio
    AND NOT EXISTS (SELECT 1 FROM migrazione_v3_scarti s WHERE s.id_versamento = v.id);
-
-INSERT INTO migrazione_v3_scarti (id_documento, id_versamento, motivo, dettaglio)
-SELECT v.id_documento, v.id, 'CAUSALE_NON_DECODIFICABILE', substring(v.causale_versamento FROM 1 FOR 255)
-  FROM versamenti v
-  JOIN documenti d ON d.id = v.id_documento
- WHERE d.cod_documento = 'MIGR-' || v.id
-   AND v.causale_versamento IS NOT NULL
-   AND pg_temp.gp_decodifica_causale(v.causale_versamento) IS NULL;
 
 -- 2. Versamenti senza identificativo del debitore: non si puo' creare il
 -- debitore, restano fuori dalla migrazione.
@@ -592,8 +566,6 @@ SELECT pd.id_documento, 'DEBITORE_SENZA_OPZIONI', d.identificativo
   JOIN debitori d ON d.id = pd.id_debitore
  WHERE pd.data_rimozione IS NULL
    AND NOT EXISTS (SELECT 1 FROM opzioni_pagamento op WHERE op.id_pd_debitore = pd.id);
-
-DROP FUNCTION IF EXISTS pg_temp.gp_decodifica_causale(TEXT);
 
 -- Riepilogo dei casi da controllare, per motivo. Il dettaglio e' in
 -- migrazione_v3_scarti.

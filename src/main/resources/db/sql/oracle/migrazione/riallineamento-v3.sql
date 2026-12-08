@@ -154,16 +154,11 @@ END;
 /
 
 -- 1. Versamenti senza documento. In v3 ogni pendenza appartiene a una posizione
--- debitoria: per ciascuno si crea un documento 'MIGR-' || id del versamento, con
--- la causale come descrizione e la UO e le date del versamento. La causale v2 e'
--- '01 ' || base64(UTF-8), come la scrive Versamento.CausaleSemplice: la validita'
--- del base64 si controlla prima, perche' la decodifica di un testo non valido
--- interromperebbe la patch.
--- Se la causale manca o non si decodifica (i formati '02' e '03' non sono piu'
--- prodotti da nessun percorso di scrittura) la descrizione e' il codice della
--- pendenza; una causale presente ma non decodificabile si segnala. Si scartano i
--- versamenti il cui codice e' gia' usato da un documento della stessa
--- applicazione e dello stesso dominio.
+-- debitoria: per ciascuno si crea un documento 'MIGR-' || id del versamento,
+-- con la causale come descrizione e la UO e le date del versamento. La causale
+-- e' in chiaro dalla patch 3.10.0; se manca o e' vuota la descrizione e' il
+-- codice della pendenza. Si scartano i versamenti il cui codice e' gia' usato
+-- da un documento della stessa applicazione e dello stesso dominio.
 INSERT INTO migrazione_v3_scarti (id_versamento, motivo, dettaglio)
 SELECT v.id, 'COLLISIONE_COD_DOCUMENTO', 'MIGR-' || v.id
   FROM versamenti v
@@ -176,13 +171,7 @@ SELECT v.id, 'COLLISIONE_COD_DOCUMENTO', 'MIGR-' || v.id
 INSERT INTO documenti (cod_documento, descrizione, id_dominio, id_applicazione, id_unita_operativa,
         data_creazione, data_ultimo_aggiornamento)
 SELECT 'MIGR-' || v.id,
-       NVL(CASE WHEN SUBSTR(v.causale_versamento, 1, 3) = '01 '
-                 AND REGEXP_LIKE(SUBSTR(v.causale_versamento, 4), '^[A-Za-z0-9+/]+={0,2}$')
-                 AND MOD(LENGTH(SUBSTR(v.causale_versamento, 4)), 4) = 0
-                THEN UTL_I18N.RAW_TO_CHAR(
-                         UTL_ENCODE.BASE64_DECODE(UTL_RAW.CAST_TO_RAW(SUBSTR(v.causale_versamento, 4))),
-                         'AL32UTF8')
-           END, v.cod_versamento_ente),
+       NVL(v.causale_versamento, v.cod_versamento_ente),
        v.id_dominio,
        v.id_applicazione,
        v.id_uo,
@@ -199,16 +188,6 @@ UPDATE versamenti v
                             AND d.id_dominio = v.id_dominio)
  WHERE v.id_documento IS NULL
    AND NOT EXISTS (SELECT 1 FROM migrazione_v3_scarti s WHERE s.id_versamento = v.id);
-
-INSERT INTO migrazione_v3_scarti (id_documento, id_versamento, motivo, dettaglio)
-SELECT v.id_documento, v.id, 'CAUSALE_NON_DECODIFICABILE', SUBSTR(v.causale_versamento, 1, 255)
-  FROM versamenti v
-  JOIN documenti d ON d.id = v.id_documento
- WHERE d.cod_documento = 'MIGR-' || v.id
-   AND v.causale_versamento IS NOT NULL
-   AND (SUBSTR(v.causale_versamento, 1, 3) <> '01 '
-        OR NOT REGEXP_LIKE(SUBSTR(v.causale_versamento, 4), '^[A-Za-z0-9+/]+={0,2}$')
-        OR MOD(LENGTH(SUBSTR(v.causale_versamento, 4)), 4) <> 0);
 
 -- 2. Versamenti senza identificativo del debitore: non si puo' creare il
 -- debitore, restano fuori dalla migrazione. Per Oracle la stringa vuota e' NULL.
