@@ -1,3 +1,7 @@
+2026-12-09  Giuliano Pintori <pintori@link.it>
+
+        * Build: le release usano il token automatico del workflow (github.token) al posto del secret GH_TOKEN, che e' vuoto. Con il secret vuoto lo step che allega alla release i report della scansione delle immagini (gh release upload, job docker_release) falliva e il push delle immagini di rilascio veniva saltato. docker_release passa a permissions contents: write, necessario per allegare i report; github.token anche nella raccolta dello SQL di rilascio e nella creazione della release.
+
 2026-12-06  Giuliano Pintori <pintori@link.it>
 
         * Issue #928 Testsuite di integrazione da Karate 0.9.2 (JUnit 4, Java 8) a Karate 1.5.2 (JUnit 5, Java 21). integration-test/pom.xml: io.karatelabs:karate-junit5 al posto di karate-junit4 e karate-apache, Java 21, tolti gli starter Spring Boot 1.5 non usati, spring-jdbc 7.0.9 come il core. I 66 runner usano @Karate.Test e avviano mock-ente.feature con MockServer. Jenkinsfile: stage test con Java 21 e archivio di target/karate-reports; jenkins.vulnerabilities-collector.sh copia in test_karate i report HTML di karate-reports.
