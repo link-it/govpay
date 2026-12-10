@@ -1,3 +1,7 @@
+2026-12-09  Giuliano Pintori <pintori@link.it>
+
+        * Build: le release usano il token automatico del workflow (github.token) al posto del secret GH_TOKEN, che e' vuoto. Con il secret vuoto lo step che allega alla release i report della scansione delle immagini (gh release upload, job docker_release) falliva e il push delle immagini di rilascio veniva saltato. docker_release passa a permissions contents: write, necessario per allegare i report; github.token anche nella raccolta dello SQL di rilascio e nella creazione della release.
+
 2026-12-08  Giuliano Pintori <pintori@link.it>
 
         * Issue #929 Migrazione al modello v3 con la causale in chiaro: patch/3.11.0.sql e migrazione/riallineamento-v3.sql, nei 5 dialetti, usano la causale del versamento cosi' com'e' come descrizione del documento MIGR-<id>, perche' la patch 3.10.0 la converte gia' in chiaro; se manca o e' vuota la descrizione e' il codice della pendenza. Tolte la decodifica (funzione temporanea su PostgreSQL, tabella di lavoro gp_mig_causali su SQL Server e HSQL, espressioni su Oracle e MySQL), il motivo CAUSALE_NON_DECODIFICABILE di migrazione_v3_scarti e, su SQL Server, SET QUOTED_IDENTIFIER ON, che serviva solo alla decodifica; su MariaDB sparisce cosi' anche la conversione in latin1 che in modalita' strict falliva sui caratteri non rappresentabili. Guida all'aggiornamento allineata.

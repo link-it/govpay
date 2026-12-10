@@ -390,7 +390,7 @@ jobs:
     # potrebbe non bastare.
     - name: Collect release SQL
       env:
-        GH_TOKEN: ${{ secrets.GH_TOKEN }}
+        GH_TOKEN: ${{ github.token }}
       run: |
         bash src/main/resources/db/collect-release-sql.sh \
           --core "${{ github.ref_name }}" \
@@ -420,7 +420,7 @@ jobs:
         files: |
           release-artifacts/*
       env:
-        GITHUB_TOKEN: ${{ secrets.GH_TOKEN }}
+        GITHUB_TOKEN: ${{ github.token }}
 
   # ── Immagine docker di sviluppo (push su master e sulle linee x.y.x) ──
   # Un push ordinario, anche su master, produce un'immagine di sviluppo: solo un
@@ -504,8 +504,9 @@ jobs:
     runs-on: ubuntu-latest
     needs: [ release ]
     if: startsWith(github.ref, 'refs/tags/')
+    # contents: write per allegare i report della scansione alla release.
     permissions:
-      contents: read
+      contents: write
       security-events: write
     strategy:
       fail-fast: false
@@ -588,7 +589,7 @@ jobs:
     - name: Allega i report della scansione alla release
       if: ${{ always() && hashFiles('image-scan-report/riepilogo.md') != '' }}
       env:
-        GH_TOKEN: ${{ secrets.GH_TOKEN }}
+        GH_TOKEN: ${{ github.token }}
       run: |
         set -euo pipefail
         ZIP="image-scan-report-${GITHUB_REF_NAME}-${{ matrix.db }}.zip"
