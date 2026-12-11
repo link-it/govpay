@@ -1,0 +1,4 @@
+# File generati per il compose della testsuite
+.env
+# Driver JDBC montati nei container (in locale)
+jdbc-drivers/

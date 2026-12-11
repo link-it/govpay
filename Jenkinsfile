@@ -15,8 +15,10 @@ pipeline {
     JACOCO_HTML    = "target/jacoco-html"
     JACOCO_CSV     = "target/jacoco.csv"
 
-    // sudo docker compose path
-    DOCKER_COMPOSE_DIR = "/etc/govpay/docker"
+    // Il compose della testsuite sta nel repository (integration-test/docker) e
+    // si usa solo tramite src/main/resources/scripts/jenkins.compose.sh, che
+    // ne genera il .env dal file delle versioni dei componenti
+    // (src/main/resources/db/release-components.env).
 
     // Cron expression per il check di reset della cache anagrafica (default: ogni 10 secondi per la testsuite)
     CACHE_CHECK_CRON = "0/10 * * * * ?"
@@ -64,7 +66,12 @@ pipeline {
     }
     stage('cleanup') {
       steps {
-        sh 'cd ${DOCKER_COMPOSE_DIR}/${PROJECT_VERSION} && sudo docker compose down -v && cd - || true'
+        sh 'sh ./src/main/resources/scripts/jenkins.compose.sh down -v || true'
+        // Transizione: fino alla 3.11 il compose stava sull'agente, in
+        // /etc/govpay/docker/<versione>, con il progetto 'govpay-tools' e gli
+        // stessi nomi dei container. Lo si smonta se e' rimasto acceso. Da
+        // togliere quando nessun agente lo avra' piu'.
+        sh 'sudo docker compose -p govpay-tools down -v || true'
         sh 'sh ./src/main/resources/scripts/jenkins.cleanup.sh'
         sh '/opt/apache-maven-3.6.3/bin/mvn clean'
       }
@@ -95,11 +102,20 @@ pipeline {
         sh 'sh ./src/main/resources/scripts/jenkins.install.sh'
         sh 'sudo systemctl start tomcat_ndpsym_jdk25 tomcat_govpay_jdk25'
         sh 'sudo docker start mailhog'
+        // .env del compose dal file delle versioni, con la verifica che ogni
+        // immagine esista; la copia in target/diagnostica e' il registro dei
+        // componenti provati da questo run
+        sh 'sh ./src/main/resources/scripts/jenkins.compose.sh env'
         sh 'sh ./src/main/resources/scripts/jenkins.checkimages.sh "prima della pull"'
-        sh 'cd ${DOCKER_COMPOSE_DIR}/${PROJECT_VERSION} && sudo docker compose pull && cd -'
+        sh 'sh ./src/main/resources/scripts/jenkins.compose.sh pull'
         sh 'sh ./src/main/resources/scripts/jenkins.checkimages.sh "dopo la pull"'
-        sh 'cd ${DOCKER_COMPOSE_DIR}/${PROJECT_VERSION} && sudo docker compose up -d && cd -'
+        sh 'sh ./src/main/resources/scripts/jenkins.compose.sh up -d'
 	    sh 'sh ./src/main/resources/scripts/jenkins.checkgp.sh'
+      }
+      post {
+        always {
+          archiveArtifacts artifacts: 'target/diagnostica/testsuite-componenti.env', allowEmptyArchive: true
+        }
       }
     }
     stage('test') {

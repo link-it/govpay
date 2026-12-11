@@ -106,9 +106,12 @@ echo "Creazione tabelle dei componenti e di Spring Batch"
 psql -v ON_ERROR_STOP=1 govpay govpay < ${SQL_COMPONENTI} \
   || { echo "ERRORE: applicazione dello SQL dei componenti fallita" >&2; exit 1; }
   
-echo "Creazione utenza per batch rt"
-psql -v ON_ERROR_STOP=1 govpay govpay < /etc/govpay/docker/${GOVPAY_VERSION}/sql/utenza-batch-rt.sql \
-  || { echo "ERRORE: applicazione dello SQL creazione utenza batch rt fallita" >&2; exit 1; }
+# Utenza applicativa gpBatch, con cui govpay-rt-batch e govpay-console-api
+# inviano le ricevute a govpay-pafornode-api (canale interno). Lo script sta
+# nel repository accanto al compose della testsuite, che ne usa le credenziali.
+echo "Creazione dell'utenza applicativa dei componenti"
+psql -v ON_ERROR_STOP=1 govpay govpay < ${GOVPAY_ROOT}/integration-test/docker/sql/utenza-batch.sql \
+  || { echo "ERRORE: applicazione dello SQL dell'utenza applicativa dei componenti fallita" >&2; exit 1; }
 
 #####
 ## SETUP API SECURITY SETTINGS
@@ -118,6 +121,19 @@ psql -v ON_ERROR_STOP=1 govpay govpay < /etc/govpay/docker/${GOVPAY_VERSION}/sql
 
 # sh ../../../scripts/abilitaAuthTomcat.sh -v ${GOVPAY_VERSION} -bo spid,header,ssl,basic,apikey -pag public,spid,header,ssl,basic,apikey -rag spid,header,ssl,basic,apikey -pen spid,header,ssl,basic,apikey -pp basic -jppa basic -src dist/archivi/
 
-echo "Deploy govpay in wildfly...";
-sudo cp dist/archivi/govpay*.war /opt/apache-tomcat-govpay/webapps/
+# Su Tomcat vanno solo i war legacy ancora in uso dalla 3.11: API Pendenze e
+# API PagoPA del core sono sostituite da govpay-pendenze-api e
+# govpay-pafornode-api, che girano nel compose della testsuite
+# (integration-test/docker). L'installer continua a contenerle: si escludono
+# solo dal deploy della testsuite.
+WAR_DISMESSI="govpay-api-pendenze.war govpay-api-pagopa.war"
+echo "Deploy dei war legacy su Tomcat (esclusi: ${WAR_DISMESSI})..."
+for war in dist/archivi/govpay*.war; do
+  case " ${WAR_DISMESSI} " in
+    *" $(basename "${war}") "*) echo "  escluso  $(basename "${war}")"; continue ;;
+  esac
+  echo "  deploy   $(basename "${war}")"
+  sudo cp "${war}" /opt/apache-tomcat-govpay/webapps/ \
+    || { echo "ERRORE: copia di ${war} fallita" >&2; exit 1; }
+done
 rm -rf govpay_ear_tmp

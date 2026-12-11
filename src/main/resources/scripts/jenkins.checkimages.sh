@@ -12,15 +12,14 @@
 #
 # Lo script segnala e basta: non fa fallire la build.
 
-DOCKER_COMPOSE_DIR="${DOCKER_COMPOSE_DIR:-/etc/govpay/docker}"
 FASE="${1:-}"
-
-cd "${DOCKER_COMPOSE_DIR}/${PROJECT_VERSION}" || exit 0
+COMPOSE="$(dirname "$0")/jenkins.compose.sh"
+DOCKER="${DOCKER_BIN:-sudo docker}"
 
 echo "Allineamento immagini docker ${FASE}"
-for img in $(sudo docker compose config --images); do
-  remoto=$(sudo docker buildx imagetools inspect "$img" | awk '/^Digest:/{print $2; exit}')
-  locale=$(sudo docker image inspect --format '{{join .RepoDigests " "}}' "$img" 2>/dev/null)
+for img in $(sh "${COMPOSE}" config --images); do
+  remoto=$(${DOCKER} buildx imagetools inspect "$img" | awk '/^Digest:/{print $2; exit}')
+  locale=$(${DOCKER} image inspect --format '{{join .RepoDigests " "}}' "$img" 2>/dev/null)
   case " $locale " in
     *"@$remoto "*) echo "OK           $img" ;;
     *)             echo "DISALLINEATA $img (locale: ${locale:-assente}, registry: ${remoto:-non letto})" ;;

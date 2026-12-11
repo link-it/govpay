@@ -11,11 +11,8 @@
 # post 'always' del test: senza, un fallimento negli stage di analisi
 # lascerebbe acceso tutto fino alla build successiva.
 
-DOCKER_COMPOSE_DIR="${DOCKER_COMPOSE_DIR:-/etc/govpay/docker}"
-
-if [ -d "${DOCKER_COMPOSE_DIR}/${PROJECT_VERSION}" ]; then
-  (cd "${DOCKER_COMPOSE_DIR}/${PROJECT_VERSION}" && sudo docker compose down -v) || true
-fi
+# Compose della testsuite, nel repository (integration-test/docker)
+sh "$(dirname "$0")/jenkins.compose.sh" down -v || true
 
 sudo systemctl stop \
   wildfly@govpay \

@@ -1,0 +1,573 @@
+###############################################################################
+# GovPay - TESTSUITE DI INTEGRAZIONE - componenti a contorno del core
+#
+# Il core GovPay NON e' in questo stack: i war legacy girano sul Tomcat
+# dell'agente, raggiunto dai container come host.docker.internal:8080.
+#
+# Le immagini NON hanno default: vengono dal file unico delle versioni,
+# src/main/resources/db/release-components.env, tramite il .env che genera
+#
+#   src/main/resources/scripts/jenkins.compose-env.sh
+#
+# Senza quel .env il compose si ferma con un errore che lo dice. Cosi' le
+# versioni provate da un run sono sempre e solo quelle del file, e il .env
+# generato (archiviato dalla pipeline) ne e' il registro.
+#
+#   sh src/main/resources/scripts/jenkins.compose-env.sh
+#   docker compose -f integration-test/docker/docker-compose.yml up -d
+#
+# ORDINE DI AVVIO
+#   catena DB/batch:  gde -> aca -> fdr -> rt -> notify -> iban -> maggioli-jppa
+#                     Ognuno attende che il precedente sia 'healthy'. I batch
+#                     girano come daemon con scheduler interno Spring: restano
+#                     accesi ed espongono /api/batch (run/status) e /actuator
+#                     (health + metriche), che e' cio' che la testsuite usa per
+#                     pilotarli e per verificarne lo stato.
+#   API:              gde -> pafornode-api -> rt (nella catena dei batch)
+#                     gde, stampe -> pendenze-api
+#   ramo frontend:    stampe, pendenze-api -> portal-api -> portal-fe
+#                     stampe, pafornode-api -> console-api -> console-fe
+#
+# I nomi dei container sono prefissabili con CONTAINER_PREFIX (default: nessun
+# prefisso), e tutte le porte pubblicate sono variabili: servono quando
+# sull'agente girano gia' container con gli stessi nomi o porte.
+#
+# Non c'e' MailHog: sugli agenti Jenkins e' gia' presente come container a se'.
+#
+# Ogni valore che non sia un'immagine e' scritto come ${NOME:-valore}:
+# sovrascrivibile da ambiente o dal .env, senza modificare il file.
+###############################################################################
+
+name: ${COMPOSE_PROJECT_NAME:-govpay-testsuite}
+
+# =============================================================================
+# BLOCCO A - AMBIENTE
+# =============================================================================
+# Database condiviso da tutti i componenti: e' il PostgreSQL dell'agente, lo
+# stesso del core. 'postgres' e' risolto sull'host Docker tramite extra_hosts.
+x-db-env: &db-env
+  GOVPAY_DB_TYPE: ${GOVPAY_DB_TYPE:-postgresql}
+  GOVPAY_DB_SERVER: ${GOVPAY_DB_SERVER:-postgres:5432}
+  GOVPAY_DB_NAME: ${GOVPAY_DB_NAME:-govpay}
+  GOVPAY_DB_USER: ${GOVPAY_DB_USER:-govpay}
+  GOVPAY_DB_PASSWORD: ${GOVPAY_DB_PASSWORD:-govpay}
+  GOVPAY_DS_JDBC_LIBS: ${GOVPAY_DS_JDBC_LIBS:-/opt/jdbc-drivers}
+  GOVPAY_DS_CONN_PARAM: ${GOVPAY_DS_CONN_PARAM:-}
+
+# Driver JDBC montati nei componenti. Non sono nel repository: in locale si
+# copiano in integration-test/docker/jdbc-drivers (ignorata da git), sugli
+# agenti si indica la directory con GOVPAY_JDBC_DIR.
+x-jdbc-volume: &jdbc-volume
+  ${GOVPAY_JDBC_DIR:-./jdbc-drivers}:/opt/jdbc-drivers:ro
+
+# --- Core sul Tomcat dell'agente ---------------------------------------------
+# GOVPAY_CORE_URL e' la base dei war legacy del core. Dalla 3.11 la usa solo il
+# frontend della console (proxy verso govpay-api-backoffice v1): API Pendenze e
+# API PagoPA sono i container govpay-pendenze-api e govpay-pafornode-api.
+
+# --- Utenza applicativa dei componenti ---------------------------------------
+# gpBatch, creata da sql/utenza-batch.sql: govpay-rt-batch e govpay-console-api
+# la usano per inviare le ricevute al canale interno di govpay-pafornode-api,
+# che accetta solo utenze associate a un'applicazione.
+x-pafornode-interno: &pafornode-interno
+  ${PAFORNODE_INTERNO_URL:-http://govpay-pafornode-api:10004/internal/PagamentiTelematiciCCPservice}
+
+# I componenti Spring Boot scrivono i log in /var/log/govpay-<comp>, dentro al
+# container. Per averli sull'host si aggiunge docker-compose.log-host.yml.
+
+# =============================================================================
+# BLOCCO B - ANCHOR COMUNI
+# =============================================================================
+
+# --- Risoluzione dell'host Docker (DB e core stanno sull'host) ---------------
+x-extra-hosts: &extra-hosts
+  - "host.docker.internal:host-gateway"
+  - "postgres:host-gateway"
+
+# --- Livello di log ----------------------------------------------------------
+x-log-level: &log-level
+  LOGGING_LEVEL_ROOT: ${LOGGING_LEVEL_ROOT:-INFO}
+  LOGGING_LEVEL_IT_GOVPAY: ${LOGGING_LEVEL_IT_GOVPAY:-DEBUG}
+
+# --- Tracciatura SQL (solo dove serve seguire le query) ----------------------
+x-sql-trace: &sql-trace
+  SPRING_JPA_SHOW_SQL: ${SPRING_JPA_SHOW_SQL:-TRUE}
+  LOGGING_LEVEL_ORG_HIBERNATE_SQL: ${LOGGING_LEVEL_ORG_HIBERNATE_SQL:-DEBUG}
+  LOGGING_LEVEL_ORG_HIBERNATE_ORM_JDBC_BIND: ${LOGGING_LEVEL_ORG_HIBERNATE_ORM_JDBC_BIND:-TRACE}
+
+# --- Rotazione log dei componenti --------------------------------------------
+x-logback-rotation: &logback-rotation
+  LOGGING_LOGBACK_ROLLINGPOLICY_MAX_FILE_SIZE: ${LOGGING_MAX_FILE_SIZE:-50MB}
+  LOGGING_LOGBACK_ROLLINGPOLICY_MAX_HISTORY: ${LOGGING_MAX_HISTORY:-5}
+  LOGGING_LOGBACK_ROLLINGPOLICY_TOTAL_SIZE_CAP: ${LOGGING_TOTAL_SIZE_CAP:-250MB}
+
+# --- Endpoint Actuator esposti via web ---------------------------------------
+# Dichiarata su tutti i componenti Spring Boot: alcune immagini non la
+# dichiarano al loro interno e senza questa variabile esporrebbero la sola
+# /actuator/health.
+x-actuator-exposure: &actuator-exposure
+  MANAGEMENT_ENDPOINTS_WEB_EXPOSURE_INCLUDE: ${MANAGEMENT_EXPOSURE:-health,info,metrics,prometheus}
+
+# --- Healthcheck standard degli endpoint Actuator ----------------------------
+x-actuator-healthcheck: &actuator-healthcheck
+  interval: 30s
+  timeout: 10s
+  retries: 5
+  start_period: 90s
+
+# --- Healthcheck dei frontend statici (nginx) --------------------------------
+# Si interroga 127.0.0.1 e non 'localhost': nginx ascolta solo su IPv4 e
+# dentro questi container 'localhost' risolve prima ::1.
+x-nginx-healthcheck: &nginx-healthcheck
+  interval: 30s
+  timeout: 10s
+  retries: 3
+  start_period: 30s
+
+
+services:
+
+  # ===========================================================================
+  # 1 GDE - Giornale Degli Eventi (API REST)                     porta 10002
+  # Primo della catena: gli altri componenti vi registrano gli eventi.
+  # Il connettore censito a DB (govpay_gde_api) punta a http://govpay-gde:10002,
+  # che vale solo dentro la rete docker; da fuori si usa la porta pubblicata.
+  # ===========================================================================
+  govpay-gde:
+    container_name: ${CONTAINER_PREFIX:-}govpay-gde-api
+    image: ${GDE_IMAGE:?generare il .env con src/main/resources/scripts/jenkins.compose-env.sh}
+    restart: unless-stopped
+    extra_hosts: *extra-hosts
+    environment:
+      <<: [*db-env, *log-level, *logback-rotation, *actuator-exposure]
+      GOVPAY_GDE_MIN_POOL: ${GOVPAY_GDE_MIN_POOL:-2}
+      GOVPAY_GDE_MAX_POOL: ${GOVPAY_GDE_MAX_POOL:-5}
+    ports:
+      - "${GDE_HOST_PORT:-10002}:10002"
+    volumes:
+      - *jdbc-volume
+    healthcheck:
+      <<: *actuator-healthcheck
+      test: ["CMD", "wget", "--quiet", "--tries=1", "--spider", "http://localhost:10002/actuator/health"]
+    networks: [govpay-network]
+
+  # ===========================================================================
+  # 2 ACA - Archivio Centralizzato Avvisi (batch)                porta 10001
+  # 'false' = scheduler interno Spring. Dalla linea 2.1 (GovPay 3.11) la
+  # variabile ha lo stesso significato degli altri batch; fino alla 2.0
+  # (GovPay 3.10) era invertita, e 'true' attivava lo scheduler.
+  # ===========================================================================
+  govpay-aca:
+    container_name: ${CONTAINER_PREFIX:-}govpay-aca-batch
+    image: ${ACA_IMAGE:?generare il .env con src/main/resources/scripts/jenkins.compose-env.sh}
+    restart: unless-stopped
+    depends_on:
+      govpay-gde: {condition: service_healthy}
+    extra_hosts: *extra-hosts
+    environment:
+      <<: [*db-env, *log-level, *logback-rotation, *actuator-exposure]
+      SERVER_PORT: ${ACA_SERVER_PORT:-10001}
+      GOVPAY_ACA_BATCH_USA_CRON: ${GOVPAY_ACA_BATCH_USA_CRON:-false}
+      # intervallo dello scheduler in MINUTI
+      GOVPAY_ACA_BATCH_INTERVALLO_CRON: ${GOVPAY_ACA_BATCH_INTERVALLO_CRON:-10}
+      GOVPAY_ACA_MIN_POOL: ${GOVPAY_ACA_MIN_POOL:-2}
+      GOVPAY_ACA_MAX_POOL: ${GOVPAY_ACA_MAX_POOL:-10}
+      GOVPAY_ACA_GDE_URL: ${GOVPAY_ACA_GDE_URL:-http://govpay-gde:10002}
+    ports:
+      - "${ACA_HOST_PORT:-10001}:${ACA_SERVER_PORT:-10001}"
+    volumes:
+      - *jdbc-volume
+    healthcheck:
+      <<: *actuator-healthcheck
+      test: ["CMD", "wget", "--quiet", "--tries=1", "--spider", "http://localhost:${ACA_SERVER_PORT:-10001}/actuator/health"]
+    networks: [govpay-network]
+
+  # ===========================================================================
+  # 3 FDR - Flussi di Rendicontazione (batch)           10005 -> 10001
+  # 'false' = scheduler interno Spring.
+  # ===========================================================================
+  govpay-fdr:
+    container_name: ${CONTAINER_PREFIX:-}govpay-fdr-batch
+    image: ${FDR_IMAGE:?generare il .env con src/main/resources/scripts/jenkins.compose-env.sh}
+    restart: unless-stopped
+    depends_on:
+      govpay-aca: {condition: service_healthy}
+    extra_hosts: *extra-hosts
+    environment:
+      <<: [*db-env, *log-level, *logback-rotation, *actuator-exposure]
+      SERVER_PORT: ${FDR_SERVER_PORT:-10001}
+      GOVPAY_FDR_BATCH_USA_CRON: ${GOVPAY_FDR_BATCH_USA_CRON:-false}
+      GOVPAY_FDR_BATCH_INTERVALLO_CRON: ${GOVPAY_FDR_BATCH_INTERVALLO_CRON:-30}
+      GOVPAY_FDR_MIN_POOL: ${GOVPAY_FDR_MIN_POOL:-2}
+      GOVPAY_FDR_MAX_POOL: ${GOVPAY_FDR_MAX_POOL:-10}
+      GOVPAY_FDR_GDE_URL: ${GOVPAY_FDR_GDE_URL:-http://govpay-gde:10002}
+    ports:
+      - "${FDR_HOST_PORT:-10005}:${FDR_SERVER_PORT:-10001}"
+    volumes:
+      - *jdbc-volume
+    healthcheck:
+      <<: *actuator-healthcheck
+      test: ["CMD", "wget", "--quiet", "--tries=1", "--spider", "http://localhost:${FDR_SERVER_PORT:-10001}/actuator/health"]
+    networks: [govpay-network]
+
+  # ===========================================================================
+  # 4 RT - Ricevute Telematiche (batch)                 10006 -> 10001
+  # 'false' = scheduler interno Spring.
+  # Invia le ricevute recuperate al canale interno di govpay-pafornode-api.
+  # ===========================================================================
+  govpay-rt:
+    container_name: ${CONTAINER_PREFIX:-}govpay-rt-batch
+    image: ${RT_IMAGE:?generare il .env con src/main/resources/scripts/jenkins.compose-env.sh}
+    restart: unless-stopped
+    depends_on:
+      govpay-fdr: {condition: service_healthy}
+      govpay-pafornode-api: {condition: service_healthy}
+    extra_hosts: *extra-hosts
+    environment:
+      <<: [*db-env, *log-level, *sql-trace, *logback-rotation, *actuator-exposure]
+      SERVER_PORT: ${RT_SERVER_PORT:-10001}
+      GOVPAY_RT_BATCH_USA_CRON: ${GOVPAY_RT_BATCH_USA_CRON:-false}
+      GOVPAY_RT_BATCH_INTERVALLO_CRON: ${GOVPAY_RT_BATCH_INTERVALLO_CRON:-60}
+      GOVPAY_BATCH_FINESTRA_TEMPORALE: ${GOVPAY_BATCH_FINESTRA_TEMPORALE:-90}
+      GOVPAY_RT_MIN_POOL: ${GOVPAY_RT_MIN_POOL:-2}
+      GOVPAY_RT_MAX_POOL: ${GOVPAY_RT_MAX_POOL:-10}
+      GOVPAY_URL: *pafornode-interno
+      GOVPAY_AUTH_USERNAME: ${GOVPAY_AUTH_USERNAME:-gpBatch}
+      GOVPAY_AUTH_PASSWORD: ${GOVPAY_AUTH_PASSWORD:-Password1!}
+    ports:
+      - "${RT_HOST_PORT:-10006}:${RT_SERVER_PORT:-10001}"
+    volumes:
+      - *jdbc-volume
+    healthcheck:
+      <<: *actuator-healthcheck
+      test: ["CMD", "wget", "--quiet", "--tries=1", "--spider", "http://localhost:${RT_SERVER_PORT:-10001}/actuator/health"]
+    networks: [govpay-network]
+
+  # ===========================================================================
+  # 5 NOTIFY - Spedizione notifiche (batch)             10009 -> 10001
+  # 'false' = app web always-on (API /api/batch e actuator).
+  # Dalla 3.11 spedisce le notifiche al posto del core. Nella testsuite i job
+  # partono SOLO a richiesta (GET /api/batch/run, direttamente o dal catalogo
+  # operazioni della console-api), cosi' i test sanno quando sono state
+  # spedite: lo scheduler interno e' spento (govpay.batch.enabled=false) e
+  # rtSendJob e' attivo, quindi parte insieme a rtNotifyJob a ogni /run.
+  # L'integrazione col GDE si attiva SOLO valorizzando GOVPAY_NOTIFY_GDE_URL.
+  # ===========================================================================
+  govpay-notify:
+    container_name: ${CONTAINER_PREFIX:-}govpay-notify-batch
+    image: ${NOTIFY_IMAGE:?generare il .env con src/main/resources/scripts/jenkins.compose-env.sh}
+    restart: unless-stopped
+    depends_on:
+      govpay-rt: {condition: service_healthy}
+    extra_hosts: *extra-hosts
+    environment:
+      <<: [*db-env, *log-level, *sql-trace, *logback-rotation, *actuator-exposure]
+      SERVER_PORT: ${NOTIFY_SERVER_PORT:-10001}
+      GOVPAY_NOTIFY_BATCH_USA_CRON: ${GOVPAY_NOTIFY_BATCH_USA_CRON:-false}
+      GOVPAY_NOTIFY_BATCH_INTERVALLO_CRON: ${GOVPAY_NOTIFY_BATCH_INTERVALLO_CRON:-15}
+      GOVPAY_NOTIFY_MIN_POOL: ${GOVPAY_NOTIFY_MIN_POOL:-2}
+      GOVPAY_NOTIFY_MAX_POOL: ${GOVPAY_NOTIFY_MAX_POOL:-10}
+      GOVPAY_NOTIFY_GDE_URL: ${GOVPAY_NOTIFY_GDE_URL:-http://govpay-gde:10002}
+      # Scheduler interno: spento, i job partono solo con /api/batch/run
+      GOVPAY_BATCH_ENABLED: ${NOTIFY_SCHEDULER_ENABLED:-false}
+      # Job rtSendJob (spedizione delle ricevute in coda nella tabella notifiche)
+      GOVPAY_BATCH_RTSEND_ENABLED: ${GOVPAY_BATCH_RTSEND_ENABLED:-true}
+      LOADER_PATH: ${GOVPAY_DS_JDBC_LIBS:-/opt/jdbc-drivers}
+    ports:
+      - "${NOTIFY_HOST_PORT:-10009}:${NOTIFY_SERVER_PORT:-10001}"
+    volumes:
+      - *jdbc-volume
+    healthcheck:
+      <<: *actuator-healthcheck
+      test: ["CMD", "wget", "--quiet", "--tries=1", "--spider", "http://localhost:${NOTIFY_SERVER_PORT:-10001}/actuator/health"]
+    networks: [govpay-network]
+
+  # ===========================================================================
+  # 6 IBAN - Verifica IBAN pagoPA + sync Enti Creditori  10010 -> 10001
+  # 'false' = scheduler interno Spring. E' il batch dell'operazione IBAN_CHECK
+  # del catalogo della console.
+  # ===========================================================================
+  govpay-iban:
+    container_name: ${CONTAINER_PREFIX:-}govpay-iban-batch
+    image: ${IBAN_IMAGE:?generare il .env con src/main/resources/scripts/jenkins.compose-env.sh}
+    restart: unless-stopped
+    depends_on:
+      govpay-notify: {condition: service_healthy}
+    extra_hosts: *extra-hosts
+    environment:
+      <<: [*db-env, *log-level, *logback-rotation, *actuator-exposure]
+      SERVER_PORT: ${IBAN_SERVER_PORT:-10001}
+      GOVPAY_IBAN_BATCH_USA_CRON: ${GOVPAY_IBAN_BATCH_USA_CRON:-false}
+      GOVPAY_IBAN_BATCH_INTERVALLO_CRON: ${GOVPAY_IBAN_BATCH_INTERVALLO_CRON:-120}
+      GOVPAY_IBAN_MIN_POOL: ${GOVPAY_IBAN_MIN_POOL:-2}
+      GOVPAY_IBAN_MAX_POOL: ${GOVPAY_IBAN_MAX_POOL:-10}
+      GOVPAY_IBAN_GDE_URL: ${GOVPAY_IBAN_GDE_URL:-http://govpay-gde:10002}
+    ports:
+      - "${IBAN_HOST_PORT:-10010}:${IBAN_SERVER_PORT:-10001}"
+    volumes:
+      - *jdbc-volume
+    healthcheck:
+      <<: *actuator-healthcheck
+      test: ["CMD", "wget", "--quiet", "--tries=1", "--spider", "http://localhost:${IBAN_SERVER_PORT:-10001}/actuator/health"]
+    networks: [govpay-network]
+
+  # ===========================================================================
+  # 7 MAGGIOLI-JPPA - Notifiche verso JPPA (batch)      10007 -> 10001
+  # 'false' = scheduler interno Spring.
+  # ===========================================================================
+  govpay-maggioli-jppa:
+    container_name: ${CONTAINER_PREFIX:-}govpay-maggioli-jppa
+    image: ${JPPA_IMAGE:?generare il .env con src/main/resources/scripts/jenkins.compose-env.sh}
+    restart: unless-stopped
+    depends_on:
+      govpay-iban: {condition: service_healthy}
+    extra_hosts: *extra-hosts
+    dns:
+      - 8.8.8.8
+      - 8.8.4.4
+    environment:
+      <<: [*db-env, *log-level, *sql-trace, *logback-rotation, *actuator-exposure]
+      SERVER_PORT: ${JPPA_SERVER_PORT:-10001}
+      GOVPAY_MAGGIOLI_JPPA_BATCH_USA_CRON: ${GOVPAY_MAGGIOLI_JPPA_BATCH_USA_CRON:-false}
+      GOVPAY_MAGGIOLI_JPPA_BATCH_INTERVALLO_CRON: ${GOVPAY_MAGGIOLI_JPPA_BATCH_INTERVALLO_CRON:-120}
+      GOVPAY_MAGGIOLI_JPPA_MIN_POOL: ${GOVPAY_MAGGIOLI_JPPA_MIN_POOL:-2}
+      GOVPAY_MAGGIOLI_JPPA_MAX_POOL: ${GOVPAY_MAGGIOLI_JPPA_MAX_POOL:-10}
+    ports:
+      - "${JPPA_HOST_PORT:-10007}:${JPPA_SERVER_PORT:-10001}"
+    volumes:
+      - *jdbc-volume
+    healthcheck:
+      <<: *actuator-healthcheck
+      test: ["CMD", "wget", "--quiet", "--tries=1", "--spider", "http://localhost:${JPPA_SERVER_PORT:-10001}/actuator/health"]
+    networks: [govpay-network]
+
+  # ===========================================================================
+  # 8 PENDENZE-API - API Pendenze v2 e v3               10013 -> 10005
+  # Sostituisce govpay-api-pendenze del core. v2 su /v2, v3 su /v3.
+  # Actuator su una porta separata (9090): sulla porta applicativa non c'e'.
+  # ===========================================================================
+  govpay-pendenze-api:
+    container_name: ${CONTAINER_PREFIX:-}govpay-pendenze-api
+    image: ${PENDENZE_IMAGE:?generare il .env con src/main/resources/scripts/jenkins.compose-env.sh}
+    restart: unless-stopped
+    depends_on:
+      govpay-gde: {condition: service_healthy}
+      govpay-stampe: {condition: service_healthy}
+    extra_hosts: *extra-hosts
+    environment:
+      <<: [*db-env, *log-level, *logback-rotation, *actuator-exposure]
+      SERVER_PORT: ${PENDENZE_SERVER_PORT:-10005}
+      MANAGEMENT_SERVER_PORT: ${PENDENZE_MANAGEMENT_PORT:-9090}
+      GOVPAY_PENDENZE_API_MIN_POOL: ${GOVPAY_PENDENZE_API_MIN_POOL:-2}
+      GOVPAY_PENDENZE_API_MAX_POOL: ${GOVPAY_PENDENZE_API_MAX_POOL:-5}
+      STAMPE_BASE_URL: ${PENDENZE_STAMPE_BASE_URL:-http://govpay-stampe:10003}
+    ports:
+      - "${PENDENZE_HOST_PORT:-10013}:${PENDENZE_SERVER_PORT:-10005}"
+      # porta actuator/metriche
+      - "${PENDENZE_MANAGEMENT_HOST_PORT:-19092}:${PENDENZE_MANAGEMENT_PORT:-9090}"
+    volumes:
+      - *jdbc-volume
+    healthcheck:
+      <<: *actuator-healthcheck
+      test: ["CMD", "wget", "--quiet", "--tries=1", "--spider", "http://localhost:${PENDENZE_MANAGEMENT_PORT:-9090}/actuator/health"]
+    networks: [govpay-network]
+
+  # ===========================================================================
+  # 9 PAFORNODE-API - API PagoPA (paForNode)            10014 -> 10004
+  # Sostituisce govpay-api-pagopa del core: canale Nodo su /ws, canale
+  # interno (Basic, utenza applicativa) su /internal/PagamentiTelematiciCCPservice.
+  # Actuator sulla porta applicativa.
+  # Canale Nodo: nessun metodo abilitato per ora, quindi /ws rifiuta ogni
+  # chiamata (fail closed). Il metodo usato dal simulatore pagoPA si decide e
+  # si configura qui nella Fase 5 del piano della testsuite 3.11.
+  # ===========================================================================
+  govpay-pafornode-api:
+    container_name: ${CONTAINER_PREFIX:-}govpay-pafornode-api
+    image: ${PAFORNODE_IMAGE:?generare il .env con src/main/resources/scripts/jenkins.compose-env.sh}
+    restart: unless-stopped
+    depends_on:
+      govpay-gde: {condition: service_healthy}
+    extra_hosts: *extra-hosts
+    environment:
+      <<: [*db-env, *log-level, *logback-rotation, *actuator-exposure]
+      SERVER_PORT: ${PAFORNODE_SERVER_PORT:-10004}
+      GOVPAY_PAFORNODE_MIN_POOL: ${GOVPAY_PAFORNODE_MIN_POOL:-2}
+      GOVPAY_PAFORNODE_MAX_POOL: ${GOVPAY_PAFORNODE_MAX_POOL:-5}
+    ports:
+      - "${PAFORNODE_HOST_PORT:-10014}:${PAFORNODE_SERVER_PORT:-10004}"
+    volumes:
+      - *jdbc-volume
+    healthcheck:
+      <<: *actuator-healthcheck
+      test: ["CMD", "wget", "--quiet", "--tries=1", "--spider", "http://localhost:${PAFORNODE_SERVER_PORT:-10004}/actuator/health"]
+    networks: [govpay-network]
+
+  # ===========================================================================
+  # 10 STAMPE - API di stampa avvisi/ricevute                    porta 10003
+  # Non usa il DB: primo del ramo frontend, non attende la catena dei batch.
+  # ===========================================================================
+  govpay-stampe:
+    container_name: ${CONTAINER_PREFIX:-}govpay-stampe-api
+    image: ${STAMPE_IMAGE:?generare il .env con src/main/resources/scripts/jenkins.compose-env.sh}
+    restart: unless-stopped
+    extra_hosts: *extra-hosts
+    environment:
+      <<: [*log-level, *logback-rotation, *actuator-exposure]
+    ports:
+      - "${STAMPE_HOST_PORT:-10003}:10003"
+    healthcheck:
+      <<: *actuator-healthcheck
+      test: ["CMD", "wget", "--quiet", "--tries=1", "--spider", "http://localhost:10003/actuator/health"]
+    networks: [govpay-network]
+
+  # ===========================================================================
+  # 11 PORTAL-API - backend del portale dei pagamenti     10004 -> 8080
+  # Crea le pendenze con l'API Pendenze v2 di govpay-pendenze-api.
+  # Actuator su una porta SEPARATA: sulla 8080 /actuator/health passa dal
+  # filtro di autenticazione SPID e risponde 503.
+  # ===========================================================================
+  govpay-portal-api:
+    container_name: ${CONTAINER_PREFIX:-}govpay-portal-api
+    image: ${PORTAL_IMAGE:?generare il .env con src/main/resources/scripts/jenkins.compose-env.sh}
+    restart: unless-stopped
+    depends_on:
+      govpay-stampe: {condition: service_healthy}
+      govpay-pendenze-api: {condition: service_healthy}
+    extra_hosts: *extra-hosts
+    environment:
+      <<: [*db-env, *log-level, *logback-rotation, *actuator-exposure]
+      GOVPAY_PORTAL_MIN_POOL: ${GOVPAY_PORTAL_MIN_POOL:-2}
+      GOVPAY_PORTAL_MAX_POOL: ${GOVPAY_PORTAL_MAX_POOL:-5}
+      GOVPAY_API_PENDENZE_URL: ${GOVPAY_API_PENDENZE_URL:-http://govpay-pendenze-api:${PENDENZE_SERVER_PORT:-10005}/v2}
+      GOVPAY_API_PENDENZE_USERNAME: ${GOVPAY_API_PENDENZE_USERNAME:-idA2A01}
+      GOVPAY_API_PENDENZE_PASSWORD: ${GOVPAY_API_PENDENZE_PASSWORD:-Password1!}
+      GOVPAY_API_STAMPE_URL: ${GOVPAY_API_STAMPE_URL:-http://govpay-stampe:10003}
+      MANAGEMENT_SERVER_PORT: ${PORTAL_MANAGEMENT_PORT:-9090}
+      GOVPAY_METRICS_ENABLED: ${PORTAL_METRICS_ENABLED:-true}
+    ports:
+      - "${PORTAL_HOST_PORT:-10004}:8080"
+      # porta actuator/metriche
+      - "${PORTAL_MANAGEMENT_HOST_PORT:-19091}:${PORTAL_MANAGEMENT_PORT:-9090}"
+    volumes:
+      - *jdbc-volume
+    healthcheck:
+      <<: *actuator-healthcheck
+      test: ["CMD", "wget", "--quiet", "--tries=1", "--spider", "http://localhost:${PORTAL_MANAGEMENT_PORT:-9090}/actuator/health"]
+    networks: [govpay-network]
+
+  # ===========================================================================
+  # 12 PORTAL-FE - frontend del portale                  10011 -> 8080
+  # Reverse proxy nginx verso il portal-api sulla rete docker (same-origin,
+  # niente CORS): location /govpay-api-portal/ -> <BACKEND><PATH>/. Con PATH
+  # "/" il prefisso viene rimosso, perche' il portal-api espone le risorse
+  # alla radice.
+  # ===========================================================================
+  govpay-portal-fe:
+    container_name: ${CONTAINER_PREFIX:-}govpay-portal
+    image: ${PORTAL_FE_IMAGE:?generare il .env con src/main/resources/scripts/jenkins.compose-env.sh}
+    restart: unless-stopped
+    depends_on:
+      govpay-portal-api: {condition: service_healthy}
+    extra_hosts: *extra-hosts
+    environment:
+      SERVER_PORT: "8080"
+      GOVPAY_API_BACKEND: ${PORTAL_FE_API_BACKEND:-http://govpay-portal-api:8080}
+      GOVPAY_API_BACKEND_PATH: ${PORTAL_FE_API_BACKEND_PATH:-/}
+    ports:
+      - "${PORTAL_FE_HOST_PORT:-10011}:8080"
+    healthcheck:
+      <<: *nginx-healthcheck
+      test: ["CMD", "wget", "--quiet", "--tries=1", "--spider", "http://127.0.0.1:8080/"]
+    networks: [govpay-network]
+
+  # ===========================================================================
+  # 13 CONSOLE-API - backend della console (API Backoffice v2) 10008 -> 8080
+  # Actuator su una porta SEPARATA (management.server.port, 9090).
+  # Il catalogo operazioni comprende NOTIFY: la testsuite avvia da qui la
+  # spedizione delle notifiche (POST /operazioni/NOTIFY/esecuzioni).
+  # ===========================================================================
+  govpay-console-api:
+    container_name: ${CONTAINER_PREFIX:-}govpay-console-api
+    image: ${CONSOLE_IMAGE:?generare il .env con src/main/resources/scripts/jenkins.compose-env.sh}
+    restart: unless-stopped
+    depends_on:
+      govpay-stampe: {condition: service_healthy}
+      govpay-pafornode-api: {condition: service_healthy}
+    extra_hosts: *extra-hosts
+    environment:
+      <<: [*db-env, *log-level, *logback-rotation, *actuator-exposure]
+      GOVPAY_CONSOLE_API_MIN_POOL: ${GOVPAY_CONSOLE_API_MIN_POOL:-2}
+      GOVPAY_CONSOLE_API_MAX_POOL: ${GOVPAY_CONSOLE_API_MAX_POOL:-5}
+      GOVPAY_CONSOLE_API_CLUSTER_ID: ${GOVPAY_CONSOLE_API_CLUSTER_ID:-console-api-testsuite}
+      GOVPAY_API_STAMPE_URL: ${GOVPAY_API_STAMPE_URL:-http://govpay-stampe:10003}
+      # Invio delle ricevute caricate a mano o recuperate da pagoPA
+      PAFORNODE_URL: *pafornode-interno
+      PAFORNODE_AUTH_USERNAME: ${PAFORNODE_AUTH_USERNAME:-gpBatch}
+      PAFORNODE_AUTH_PASSWORD: ${PAFORNODE_AUTH_PASSWORD:-Password1!}
+      MANAGEMENT_SERVER_PORT: ${CONSOLE_MANAGEMENT_PORT:-9090}
+      GOVPAY_METRICS_ENABLED: ${CONSOLE_METRICS_ENABLED:-true}
+      # --- Catalogo delle operazioni batch (govpay.operazioni.catalogo) ------
+      # Per ogni voce la console chiama <url>/run, /status, /lastExecution,
+      # /nextExecution: gli stessi path dei BatchController dei componenti.
+      # Il binding Spring delle liste NON fa merge fra sorgenti: queste
+      # variabili sostituiscono l'INTERO catalogo di default dell'immagine,
+      # quindi gli indici devono essere contigui a partire da 0.
+      GOVPAY_OPERAZIONI_CATALOGO_0_ID: ${OPERAZIONE_IBAN_ID:-IBAN_CHECK}
+      GOVPAY_OPERAZIONI_CATALOGO_0_URL: ${OPERAZIONE_IBAN_URL:-http://govpay-iban:${IBAN_SERVER_PORT:-10001}/api/batch}
+      GOVPAY_OPERAZIONI_CATALOGO_0_ABILITATA: ${OPERAZIONE_IBAN_ABILITATA:-true}
+      # RESET_CACHE non ha url: e' gestita internamente dalla console
+      GOVPAY_OPERAZIONI_CATALOGO_1_ID: ${OPERAZIONE_RESET_CACHE_ID:-RESET_CACHE}
+      GOVPAY_OPERAZIONI_CATALOGO_1_ABILITATA: ${OPERAZIONE_RESET_CACHE_ABILITATA:-true}
+      GOVPAY_OPERAZIONI_CATALOGO_2_ID: ${OPERAZIONE_ACA_ID:-ACA}
+      GOVPAY_OPERAZIONI_CATALOGO_2_URL: ${OPERAZIONE_ACA_URL:-http://govpay-aca:${ACA_SERVER_PORT:-10001}/api/batch}
+      GOVPAY_OPERAZIONI_CATALOGO_2_ABILITATA: ${OPERAZIONE_ACA_ABILITATA:-true}
+      GOVPAY_OPERAZIONI_CATALOGO_3_ID: ${OPERAZIONE_FDR_ID:-FDR}
+      GOVPAY_OPERAZIONI_CATALOGO_3_URL: ${OPERAZIONE_FDR_URL:-http://govpay-fdr:${FDR_SERVER_PORT:-10001}/api/batch}
+      GOVPAY_OPERAZIONI_CATALOGO_3_ABILITATA: ${OPERAZIONE_FDR_ABILITATA:-true}
+      GOVPAY_OPERAZIONI_CATALOGO_4_ID: ${OPERAZIONE_RT_ID:-RT}
+      GOVPAY_OPERAZIONI_CATALOGO_4_URL: ${OPERAZIONE_RT_URL:-http://govpay-rt:${RT_SERVER_PORT:-10001}/api/batch}
+      GOVPAY_OPERAZIONI_CATALOGO_4_ABILITATA: ${OPERAZIONE_RT_ABILITATA:-true}
+      GOVPAY_OPERAZIONI_CATALOGO_5_ID: ${OPERAZIONE_NOTIFY_ID:-NOTIFY}
+      GOVPAY_OPERAZIONI_CATALOGO_5_URL: ${OPERAZIONE_NOTIFY_URL:-http://govpay-notify:${NOTIFY_SERVER_PORT:-10001}/api/batch}
+      GOVPAY_OPERAZIONI_CATALOGO_5_ABILITATA: ${OPERAZIONE_NOTIFY_ABILITATA:-true}
+      GOVPAY_OPERAZIONI_CATALOGO_6_ID: ${OPERAZIONE_JPPA_ID:-MAGGIOLI_JPPA}
+      GOVPAY_OPERAZIONI_CATALOGO_6_URL: ${OPERAZIONE_JPPA_URL:-http://govpay-maggioli-jppa:${JPPA_SERVER_PORT:-10001}/api/batch}
+      GOVPAY_OPERAZIONI_CATALOGO_6_ABILITATA: ${OPERAZIONE_JPPA_ABILITATA:-true}
+    ports:
+      - "${CONSOLE_HOST_PORT:-10008}:8080"
+      # porta actuator/metriche
+      - "${CONSOLE_MANAGEMENT_HOST_PORT:-19090}:${CONSOLE_MANAGEMENT_PORT:-9090}"
+    volumes:
+      - *jdbc-volume
+    healthcheck:
+      <<: *actuator-healthcheck
+      test: ["CMD", "wget", "--quiet", "--tries=1", "--spider", "http://localhost:${CONSOLE_MANAGEMENT_PORT:-9090}/actuator/health"]
+    networks: [govpay-network]
+
+  # ===========================================================================
+  # 14 CONSOLE-FE - frontend della console                10012 -> 8080
+  # Il frontend chiama GOVAPI.GOVPAY = /govpay-api-backoffice/rs/form/v1 (vedi
+  # assets/config/app-config.json nell'immagine): quei path li serve il war
+  # govpay-api-backoffice del CORE. Il proxy nginx mantiene il prefisso, quindi
+  # punta al Tomcat dell'agente.
+  # ===========================================================================
+  govpay-console-fe:
+    container_name: ${CONTAINER_PREFIX:-}govpay-console
+    image: ${CONSOLE_FE_IMAGE:?generare il .env con src/main/resources/scripts/jenkins.compose-env.sh}
+    restart: unless-stopped
+    depends_on:
+      govpay-console-api: {condition: service_healthy}
+    extra_hosts: *extra-hosts
+    environment:
+      SERVER_PORT: "8080"
+      GOVPAY_API_BACKEND: ${GOVPAY_API_BACKEND:-${GOVPAY_CORE_URL:-http://host.docker.internal:8080}}
+      GOVPAY_API_BACKEND_PATH: ${GOVPAY_API_BACKEND_PATH:-/govpay-api-backoffice}
+    ports:
+      - "${CONSOLE_FE_HOST_PORT:-10012}:8080"
+    healthcheck:
+      <<: *nginx-healthcheck
+      test: ["CMD", "wget", "--quiet", "--tries=1", "--spider", "http://127.0.0.1:8080/"]
+    networks: [govpay-network]
+
+networks:
+  govpay-network:

@@ -1,0 +1,52 @@
+###############################################################################
+# GovPay - TESTSUITE DI INTEGRAZIONE - log dei componenti sull'host
+#
+# Override da aggiungere a docker-compose.yml quando i log dei componenti
+# servono fuori dai container (di default restano dentro e si perdono alla
+# rimozione):
+#
+#   docker compose -f docker-compose.yml -f docker-compose.log-host.yml up -d
+#
+# Ogni componente scrive in /var/log/govpay-<comp> (LOGGING_FILE_NAME
+# dell'immagine); qui quella directory si monta in
+# ${GOVPAY_LOG_DIR}/govpay-<comp>, di default /var/log/govpay/govpay-<comp>.
+# Le directory sull'host devono esistere ed essere scrivibili dall'utente dei
+# container.
+###############################################################################
+
+services:
+  govpay-gde:
+    volumes:
+      - ${GDE_LOG_DIR:-${GOVPAY_LOG_DIR:-/var/log/govpay}/govpay-gde}:/var/log/govpay-gde
+
+  govpay-aca:
+    volumes:
+      - ${ACA_LOG_DIR:-${GOVPAY_LOG_DIR:-/var/log/govpay}/govpay-aca}:/var/log/govpay-aca
+
+  govpay-fdr:
+    volumes:
+      - ${FDR_LOG_DIR:-${GOVPAY_LOG_DIR:-/var/log/govpay}/govpay-fdr}:/var/log/govpay-fdr
+
+  govpay-rt:
+    volumes:
+      - ${RT_LOG_DIR:-${GOVPAY_LOG_DIR:-/var/log/govpay}/govpay-rt}:/var/log/govpay-rt
+
+  govpay-notify:
+    volumes:
+      - ${NOTIFY_LOG_DIR:-${GOVPAY_LOG_DIR:-/var/log/govpay}/govpay-notify}:/var/log/govpay-notify
+
+  govpay-iban:
+    volumes:
+      - ${IBAN_LOG_DIR:-${GOVPAY_LOG_DIR:-/var/log/govpay}/govpay-iban}:/var/log/govpay-iban
+
+  govpay-maggioli-jppa:
+    volumes:
+      - ${JPPA_LOG_DIR:-${GOVPAY_LOG_DIR:-/var/log/govpay}/govpay-maggioli-jppa}:/var/log/govpay-maggioli-jppa
+
+  govpay-pendenze-api:
+    volumes:
+      - ${PENDENZE_LOG_DIR:-${GOVPAY_LOG_DIR:-/var/log/govpay}/govpay-pendenze-api}:/var/log/govpay-pendenze-api
+
+  govpay-pafornode-api:
+    volumes:
+      - ${PAFORNODE_LOG_DIR:-${GOVPAY_LOG_DIR:-/var/log/govpay}/govpay-pafornode}:/var/log/govpay-pafornode
