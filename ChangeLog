@@ -1,3 +1,8 @@
+2026-12-13  Giuliano Pintori <pintori@link.it>
+
+        * Release: composizione del rilascio 3.10.0. src/main/resources/db/release-components.env: aca-batch 2.0.2, fdr-batch 2.0.3, rt-batch 2.0.2, console-api 1.0.0 (prima image:1.0.0-SNAPSHOT); tracciati-batch tolto dal rilascio, il valore vuoto fa saltare il componente nella raccolta dello SQL (prima image:1.0.0-SNAPSHOT). Esempio docker-compose della documentazione (docs/installazione/container/esempio/.env): aca-batch 2.0.2, fdr-batch 2.0.3, rt-batch 2.0.2, gde-api 2.0.2, stampe-api 2.0.1; tracciati-batch non vi compare.
+        Verifica: collect-release-sql.sh --core 3.10.0 produce gli script dei cinque dialetti con tutti i componenti alle versioni di rilascio e senza tracciati-batch.
+
 2026-12-09  Giuliano Pintori <pintori@link.it>
 
         * Build: le release usano il token automatico del workflow (github.token) al posto del secret GH_TOKEN, che e' vuoto. Con il secret vuoto lo step che allega alla release i report della scansione delle immagini (gh release upload, job docker_release) falliva e il push delle immagini di rilascio veniva saltato. docker_release passa a permissions contents: write, necessario per allegare i report; github.token anche nella raccolta dello SQL di rilascio e nella creazione della release.
