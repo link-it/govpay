@@ -1,3 +1,7 @@
+2026-12-12  Giuliano Pintori <pintori@link.it>
+
+        * Issue #931 Spedizione delle notifiche agli applicativi a carico di govpay-notify-batch: l'operazione spedizioneNotifiche dell'API Backoffice v1 attiva il batch esterno all'URL it.govpay.batch.notifica.endpoint.url (BatchUtils.attivaBatchNotifica, con forzaEsecuzione), come gia' acquisizioneRendicontazioni, recuperoRT e inviaPosizioniDebitorieAca, invece di spedire dal core. Senza l'URL l'operazione termina con errore. Testsuite: l'installer configura il batch su http://localhost:10009/api/batch, la porta del compose della testsuite. Documentazione di installazione aggiornata.
+
 2026-12-09  Giuliano Pintori <pintori@link.it>
 
         * Build: le release usano il token automatico del workflow (github.token) al posto del secret GH_TOKEN, che e' vuoto. Con il secret vuoto lo step che allega alla release i report della scansione delle immagini (gh release upload, job docker_release) falliva e il push delle immagini di rilascio veniva saltato. docker_release passa a permissions contents: write, necessario per allegare i report; github.token anche nella raccolta dello SQL di rilascio e nella creazione della release.

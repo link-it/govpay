@@ -379,6 +379,10 @@ Questo componente:
 **Configurazione in GovPay:** il connettore di integrazione dell'applicazione, con versione API ``REST_2``
 (l'unica supportata).
 
+Dalla versione 3.11 l'operazione ``spedizioneNotifiche`` dell'API Backoffice v1 avvia questo batch, all'URL
+``it.govpay.batch.notifica.endpoint.url``, invece della spedizione eseguita da GovPay. Senza l'URL
+l'operazione termina con errore.
+
 govpay-maggioli-jppa
 ~~~~~~~~~~~~~~~~~~~~
 

@@ -70,7 +70,9 @@ public class OperazioniDAO extends BaseDAO{
 			} else if(leggiOperazioneDTO.getIdOperazione().equals(RESET_CACHE_ANAGRAFICA)){
 				esitoOperazione = it.govpay.core.business.Operazioni.resetCacheAnagrafica(ctx);
 			} else if(leggiOperazioneDTO.getIdOperazione().equals(SPEDIZIONE_NOTIFICHE)){
-				esitoOperazione = it.govpay.core.business.Operazioni.spedizioneNotifiche(ctx);
+				// Dalla 3.11 la spedizione delle notifiche agli applicativi e' a carico del
+				// batch esterno govpay-notify-batch: l'operazione ne attiva l'esecuzione.
+				esitoOperazione = it.govpay.core.utils.batch.BatchUtils.attivaBatchNotifica(ctx, leggiOperazioneDTO.isForzaEsecuzione());
 			} else if(leggiOperazioneDTO.getIdOperazione().equals(SPEDIZIONE_NOTIFICHE_APP_IO)){
 				esitoOperazione = it.govpay.core.business.Operazioni.spedizioneNotificheAppIO(ctx);
 			} else if(leggiOperazioneDTO.getIdOperazione().equals(SPEDIZIONE_PROMEMORIA)){

@@ -43,6 +43,8 @@ ant.install.config.version=0.0
 antinstaller_dbpassword=govpay
 antinstaller_dbname=govpay
 antinstaller_springsec_ext=true
+antinstaller_batch_notifica=true
+antinstaller_batch_notifica_url=http://localhost:10009/api/batch
 antinstaller_modulo_postgres=org.postgresql
 TABLESPACE=openspcoop2
 " >> ant.install.properties
