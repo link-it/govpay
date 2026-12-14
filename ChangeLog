@@ -1,3 +1,8 @@
+2026-12-14  Giuliano Pintori <pintori@link.it>
+
+        * Release: composizione del rilascio 3.10.0 alle ultime versioni dei componenti, uscite il 14/12 con sole correzioni di build, test e segnalazioni Sonar (nessuna modifica a entrypoint, SQL o configurazione). src/main/resources/db/release-components.env: aca-batch 2.0.3, fdr-batch 2.0.4, rt-batch 2.0.3. Esempio docker-compose della documentazione (docs/installazione/container/esempio/.env): aca-batch 2.0.3, fdr-batch 2.0.4, rt-batch 2.0.3, gde-api 2.0.3.
+        Verifica: collect-release-sql.sh --core 3.10.0 produce gli script dei cinque dialetti con i componenti alle nuove versioni.
+
 2026-12-13  Giuliano Pintori <pintori@link.it>
 
         * Release: composizione del rilascio 3.10.0. src/main/resources/db/release-components.env: aca-batch 2.0.2, fdr-batch 2.0.3, rt-batch 2.0.2, console-api 1.0.0 (prima image:1.0.0-SNAPSHOT); tracciati-batch tolto dal rilascio, il valore vuoto fa saltare il componente nella raccolta dello SQL (prima image:1.0.0-SNAPSHOT). Esempio docker-compose della documentazione (docs/installazione/container/esempio/.env): aca-batch 2.0.2, fdr-batch 2.0.3, rt-batch 2.0.2, gde-api 2.0.2, stampe-api 2.0.1; tracciati-batch non vi compare.
