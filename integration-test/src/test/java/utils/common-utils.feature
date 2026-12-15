@@ -34,7 +34,15 @@ Scenario:
 			}
 
 			if(param.api == 'pendenze') {
-				return govpay_api_pendenze_url + '/rs/' + param.autenticazione + '/' + param.versione;
+				// govpay-pendenze-api espone /v2 e /v3, senza il prefisso
+				// /rs/<autenticazione>: il metodo di autenticazione lo decide la
+				// richiesta, e se non e' previsto il test deve aspettarsi 401 o 403.
+				// La v1 non esiste piu': si fallisce subito, per trovare i test
+				// rimasti.
+				if(param.versione == 'v1') {
+					karate.fail('API Pendenze v1 non piu\' disponibile dalla 3.11 (govpay-pendenze-api espone solo v2 e v3)');
+				}
+				return govpay_api_pendenze_url + '/' + param.versione;
 			}
 			
 			if(param.api == 'ragioneria') {
