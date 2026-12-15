@@ -44,7 +44,7 @@ public class ConnettoreSendConverter {
 
 	public static ConnettoreSend toRsModel(it.govpay.model.Connettore connettore) {
 		ConnettoreSend rsModel = new ConnettoreSend();
-		if(connettore.getTipoAutenticazione()!=null && !connettore.getTipoAutenticazione().equals(EnumAuthType.NONE))
+		if(connettore.getTipoAutenticazione()!=null && connettore.getTipoAutenticazione() != EnumAuthType.NONE)
 			rsModel.setAuth(ConnettoriConverter.toTipoAutenticazioneRsModel(connettore));
 		rsModel.setUrl(connettore.getUrl());
 		rsModel.subscriptionKey(connettore.getSubscriptionKeyValue());

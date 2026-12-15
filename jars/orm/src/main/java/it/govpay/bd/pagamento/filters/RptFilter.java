@@ -359,7 +359,7 @@ public class RptFilter extends AbstractFilter {
 
 			if(this.iuv != null){
 				if(this.searchModeEquals) {
-					sqlQueryObject.addWhereCondition(true, converter.toColumn(model.IUV, true) + " = ? ");
+					sqlQueryObject.addWhereCondition(true, converter.toColumn(model.IUV, true) + SQL_UGUALE_PARAMETRO);
 				} else {
 					sqlQueryObject.addWhereLikeCondition(converter.toColumn(model.IUV, true), this.iuv, true, true);
 				}
@@ -370,7 +370,7 @@ public class RptFilter extends AbstractFilter {
 			}
 			
 			if(this.codDominio != null){
-				sqlQueryObject.addWhereCondition(true,converter.toColumn(model.COD_DOMINIO, true) + " = ? ");
+				sqlQueryObject.addWhereCondition(true,converter.toColumn(model.COD_DOMINIO, true) + SQL_UGUALE_PARAMETRO);
 			}
 
 			if(this.idDomini != null  && !this.idDomini.isEmpty()){
@@ -390,11 +390,11 @@ public class RptFilter extends AbstractFilter {
 			if(this.conservato != null){
 				
 				if(this.conservato) {
-					sqlQueryObject.addWhereCondition(true, true, converter.toColumn(model.STATO_CONSERVAZIONE, true) + " = ? ");
+					sqlQueryObject.addWhereCondition(true, true, converter.toColumn(model.STATO_CONSERVAZIONE, true) + SQL_UGUALE_PARAMETRO);
 					sqlQueryObject.addWhereIsNotNullCondition(converter.toColumn(model.STATO_CONSERVAZIONE, true));
 //					newExpression2.notEquals(RPT.model().STATO_CONSERVAZIONE, StatoConservazione.ERRORE.name()).and().isNotNull(RPT.model().STATO_CONSERVAZIONE);
 				} else {
-					sqlQueryObject.addWhereCondition(false, converter.toColumn(model.STATO_CONSERVAZIONE, true) + " = ? ", 
+					sqlQueryObject.addWhereCondition(false, converter.toColumn(model.STATO_CONSERVAZIONE, true) + SQL_UGUALE_PARAMETRO, 
 							converter.toColumn(model.STATO_CONSERVAZIONE, true) + " is null ");
 //					newExpression2.equals(RPT.model().STATO_CONSERVAZIONE, StatoConservazione.ERRORE.name()).or().isNull(RPT.model().STATO_CONSERVAZIONE);					
 				}
@@ -426,7 +426,7 @@ public class RptFilter extends AbstractFilter {
 				}
 				
 				sqlQueryObject.addWhereCondition(tableNameApplicazioni+".id="+tableNameVersamenti+".id_applicazione");
-				sqlQueryObject.addWhereCondition(true,converter.toColumn(model.ID_VERSAMENTO.ID_APPLICAZIONE.COD_APPLICAZIONE, true) + " = ? ");
+				sqlQueryObject.addWhereCondition(true,converter.toColumn(model.ID_VERSAMENTO.ID_APPLICAZIONE.COD_APPLICAZIONE, true) + SQL_UGUALE_PARAMETRO);
 			}
 			
 			if(this.idPendenza != null) {
@@ -438,18 +438,18 @@ public class RptFilter extends AbstractFilter {
 					addTabellaVersamenti = true;
 				}
 				
-				sqlQueryObject.addWhereCondition(true,converter.toColumn(model.ID_VERSAMENTO.COD_VERSAMENTO_ENTE, true) + " = ? ");
+				sqlQueryObject.addWhereCondition(true,converter.toColumn(model.ID_VERSAMENTO.COD_VERSAMENTO_ENTE, true) + SQL_UGUALE_PARAMETRO);
 			}
 			
 			if(this.dataInizio != null) {
-				sqlQueryObject.addWhereCondition(true,converter.toColumn(model.DATA_MSG_RICHIESTA, true) + " >= ? ");
+				sqlQueryObject.addWhereCondition(true,converter.toColumn(model.DATA_MSG_RICHIESTA, true) + SQL_MAGGIORE_UGUALE_PARAMETRO);
 			}
 			if(this.dataFine != null) {
-				sqlQueryObject.addWhereCondition(true,converter.toColumn(model.DATA_MSG_RICHIESTA, true) + " <= ? ");
+				sqlQueryObject.addWhereCondition(true,converter.toColumn(model.DATA_MSG_RICHIESTA, true) + SQL_MINORE_UGUALE_PARAMETRO);
 			}
 			
 			if(this.esitoPagamento != null) {
-				sqlQueryObject.addWhereCondition(true,converter.toColumn(model.COD_ESITO_PAGAMENTO, true) + " = ? ");
+				sqlQueryObject.addWhereCondition(true,converter.toColumn(model.COD_ESITO_PAGAMENTO, true) + SQL_UGUALE_PARAMETRO);
 			}
 			
 			if(this.idDebitore != null) {
@@ -461,14 +461,14 @@ public class RptFilter extends AbstractFilter {
 					addTabellaVersamenti = true;
 				}
 				
-				sqlQueryObject.addWhereCondition(true,converter.toColumn(model.ID_VERSAMENTO.SRC_DEBITORE_IDENTIFICATIVO, true) + " = ? ");
+				sqlQueryObject.addWhereCondition(true,converter.toColumn(model.ID_VERSAMENTO.SRC_DEBITORE_IDENTIFICATIVO, true) + SQL_UGUALE_PARAMETRO);
 			}
 			
 			if(this.dataRtDa != null) {
-				sqlQueryObject.addWhereCondition(true,converter.toColumn(model.DATA_MSG_RICEVUTA, true) + " >= ? ");
+				sqlQueryObject.addWhereCondition(true,converter.toColumn(model.DATA_MSG_RICEVUTA, true) + SQL_MAGGIORE_UGUALE_PARAMETRO);
 			}
 			if(this.dataRtA != null) {
-				sqlQueryObject.addWhereCondition(true,converter.toColumn(model.DATA_MSG_RICEVUTA, true) + " <= ? ");
+				sqlQueryObject.addWhereCondition(true,converter.toColumn(model.DATA_MSG_RICEVUTA, true) + SQL_MINORE_UGUALE_PARAMETRO);
 			}
 			
 			if(this.idUnita != null){
@@ -487,7 +487,7 @@ public class RptFilter extends AbstractFilter {
 				}
 				
 				sqlQueryObject.addWhereCondition(tableNameUO+".id="+tableNameVersamenti+".id_uo");
-				sqlQueryObject.addWhereCondition(true,converter.toColumn(model.ID_VERSAMENTO.ID_UO.COD_UO, true) + " = ? ");
+				sqlQueryObject.addWhereCondition(true,converter.toColumn(model.ID_VERSAMENTO.ID_UO.COD_UO, true) + SQL_UGUALE_PARAMETRO);
 			}
 			
 			if(this.idTipoPendenza != null){
@@ -506,7 +506,7 @@ public class RptFilter extends AbstractFilter {
 				}
 				
 				sqlQueryObject.addWhereCondition(tableNameTipiVersamento+".id="+tableNameVersamenti+".id_tipo_versamento");
-				sqlQueryObject.addWhereCondition(true,converter.toColumn(model.ID_VERSAMENTO.ID_TIPO_VERSAMENTO.COD_TIPO_VERSAMENTO, true) + " = ? ");
+				sqlQueryObject.addWhereCondition(true,converter.toColumn(model.ID_VERSAMENTO.ID_TIPO_VERSAMENTO.COD_TIPO_VERSAMENTO, true) + SQL_UGUALE_PARAMETRO);
 			}
 			
 			if(this.direzione != null && this.direzione.size() > 0){
@@ -548,7 +548,7 @@ public class RptFilter extends AbstractFilter {
 					addTabellaVersamenti = true;
 				}
 				
-				sqlQueryObject.addWhereCondition(true,converter.toColumn(model.ID_VERSAMENTO.TASSONOMIA, true) + " = ? ");
+				sqlQueryObject.addWhereCondition(true,converter.toColumn(model.ID_VERSAMENTO.TASSONOMIA, true) + SQL_UGUALE_PARAMETRO);
 			}
 			
 			if(this.anagraficaDebitore != null) {
@@ -564,11 +564,11 @@ public class RptFilter extends AbstractFilter {
 			}
 			
 			if(this.versione != null){
-				sqlQueryObject.addWhereCondition(true,converter.toColumn(model.VERSIONE, true) + " = ? ");
+				sqlQueryObject.addWhereCondition(true,converter.toColumn(model.VERSIONE, true) + SQL_UGUALE_PARAMETRO);
 			}
 			
 			if(this.modelloPagamento != null){
-				sqlQueryObject.addWhereCondition(true,converter.toColumn(model.MODELLO_PAGAMENTO, true) + " = ? ");
+				sqlQueryObject.addWhereCondition(true,converter.toColumn(model.MODELLO_PAGAMENTO, true) + SQL_UGUALE_PARAMETRO);
 			}
 
 			return sqlQueryObject;

@@ -19,6 +19,7 @@
  */
 package it.govpay.core.utils.client;
 
+import java.nio.charset.StandardCharsets;
 import java.text.MessageFormat;
 import java.util.ArrayList;
 import java.util.List;
@@ -40,7 +41,7 @@ import it.govpay.core.utils.client.exception.ClientInitializeException;
 import it.govpay.core.utils.rawutils.ConverterUtils;
 import it.govpay.model.Connettore;
 
-public class SendClient extends BasicClientCORE {
+public final class SendClient extends BasicClientCORE {
 
 	private static final String APPLICATION_JSON = "application/json";
 	private static final String HEADER_ACCEPT = "Accept";
@@ -69,7 +70,7 @@ public class SendClient extends BasicClientCORE {
 		String path = MessageFormat.format(NOTIFICATION_PRICE_OPERATION_PATH, paTaxId, noticeCode);
 
 		try {
-			String jsonResponse = new String(this.getJson(path, headerProperties, NOTIFICATION_PRICE_OPERATION_ID));
+			String jsonResponse = new String(this.getJson(path, headerProperties, NOTIFICATION_PRICE_OPERATION_ID), StandardCharsets.UTF_8);
 			NotificationPriceResponse response = ConverterUtils.parse(jsonResponse, NotificationPriceResponse.class);
 			return response.getTotalPrice();
 		} catch (IOException e) {

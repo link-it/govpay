@@ -46,7 +46,7 @@ public class ConnettoreSend extends JSONSerializable implements IValidable{
   private String subscriptionKey = null;
 
   @JsonProperty("abilitaGDE")
-  private Boolean abilitaGDE = false;
+  private Boolean abilitaGDE = Boolean.FALSE;
 
   /**
    * Dati di integrazione al servizio SEND
@@ -144,10 +144,10 @@ public class ConnettoreSend extends JSONSerializable implements IValidable{
     StringBuilder sb = new StringBuilder();
     sb.append("class ConnettoreSend {\n");
 
-    sb.append("    url: ").append(toIndentedString(url)).append("\n");
-    sb.append("    auth: ").append(toIndentedString(auth)).append("\n");
-    sb.append("    subscriptionKey: ").append(toIndentedString(subscriptionKey)).append("\n");
-    sb.append("    abilitaGDE: ").append(toIndentedString(abilitaGDE)).append("\n");
+    sb.append("    url: ").append(toIndentedString(url)).append('\n');
+    sb.append("    auth: ").append(toIndentedString(auth)).append('\n');
+    sb.append("    subscriptionKey: ").append(toIndentedString(subscriptionKey)).append('\n');
+    sb.append("    abilitaGDE: ").append(toIndentedString(abilitaGDE)).append('\n');
     sb.append("}");
     return sb.toString();
   }

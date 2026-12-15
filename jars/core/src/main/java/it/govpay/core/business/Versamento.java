@@ -305,7 +305,7 @@ public class Versamento  {
 					versamento.setImportoPagato(BigDecimal.ZERO);
 				}
 				
-				// gestione ACA imposto una data inviato ACA null cosi il batch capisce che si tratta di una nuova pendenza da creare e non di un'aggiornamento;
+				// gestione ACA imposto una data inviato ACA null cosi il batch capisce che si tratta di una nuova pendenza da creare e non di un aggiornamento,
 				// con una data di pubblicazione futura il batch la invia a quella data (Issue #914)
 				versamento.setDataUltimaModificaAca(VersamentoUtils.getDataUltimaModificaAca(versamento));
 

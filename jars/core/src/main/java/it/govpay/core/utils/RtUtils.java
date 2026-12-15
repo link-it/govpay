@@ -529,7 +529,7 @@ public class RtUtils extends NdpValidationUtils {
 				totalePagato = totalePagato.add(pagamento.getImportoPagato());
 				
 				if(insert) {
-					if(singoloVersamento.getStatoSingoloVersamento().equals(StatoSingoloVersamento.NON_ESEGUITO)) {
+					if(singoloVersamento.getStatoSingoloVersamento() == StatoSingoloVersamento.NON_ESEGUITO) {
 					    singoloVersamento.setStatoSingoloVersamento(StatoSingoloVersamento.ESEGUITO);
 					} else {
 						List<String> anomalie = new ArrayList<>();

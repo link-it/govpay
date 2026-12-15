@@ -526,24 +526,24 @@ public class VersamentoFilter extends AbstractFilter {
 				for (StatoVersamento statoVersamento : statiVersamento) {
 					switch(statoVersamento) {
 					case INCASSATO:
-						sqlQueryObject.addWhereCondition(false, converter.toColumn(model.STATO_VERSAMENTO, true) + " = ? ",
-								converter.toColumn(model.STATO_VERSAMENTO, true) + " = ? ");
-						sqlQueryObject.addWhereCondition(true,converter.toColumn(model.STATO_PAGAMENTO, true) + " = ? ");
+						sqlQueryObject.addWhereCondition(false, converter.toColumn(model.STATO_VERSAMENTO, true) + SQL_UGUALE_PARAMETRO,
+								converter.toColumn(model.STATO_VERSAMENTO, true) + SQL_UGUALE_PARAMETRO);
+						sqlQueryObject.addWhereCondition(true,converter.toColumn(model.STATO_PAGAMENTO, true) + SQL_UGUALE_PARAMETRO);
 						break;
 					case ESEGUITO:
-						sqlQueryObject.addWhereCondition(true,converter.toColumn(model.STATO_VERSAMENTO, true) + " = ? ");
-						sqlQueryObject.addWhereCondition(true,converter.toColumn(model.STATO_PAGAMENTO, true) + " = ? ");
+						sqlQueryObject.addWhereCondition(true,converter.toColumn(model.STATO_VERSAMENTO, true) + SQL_UGUALE_PARAMETRO);
+						sqlQueryObject.addWhereCondition(true,converter.toColumn(model.STATO_PAGAMENTO, true) + SQL_UGUALE_PARAMETRO);
 						break;
 					case ESEGUITO_SENZA_RPT:
-						sqlQueryObject.addWhereCondition(true,converter.toColumn(model.STATO_VERSAMENTO, true) + " = ? ");
-						sqlQueryObject.addWhereCondition(true,converter.toColumn(model.STATO_PAGAMENTO, true) + " = ? ");
+						sqlQueryObject.addWhereCondition(true,converter.toColumn(model.STATO_VERSAMENTO, true) + SQL_UGUALE_PARAMETRO);
+						sqlQueryObject.addWhereCondition(true,converter.toColumn(model.STATO_PAGAMENTO, true) + SQL_UGUALE_PARAMETRO);
 						break;
 					case ANNULLATO:
 					case ANOMALO:
 					case NON_ESEGUITO:
 					case PARZIALMENTE_ESEGUITO:
 					default:
-						sqlQueryObject.addWhereCondition(true,converter.toColumn(model.STATO_VERSAMENTO, true) + " = ? ");
+						sqlQueryObject.addWhereCondition(true,converter.toColumn(model.STATO_VERSAMENTO, true) + SQL_UGUALE_PARAMETRO);
 						break;
 					}
 				}
@@ -552,17 +552,17 @@ public class VersamentoFilter extends AbstractFilter {
 			
 			if(this.abilitaFiltroScaduto) {
 				sqlQueryObject.addWhereIsNotNullCondition(converter.toColumn(model.DATA_SCADENZA, true));
-				sqlQueryObject.addWhereCondition(true,converter.toColumn(model.DATA_SCADENZA, true) + " <= ? ");
+				sqlQueryObject.addWhereCondition(true,converter.toColumn(model.DATA_SCADENZA, true) + SQL_MINORE_UGUALE_PARAMETRO);
 			}
 			
 			if(this.abilitaFiltroNonScaduto) {
-				String or1Expression = converter.toColumn(model.DATA_SCADENZA, true) + " is not null and " + converter.toColumn(model.DATA_SCADENZA, true) + " >= ? ";
+				String or1Expression = converter.toColumn(model.DATA_SCADENZA, true) + " is not null and " + converter.toColumn(model.DATA_SCADENZA, true) + SQL_MAGGIORE_UGUALE_PARAMETRO;
 				String or2Expression = converter.toColumn(model.DATA_SCADENZA, true) + " is null ";
 				
 				sqlQueryObject.addWhereCondition(false, or1Expression, or2Expression);
 				
 //				sqlQueryObject.addWhereIsNotNullCondition(converter.toColumn(model.DATA_SCADENZA, true));
-//				sqlQueryObject.addWhereCondition(true,converter.toColumn(model.DATA_SCADENZA, true) + " >= ? ");
+//				sqlQueryObject.addWhereCondition(true,converter.toColumn(model.DATA_SCADENZA, true) + SQL_MAGGIORE_UGUALE_PARAMETRO);
 			}
 
 			// data di pubblicazione (Issue #914)
@@ -573,29 +573,29 @@ public class VersamentoFilter extends AbstractFilter {
 
 			if(this.abilitaFiltroPubblicato) {
 				String or1Expression = converter.toColumn(model.DATA_PUBBLICAZIONE, true) + " is null ";
-				String or2Expression = converter.toColumn(model.DATA_PUBBLICAZIONE, true) + " <= ? ";
+				String or2Expression = converter.toColumn(model.DATA_PUBBLICAZIONE, true) + SQL_MINORE_UGUALE_PARAMETRO;
 				sqlQueryObject.addWhereCondition(false, or1Expression, or2Expression);
 			}
 
 			if(this.dataInizio != null && this.dataFine != null) {
-				sqlQueryObject.addWhereCondition(true,converter.toColumn(model.DATA_CREAZIONE, true) + " >= ? ");
-				sqlQueryObject.addWhereCondition(true,converter.toColumn(model.DATA_CREAZIONE, true) + " <= ? ");
+				sqlQueryObject.addWhereCondition(true,converter.toColumn(model.DATA_CREAZIONE, true) + SQL_MAGGIORE_UGUALE_PARAMETRO);
+				sqlQueryObject.addWhereCondition(true,converter.toColumn(model.DATA_CREAZIONE, true) + SQL_MINORE_UGUALE_PARAMETRO);
 			} else {
 				if(this.dataInizio != null) {
-					sqlQueryObject.addWhereCondition(true,converter.toColumn(model.DATA_CREAZIONE, true) + " >= ? ");
+					sqlQueryObject.addWhereCondition(true,converter.toColumn(model.DATA_CREAZIONE, true) + SQL_MAGGIORE_UGUALE_PARAMETRO);
 				} 
 				
 				if(this.dataFine != null) {
-					sqlQueryObject.addWhereCondition(true,converter.toColumn(model.DATA_CREAZIONE, true) + " <= ? ");
+					sqlQueryObject.addWhereCondition(true,converter.toColumn(model.DATA_CREAZIONE, true) + SQL_MINORE_UGUALE_PARAMETRO);
 				}
 			}
 
 			if(this.codUnivocoDebitore != null) {
-				sqlQueryObject.addWhereCondition(true,converter.toColumn(model.SRC_DEBITORE_IDENTIFICATIVO, true) + " = ? ");
+				sqlQueryObject.addWhereCondition(true,converter.toColumn(model.SRC_DEBITORE_IDENTIFICATIVO, true) + SQL_UGUALE_PARAMETRO);
 			}
 			
 			if(this.cfCittadino!= null) {
-				sqlQueryObject.addWhereCondition(true,converter.toColumn(model.SRC_DEBITORE_IDENTIFICATIVO, true) + " = ? ");
+				sqlQueryObject.addWhereCondition(true,converter.toColumn(model.SRC_DEBITORE_IDENTIFICATIVO, true) + SQL_UGUALE_PARAMETRO);
 			}
 
 			if(this.idVersamento != null && !this.idVersamento.isEmpty()){
@@ -621,12 +621,12 @@ public class VersamentoFilter extends AbstractFilter {
 					String orExpr = "";
 					
 					if(uo.getIdDominio() != null) {
-						orExpr = converter.toTable(model.ID_SESSIONE, true) + ".id_dominio" + " = ? ";
+						orExpr = converter.toTable(model.ID_SESSIONE, true) + ".id_dominio" + SQL_UGUALE_PARAMETRO;
 					}
 
 					if(uo.getIdUnita() != null) {
 						orExpr += " and " ;
-						orExpr += converter.toTable(model.ID_SESSIONE, true) + ".id_uo" + " = ? ";
+						orExpr += converter.toTable(model.ID_SESSIONE, true) + ".id_uo" + SQL_UGUALE_PARAMETRO;
 					}
 					
 					listaUoExpr.add(orExpr);
@@ -636,7 +636,7 @@ public class VersamentoFilter extends AbstractFilter {
 			}
 
 			if(this.codVersamento != null){
-				sqlQueryObject.addWhereCondition(true,converter.toColumn(model.COD_VERSAMENTO_ENTE, true) + " = ? ");
+				sqlQueryObject.addWhereCondition(true,converter.toColumn(model.COD_VERSAMENTO_ENTE, true) + SQL_UGUALE_PARAMETRO);
 			}
 			
 			if(this.codApplicazione != null){
@@ -648,7 +648,7 @@ public class VersamentoFilter extends AbstractFilter {
 					addTabellaApplicazioni = true;
 				}
 
-				sqlQueryObject.addWhereCondition(true,converter.toColumn(model.ID_APPLICAZIONE.COD_APPLICAZIONE, true) + " = ? ");
+				sqlQueryObject.addWhereCondition(true,converter.toColumn(model.ID_APPLICAZIONE.COD_APPLICAZIONE, true) + SQL_UGUALE_PARAMETRO);
 			}
 			
 			if(this.codDominio != null){
@@ -660,7 +660,7 @@ public class VersamentoFilter extends AbstractFilter {
 					addTabellaDomini = true;
 				}
 
-				sqlQueryObject.addWhereCondition(true,converter.toColumn(model.ID_DOMINIO.COD_DOMINIO, true) + " = ? ");
+				sqlQueryObject.addWhereCondition(true,converter.toColumn(model.ID_DOMINIO.COD_DOMINIO, true) + SQL_UGUALE_PARAMETRO);
 			}
 			
 			if(this.idTracciato != null) {
@@ -673,7 +673,7 @@ public class VersamentoFilter extends AbstractFilter {
 					
 					addTabellaOperazioni = true;
 				}
-				sqlQueryObject.addWhereCondition(true,converter.toTable(model.ID_OPERAZIONE, true) + ".id_tracciato" + " = ? ");
+				sqlQueryObject.addWhereCondition(true,converter.toTable(model.ID_OPERAZIONE, true) + ".id_tracciato" + SQL_UGUALE_PARAMETRO);
 			}
 			
 			if(this.idTipiVersamento != null && !this.idTipiVersamento.isEmpty()){
@@ -692,7 +692,7 @@ public class VersamentoFilter extends AbstractFilter {
 					addTabellaTipiVersamento = true;
 				}
 				
-				sqlQueryObject.addWhereCondition(true,converter.toColumn(model.ID_TIPO_VERSAMENTO.COD_TIPO_VERSAMENTO, true) + " = ? ");
+				sqlQueryObject.addWhereCondition(true,converter.toColumn(model.ID_TIPO_VERSAMENTO.COD_TIPO_VERSAMENTO, true) + SQL_UGUALE_PARAMETRO);
 			}
 			
 			if(this.codTipiVersamento != null && !this.codTipiVersamento.isEmpty()){
@@ -712,30 +712,30 @@ public class VersamentoFilter extends AbstractFilter {
 			}
 			
 			if(this.direzione != null){
-				sqlQueryObject.addWhereCondition(true,converter.toColumn(model.DIREZIONE, true) + " = ? ");
+				sqlQueryObject.addWhereCondition(true,converter.toColumn(model.DIREZIONE, true) + SQL_UGUALE_PARAMETRO);
 			}
 			
 			if(this.divisione != null){
-				sqlQueryObject.addWhereCondition(true,converter.toColumn(model.DIVISIONE, true) + " = ? ");
+				sqlQueryObject.addWhereCondition(true,converter.toColumn(model.DIVISIONE, true) + SQL_UGUALE_PARAMETRO);
 			}
 			
 			if(this.idSessione != null){
-				sqlQueryObject.addWhereCondition(true,converter.toColumn(model.ID_SESSIONE, true) + " = ? ");
+				sqlQueryObject.addWhereCondition(true,converter.toColumn(model.ID_SESSIONE, true) + SQL_UGUALE_PARAMETRO);
 			}
 			
 			if(this.iuv != null){
-				sqlQueryObject.addWhereCondition(true,converter.toColumn(model.SRC_IUV, true) + " = ? ");
+				sqlQueryObject.addWhereCondition(true,converter.toColumn(model.SRC_IUV, true) + SQL_UGUALE_PARAMETRO);
 			}
 			
 			if(this.abilitaFiltroCittadino) {
-				sqlQueryObject.addWhereCondition(false, converter.toColumn(model.TIPO, true)  + " = ? ",
-						converter.toColumn(model.IMPORTO_PAGATO, true) + " >= ? ");
+				sqlQueryObject.addWhereCondition(false, converter.toColumn(model.TIPO, true)  + SQL_UGUALE_PARAMETRO,
+						converter.toColumn(model.IMPORTO_PAGATO, true) + SQL_MAGGIORE_UGUALE_PARAMETRO);
 			}
 			
 			if(this.mostraSpontaneiNonPagati != null) {
 				if(!this.mostraSpontaneiNonPagati) {
-					sqlQueryObject.addWhereCondition(true, true, converter.toColumn(model.TIPO, true)  + " = ? ",
-							converter.toColumn(model.STATO_VERSAMENTO, true) + " = ? ");
+					sqlQueryObject.addWhereCondition(true, true, converter.toColumn(model.TIPO, true)  + SQL_UGUALE_PARAMETRO,
+							converter.toColumn(model.STATO_VERSAMENTO, true) + SQL_UGUALE_PARAMETRO);
 				}
 			}
 

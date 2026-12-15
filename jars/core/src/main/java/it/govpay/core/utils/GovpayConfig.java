@@ -419,6 +419,20 @@ public class GovpayConfig {
 		}
 	}
 
+	private static BigDecimal leggiImportoBaseSpeseNotificaSend(String valore) throws InvalidPropertyException {
+		String messaggio = MessageFormat.format("Valore [{0}] non consentito per la property \"{1}\": indicare un importo in euro maggiore di 0, con al piu'' due decimali (es. 2.00).", valore, "it.govpay.send.speseNotifica.importoBase");
+		BigDecimal importoBase;
+		try {
+			importoBase = new BigDecimal(valore.trim());
+		} catch(NumberFormatException e) {
+			throw new InvalidPropertyException(messaggio, e);
+		}
+		if(importoBase.signum() <= 0 || importoBase.scale() > 2) {
+			throw new InvalidPropertyException(messaggio);
+		}
+		return importoBase;
+	}
+
 	public void readProperties(String warName) throws ConfigException {
 		Logger log = LoggerWrapperFactory.getLogger("boot");
 		try {
@@ -698,14 +712,7 @@ public class GovpayConfig {
 
 			String importoBaseSpeseNotificaSendString = getProperty("it.govpay.send.speseNotifica.importoBase", this.props, false, log);
 			if(importoBaseSpeseNotificaSendString != null) {
-				try {
-					BigDecimal importoBase = new BigDecimal(importoBaseSpeseNotificaSendString.trim());
-					if(importoBase.signum() <= 0 || importoBase.scale() > 2)
-						throw new NumberFormatException();
-					this.importoBaseSpeseNotificaSend = importoBase;
-				} catch(NumberFormatException e) {
-					throw new InvalidPropertyException(MessageFormat.format("Valore [{0}] non consentito per la property \"{1}\": indicare un importo in euro maggiore di 0, con al piu'' due decimali (es. 2.00).", importoBaseSpeseNotificaSendString, "it.govpay.send.speseNotifica.importoBase"));
-				}
+				this.importoBaseSpeseNotificaSend = leggiImportoBaseSpeseNotificaSend(importoBaseSpeseNotificaSendString);
 			}
 
 			String aggiornamentoValiditaMandatorioString = getProperty("it.govpay.context.aggiornamentoValiditaMandatorio", this.props, false, log);
