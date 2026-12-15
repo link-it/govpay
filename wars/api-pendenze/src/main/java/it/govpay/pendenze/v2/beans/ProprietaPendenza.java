@@ -275,15 +275,15 @@ public class ProprietaPendenza extends JSONSerializable implements IValidable{
     StringBuilder sb = new StringBuilder();
     sb.append("class ProprietaPendenza {\n");
 
-    sb.append("    linguaSecondaria: ").append(toIndentedString(linguaSecondaria)).append("\n");
-    sb.append("    descrizioneImporto: ").append(toIndentedString(descrizioneImporto)).append("\n");
-    sb.append("    lineaTestoRicevuta1: ").append(toIndentedString(lineaTestoRicevuta1)).append("\n");
-    sb.append("    lineaTestoRicevuta2: ").append(toIndentedString(lineaTestoRicevuta2)).append("\n");
-    sb.append("    linguaSecondariaCausale: ").append(toIndentedString(linguaSecondariaCausale)).append("\n");
-    sb.append("    informativaImportoAvviso: ").append(toIndentedString(informativaImportoAvviso)).append("\n");
-    sb.append("    linguaSecondariaInformativaImportoAvviso: ").append(toIndentedString(linguaSecondariaInformativaImportoAvviso)).append("\n");
-    sb.append("    dataScandenzaAvviso: ").append(toIndentedString(dataScandenzaAvviso)).append("\n");
-    sb.append("    nascondiDataScadenzaAvviso: ").append(toIndentedString(nascondiDataScadenzaAvviso)).append("\n");
+    sb.append("    linguaSecondaria: ").append(toIndentedString(linguaSecondaria)).append('\n');
+    sb.append("    descrizioneImporto: ").append(toIndentedString(descrizioneImporto)).append('\n');
+    sb.append("    lineaTestoRicevuta1: ").append(toIndentedString(lineaTestoRicevuta1)).append('\n');
+    sb.append("    lineaTestoRicevuta2: ").append(toIndentedString(lineaTestoRicevuta2)).append('\n');
+    sb.append("    linguaSecondariaCausale: ").append(toIndentedString(linguaSecondariaCausale)).append('\n');
+    sb.append("    informativaImportoAvviso: ").append(toIndentedString(informativaImportoAvviso)).append('\n');
+    sb.append("    linguaSecondariaInformativaImportoAvviso: ").append(toIndentedString(linguaSecondariaInformativaImportoAvviso)).append('\n');
+    sb.append("    dataScandenzaAvviso: ").append(toIndentedString(dataScandenzaAvviso)).append('\n');
+    sb.append("    nascondiDataScadenzaAvviso: ").append(toIndentedString(nascondiDataScadenzaAvviso)).append('\n');
     sb.append("}");
     return sb.toString();
   }

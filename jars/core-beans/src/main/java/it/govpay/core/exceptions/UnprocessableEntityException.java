@@ -26,6 +26,10 @@ public class UnprocessableEntityException extends BaseExceptionV1 {
 	public UnprocessableEntityException(String cause) {
 		super("Richiesta non processabile", "422000", cause, CategoriaEnum.RICHIESTA);
 	}
+
+	public UnprocessableEntityException(String cause, Throwable t) {
+		super("Richiesta non processabile", "422000", cause, CategoriaEnum.RICHIESTA, t);
+	}
 	
 	@Override
 	public int getTransportErrorCode() {

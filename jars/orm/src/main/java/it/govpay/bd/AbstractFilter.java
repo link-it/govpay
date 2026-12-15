@@ -43,6 +43,9 @@ import org.openspcoop2.utils.sql.SQLQueryObjectException;
 public abstract class AbstractFilter implements IFilter {
 	
 	public static final String ALIAS_ID = "id";
+	protected static final String SQL_UGUALE_PARAMETRO = " = ? ";
+	protected static final String SQL_MINORE_UGUALE_PARAMETRO = " <= ? ";
+	protected static final String SQL_MAGGIORE_UGUALE_PARAMETRO = " >= ? ";
 	
 	protected AbstractFilter(IExpressionConstructor expressionConstructor) {
 		this(expressionConstructor, false);

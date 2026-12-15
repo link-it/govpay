@@ -137,6 +137,7 @@ public class PagamentiTelematiciCCPImpl implements PagamentiTelematiciCCP {
 	private static final String PARAMETRO_NON_PREVISTO_PER_PA_GET_PAYMENT = "non previsto per paGetPayment";
 	private static final String PARAMETRO_NON_PREVISTO_PER_PA_VERIFY_PAYMENT_NOTICE = "non previsto per paVerifyPaymentNotice";
 	private static final String MSG_LOG_VERIFICA_RPT_COMPLETATA_CON_ESITO = "Verifica RPT completata con esito {}";
+	private static final String MSG_LOG_VERSAMENTO_NON_ANCORA_PUBBLICATO = "Versamento [{}] non ancora pubblicato: data di pubblicazione {}";
 	private static final String MSG_LOG_VERIFICA_RPT_COMPLETATA_CON_SUCCESSO = "Verifica RPT completata con successo";
 	private static final String MSG_LOG_RICEVUTO_CHECK_SONDA_PAGO_PA_PER_IL_DOMINIO_E_NAV = "Ricevuto check sonda pagoPA per il dominio [{}] e NAV [{}]";
 	private static final String MSG_LOG_CHECK_SONDA_PAGO_PA_PER_IL_DOMINIO_E_NAV_COMPLETATO = "Check sonda pagoPA per il dominio [{}] e NAV [{}] completato";
@@ -545,7 +546,7 @@ public class PagamentiTelematiciCCPImpl implements PagamentiTelematiciCCP {
 				MessaggioDiagnosticoUtils.logMessaggioDiagnostico(log, ctx, MessaggioDiagnosticoCostanti.MSG_DIAGNOSTICO_CCP_IUV_PRESENTE, versamento.getCodVersamentoEnte());
 				// prima della data di pubblicazione l'avviso non esiste per pagoPA, e non si chiede al gestionale (Issue #914)
 				if(!VersamentoUtils.isPubblicato(versamento)) {
-					log.debug("Versamento [{}] non ancora pubblicato: data di pubblicazione {}", versamento.getCodVersamentoEnte(), versamento.getDataPubblicazione());
+					log.debug(MSG_LOG_VERSAMENTO_NON_ANCORA_PUBBLICATO, versamento.getCodVersamentoEnte(), versamento.getDataPubblicazione());
 					throw new NdpException(FaultPa.PAA_PAGAMENTO_SCONOSCIUTO, codDominio);
 				}
 			}catch (NotFoundException e) {
@@ -826,7 +827,7 @@ public class PagamentiTelematiciCCPImpl implements PagamentiTelematiciCCP {
 				appContext.getEventoCtx().setIdPendenza(versamento.getCodVersamentoEnte());
 				// prima della data di pubblicazione l'avviso non esiste per pagoPA, e non si chiede al gestionale (Issue #914)
 				if(!VersamentoUtils.isPubblicato(versamento)) {
-					log.debug("Versamento [{}] non ancora pubblicato: data di pubblicazione {}", versamento.getCodVersamentoEnte(), versamento.getDataPubblicazione());
+					log.debug(MSG_LOG_VERSAMENTO_NON_ANCORA_PUBBLICATO, versamento.getCodVersamentoEnte(), versamento.getDataPubblicazione());
 					throw new NdpException(FaultPa.PAA_PAGAMENTO_SCONOSCIUTO, codDominio);
 				}
 			}catch (NotFoundException e) {
@@ -1406,7 +1407,7 @@ public class PagamentiTelematiciCCPImpl implements PagamentiTelematiciCCP {
 				appContext.getEventoCtx().setIdPendenza(versamento.getCodVersamentoEnte());
 				// prima della data di pubblicazione l'avviso non esiste per pagoPA, e non si chiede al gestionale (Issue #914)
 				if(!VersamentoUtils.isPubblicato(versamento)) {
-					log.debug("Versamento [{}] non ancora pubblicato: data di pubblicazione {}", versamento.getCodVersamentoEnte(), versamento.getDataPubblicazione());
+					log.debug(MSG_LOG_VERSAMENTO_NON_ANCORA_PUBBLICATO, versamento.getCodVersamentoEnte(), versamento.getDataPubblicazione());
 					throw new NdpException(FaultPa.PAA_PAGAMENTO_SCONOSCIUTO, codDominio);
 				}
 			}catch (NotFoundException e) {

@@ -21,6 +21,7 @@ package it.govpay.stampe.pdf;
 
 import java.io.IOException;
 import java.io.InputStream;
+import java.util.Arrays;
 import java.util.HashMap;
 import java.util.Map;
 
@@ -102,6 +103,12 @@ public final class LogoEnte {
 		return false;
 	}
 
+	private static boolean sollevataDaBatik(Throwable t) {
+		return Arrays.stream(t.getStackTrace()).findFirst()
+				.map(elemento -> elemento.getClassName().startsWith("org.apache.batik."))
+				.orElse(false);
+	}
+
 	/**
 	 * Messaggio dell'errore piu' interno, senza i data URI e le posizioni prive di significato
 	 * (null:0) che Batik antepone ai suoi messaggi.
@@ -109,7 +116,7 @@ public final class LogoEnte {
 	public static String descriviCausa(Throwable e) {
 		String messaggio = null;
 		for (Throwable t = e; t != null; t = (t.getCause() == t ? null : t.getCause())) {
-			if (t instanceof NullPointerException && t.getStackTrace().length > 0 && t.getStackTrace()[0].getClassName().startsWith("org.apache.batik.")) {
+			if (t instanceof NullPointerException && sollevataDaBatik(t)) {
 				// es. @import in un foglio di stile: Batik non risolve risorse senza l'URL del documento
 				return "l'SVG fa riferimento a una risorsa esterna (ad esempio un @import CSS) che non viene caricata";
 			}

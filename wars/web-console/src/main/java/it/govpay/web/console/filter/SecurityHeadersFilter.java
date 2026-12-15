@@ -19,10 +19,12 @@
  */
 package it.govpay.web.console.filter;
 
-import java.io.File;
-import java.io.FileInputStream;
 import java.io.IOException;
 import java.io.InputStream;
+import java.nio.file.Files;
+import java.nio.file.InvalidPathException;
+import java.nio.file.Path;
+import java.nio.file.Paths;
 import java.util.Locale;
 import java.util.Properties;
 
@@ -127,13 +129,21 @@ public class SecurityHeadersFilter implements Filter {
 		Properties esterne = null;
 		String resourceDir = getProperty(PROP_RESOURCE_PATH, new Properties[] { interne });
 		if (resourceDir != null) {
-			File file = new File(resourceDir, PROPERTIES_FILE_NAME);
-			if (file.isFile()) {
+			// il nome del file e' fisso: si accetta solo se resta dentro la cartella configurata
+			Path dir = null;
+			Path file = null;
+			try {
+				dir = Paths.get(resourceDir).toAbsolutePath().normalize();
+				file = dir.resolve(PROPERTIES_FILE_NAME).normalize();
+			} catch (InvalidPathException e) {
+				context.log("Cartella di configurazione non valida [" + resourceDir + "]: " + e.getMessage());
+			}
+			if (file != null && file.startsWith(dir) && Files.isRegularFile(file)) {
 				esterne = new Properties();
-				try (InputStream is = new FileInputStream(file)) {
+				try (InputStream is = Files.newInputStream(file)) {
 					esterne.load(is);
 				} catch (IOException e) {
-					context.log("Impossibile leggere " + file.getAbsolutePath() + ": " + e.getMessage());
+					context.log("Impossibile leggere " + file + ": " + e.getMessage());
 					esterne = null;
 				}
 			}

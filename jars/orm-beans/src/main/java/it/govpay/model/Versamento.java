@@ -410,7 +410,7 @@ public class Versamento extends BasicModel {
 		this.causaleVersamento = causaleVersamento;
 	}
 
-	public void setCausaleVersamento(String causaleVersamento) throws UnsupportedEncodingException {
+	public void setCausaleVersamento(String causaleVersamento) {
 		this.causaleVersamento = Versamento.toCausale(causaleVersamento);
 	}
 

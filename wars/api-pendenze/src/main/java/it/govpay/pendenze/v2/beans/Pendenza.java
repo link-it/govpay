@@ -158,7 +158,7 @@ public class Pendenza extends JSONSerializable {
   private ProprietaPendenza proprieta = null;
 
   @JsonProperty("sendAbilitato")
-  private Boolean sendAbilitato = false;
+  private Boolean sendAbilitato = Boolean.FALSE;
 
   @JsonProperty("sendNav")
   private String sendNav = null;
@@ -784,42 +784,42 @@ public class Pendenza extends JSONSerializable {
   public String toString() {
     StringBuilder sb = new StringBuilder();
     sb.append("class Pendenza {\n");
-    sb.append("    ").append(toIndentedString(super.toString())).append("\n");
-    sb.append("    idA2A: ").append(toIndentedString(idA2A)).append("\n");
-    sb.append("    idPendenza: ").append(toIndentedString(idPendenza)).append("\n");
-    sb.append("    idTipoPendenza: ").append(toIndentedString(idTipoPendenza)).append("\n");
-    sb.append("    dominio: ").append(toIndentedString(dominio)).append("\n");
-    sb.append("    unitaOperativa: ").append(toIndentedString(unitaOperativa)).append("\n");
-    sb.append("    stato: ").append(toIndentedString(stato)).append("\n");
-    sb.append("    descrizioneStato: ").append(toIndentedString(descrizioneStato)).append("\n");
-    sb.append("    segnalazioni: ").append(toIndentedString(segnalazioni)).append("\n");
-    sb.append("    iuvAvviso: ").append(toIndentedString(iuvAvviso)).append("\n");
-    sb.append("    iuvPagamento: ").append(toIndentedString(iuvPagamento)).append("\n");
-    sb.append("    dataPagamento: ").append(toIndentedString(dataPagamento)).append("\n");
-    sb.append("    causale: ").append(toIndentedString(causale)).append("\n");
-    sb.append("    soggettoPagatore: ").append(toIndentedString(soggettoPagatore)).append("\n");
-    sb.append("    importo: ").append(toIndentedString(importo)).append("\n");
-    sb.append("    numeroAvviso: ").append(toIndentedString(numeroAvviso)).append("\n");
-    sb.append("    dataCaricamento: ").append(toIndentedString(dataCaricamento)).append("\n");
-    sb.append("    dataValidita: ").append(toIndentedString(dataValidita)).append("\n");
-    sb.append("    dataScadenza: ").append(toIndentedString(dataScadenza)).append("\n");
-    sb.append("    dataPubblicazione: ").append(toIndentedString(dataPubblicazione)).append("\n");
-    sb.append("    annoRiferimento: ").append(toIndentedString(annoRiferimento)).append("\n");
-    sb.append("    cartellaPagamento: ").append(toIndentedString(cartellaPagamento)).append("\n");
-    sb.append("    datiAllegati: ").append(toIndentedString(datiAllegati)).append("\n");
-    sb.append("    tassonomia: ").append(toIndentedString(tassonomia)).append("\n");
-    sb.append("    tassonomiaAvviso: ").append(toIndentedString(tassonomiaAvviso)).append("\n");
-    sb.append("    direzione: ").append(toIndentedString(direzione)).append("\n");
-    sb.append("    divisione: ").append(toIndentedString(divisione)).append("\n");
-    sb.append("    documento: ").append(toIndentedString(documento)).append("\n");
-    sb.append("    tipo: ").append(toIndentedString(tipo)).append("\n");
-    sb.append("    UUID: ").append(toIndentedString(UUID)).append("\n");
-    sb.append("    proprieta: ").append(toIndentedString(proprieta)).append("\n");
-    sb.append("    sendAbilitato: ").append(toIndentedString(sendAbilitato)).append("\n");
-    sb.append("    sendNav: ").append(toIndentedString(sendNav)).append("\n");
-    sb.append("    voci: ").append(toIndentedString(voci)).append("\n");
-    sb.append("    rpp: ").append(toIndentedString(rpp)).append("\n");
-    sb.append("    allegati: ").append(toIndentedString(allegati)).append("\n");
+    sb.append("    ").append(toIndentedString(super.toString())).append('\n');
+    sb.append("    idA2A: ").append(toIndentedString(idA2A)).append('\n');
+    sb.append("    idPendenza: ").append(toIndentedString(idPendenza)).append('\n');
+    sb.append("    idTipoPendenza: ").append(toIndentedString(idTipoPendenza)).append('\n');
+    sb.append("    dominio: ").append(toIndentedString(dominio)).append('\n');
+    sb.append("    unitaOperativa: ").append(toIndentedString(unitaOperativa)).append('\n');
+    sb.append("    stato: ").append(toIndentedString(stato)).append('\n');
+    sb.append("    descrizioneStato: ").append(toIndentedString(descrizioneStato)).append('\n');
+    sb.append("    segnalazioni: ").append(toIndentedString(segnalazioni)).append('\n');
+    sb.append("    iuvAvviso: ").append(toIndentedString(iuvAvviso)).append('\n');
+    sb.append("    iuvPagamento: ").append(toIndentedString(iuvPagamento)).append('\n');
+    sb.append("    dataPagamento: ").append(toIndentedString(dataPagamento)).append('\n');
+    sb.append("    causale: ").append(toIndentedString(causale)).append('\n');
+    sb.append("    soggettoPagatore: ").append(toIndentedString(soggettoPagatore)).append('\n');
+    sb.append("    importo: ").append(toIndentedString(importo)).append('\n');
+    sb.append("    numeroAvviso: ").append(toIndentedString(numeroAvviso)).append('\n');
+    sb.append("    dataCaricamento: ").append(toIndentedString(dataCaricamento)).append('\n');
+    sb.append("    dataValidita: ").append(toIndentedString(dataValidita)).append('\n');
+    sb.append("    dataScadenza: ").append(toIndentedString(dataScadenza)).append('\n');
+    sb.append("    dataPubblicazione: ").append(toIndentedString(dataPubblicazione)).append('\n');
+    sb.append("    annoRiferimento: ").append(toIndentedString(annoRiferimento)).append('\n');
+    sb.append("    cartellaPagamento: ").append(toIndentedString(cartellaPagamento)).append('\n');
+    sb.append("    datiAllegati: ").append(toIndentedString(datiAllegati)).append('\n');
+    sb.append("    tassonomia: ").append(toIndentedString(tassonomia)).append('\n');
+    sb.append("    tassonomiaAvviso: ").append(toIndentedString(tassonomiaAvviso)).append('\n');
+    sb.append("    direzione: ").append(toIndentedString(direzione)).append('\n');
+    sb.append("    divisione: ").append(toIndentedString(divisione)).append('\n');
+    sb.append("    documento: ").append(toIndentedString(documento)).append('\n');
+    sb.append("    tipo: ").append(toIndentedString(tipo)).append('\n');
+    sb.append("    UUID: ").append(toIndentedString(UUID)).append('\n');
+    sb.append("    proprieta: ").append(toIndentedString(proprieta)).append('\n');
+    sb.append("    sendAbilitato: ").append(toIndentedString(sendAbilitato)).append('\n');
+    sb.append("    sendNav: ").append(toIndentedString(sendNav)).append('\n');
+    sb.append("    voci: ").append(toIndentedString(voci)).append('\n');
+    sb.append("    rpp: ").append(toIndentedString(rpp)).append('\n');
+    sb.append("    allegati: ").append(toIndentedString(allegati)).append('\n');
     sb.append("}");
     return sb.toString();
   }
