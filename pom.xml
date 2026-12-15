@@ -264,7 +264,7 @@
         <sonar.python.version>3.12</sonar.python.version>
 
         <!-- Esclusione dei falsi positivi dall'analisi di sonar -->
-        <sonar.issue.ignore.multicriteria>coreFP1,coreFP2,coreFP3,coreFP4,coreFP5,coreFP6</sonar.issue.ignore.multicriteria>
+        <sonar.issue.ignore.multicriteria>coreFP1,coreFP2,coreFP3,coreFP4,coreFP5,coreFP6,coreFP7,coreFP8,coreFP9</sonar.issue.ignore.multicriteria>
 
         <!-- Esclusione dal controllo della regola java:S2647 la classe BasicClientCORE.java, la regola consiglia di non usare credenziali basic per l'autenticazione,
         	che sono invece necessarie perche' previste di protocolli di connessione verso l'esterno. -->
@@ -294,6 +294,19 @@
         <sonar.issue.ignore.multicriteria.coreFP5.resourceKey>**/src/main/java/it/govpay/core/utils/CSVUtils.java</sonar.issue.ignore.multicriteria.coreFP5.resourceKey>
         <sonar.issue.ignore.multicriteria.coreFP6.ruleKey>java:S9437</sonar.issue.ignore.multicriteria.coreFP6.ruleKey>
         <sonar.issue.ignore.multicriteria.coreFP6.resourceKey>**/src/main/java/it/govpay/core/utils/SimpleDateFormatUtils.java</sonar.issue.ignore.multicriteria.coreFP6.resourceKey>
+
+        <!-- Esclusione dal controllo della regola findbugs:AT_STALE_THREAD_WRITE_OF_PRIMITIVE le classi orm Versamento.java e VistaVersamento.java, la regola segnala la scrittura
+        	del campo primitivo sendAbilitato senza sincronizzazione. I bean orm sono creati e usati all'interno di una sola richiesta o di un solo thread e non sono condivisi. -->
+        <sonar.issue.ignore.multicriteria.coreFP7.ruleKey>findbugs:AT_STALE_THREAD_WRITE_OF_PRIMITIVE</sonar.issue.ignore.multicriteria.coreFP7.ruleKey>
+        <sonar.issue.ignore.multicriteria.coreFP7.resourceKey>**/src/main/java/it/govpay/orm/Versamento.java</sonar.issue.ignore.multicriteria.coreFP7.resourceKey>
+        <sonar.issue.ignore.multicriteria.coreFP8.ruleKey>findbugs:AT_STALE_THREAD_WRITE_OF_PRIMITIVE</sonar.issue.ignore.multicriteria.coreFP8.ruleKey>
+        <sonar.issue.ignore.multicriteria.coreFP8.resourceKey>**/src/main/java/it/govpay/orm/VistaVersamento.java</sonar.issue.ignore.multicriteria.coreFP8.resourceKey>
+
+        <!-- Esclusione dal controllo della regola findbugs:CT_CONSTRUCTOR_THROW la classe BasicClientCORE.java, la regola consiglia di rendere final le classi i cui costruttori
+        	lanciano eccezioni (attacco tramite finalizer). BasicClientCORE e' la classe astratta estesa da tutti i client verso le applicazioni, il Nodo e i servizi esterni:
+        	non puo' essere final e i suoi costruttori devono segnalare gli errori di configurazione dei connettori. -->
+        <sonar.issue.ignore.multicriteria.coreFP9.ruleKey>findbugs:CT_CONSTRUCTOR_THROW</sonar.issue.ignore.multicriteria.coreFP9.ruleKey>
+        <sonar.issue.ignore.multicriteria.coreFP9.resourceKey>**/src/main/java/it/govpay/core/utils/client/BasicClientCORE.java</sonar.issue.ignore.multicriteria.coreFP9.resourceKey>
 
         <!-- owasp config -->
 		<owasp>verify</owasp> <!-- owasp phase, use 'none' for disable -->
