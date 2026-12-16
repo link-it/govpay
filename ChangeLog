@@ -1,3 +1,7 @@
+2026-12-16  Giuliano Pintori <pintori@link.it>
+
+        * Nuova colonna intermediari.password (VARCHAR(255) nullable, VARCHAR2(255 CHAR) su Oracle) nella fonte govpay.xsd, nel gov_pay.sql dei cinque dialetti e nella patch 3.11.0, rieseguibile. Contiene l'hash SHA-512 crypt, come utenze.password, della password con cui l'intermediario si autentica in BASIC sul canale Nodo di govpay-pafornode-api, solo in simulazione, sviluppo e collaudo (govpay.pafornode.nodo.basic.enabled); null negli altri casi. Il core non la usa: niente modifiche all'ORM. Mappata da IntermediarioEntity di govpay-common (link-it/govpay-common#58).
+
 2026-12-12  Giuliano Pintori <pintori@link.it>
 
         * Issue #931 Spedizione delle notifiche agli applicativi a carico di govpay-notify-batch: l'operazione spedizioneNotifiche dell'API Backoffice v1 attiva il batch esterno all'URL it.govpay.batch.notifica.endpoint.url (BatchUtils.attivaBatchNotifica, con forzaEsecuzione), come gia' acquisizioneRendicontazioni, recuperoRT e inviaPosizioniDebitorieAca, invece di spedire dal core. Senza l'URL l'operazione termina con errore. Testsuite: l'installer configura il batch su http://localhost:10009/api/batch, la porta del compose della testsuite. Documentazione di installazione aggiornata.

@@ -22,6 +22,12 @@ IF OBJECT_ID('v_versamenti', 'V') IS NOT NULL
     EXEC sp_refreshview 'v_versamenti';
 GO
 
+-- Password dell'intermediario per l'autenticazione BASIC del Nodo su
+-- govpay-pafornode-api, solo in simulazione, sviluppo e collaudo
+-- (govpay.pafornode.nodo.basic.enabled). Hash SHA-512 crypt, come utenze.password.
+IF COL_LENGTH('intermediari', 'password') IS NULL
+    ALTER TABLE intermediari ADD password VARCHAR(255);
+
 -- Colonne della posizione debitoria. id_unita_operativa non ha FK verso uo,
 -- come nella libreria.
 IF COL_LENGTH('documenti', 'id_unita_operativa') IS NULL

@@ -19,6 +19,19 @@
 -- che legge la colonna, viene ricompilata in coda alla patch.
 ALTER TABLE documenti MODIFY (descrizione VARCHAR2(1024 CHAR));
 
+-- Password dell'intermediario per l'autenticazione BASIC del Nodo su
+-- govpay-pafornode-api, solo in simulazione, sviluppo e collaudo
+-- (govpay.pafornode.nodo.basic.enabled). Hash SHA-512 crypt, come utenze.password.
+BEGIN
+    EXECUTE IMMEDIATE 'ALTER TABLE intermediari ADD password VARCHAR2(255 CHAR)';
+EXCEPTION
+    WHEN OTHERS THEN
+        IF SQLCODE != -1430 THEN
+            RAISE;
+        END IF;
+END;
+/
+
 -- Colonne della posizione debitoria. id_unita_operativa non ha FK verso uo,
 -- come nella libreria.
 DECLARE

@@ -95,6 +95,11 @@ SELECT versamenti.id,
     versamenti.send_nav
     FROM versamenti LEFT JOIN documenti ON versamenti.id_documento = documenti.id;
 
+-- Password dell'intermediario per l'autenticazione BASIC del Nodo su
+-- govpay-pafornode-api, solo in simulazione, sviluppo e collaudo
+-- (govpay.pafornode.nodo.basic.enabled). Hash SHA-512 crypt, come utenze.password.
+ALTER TABLE intermediari ADD COLUMN IF NOT EXISTS password VARCHAR(255);
+
 -- Colonne della posizione debitoria. id_unita_operativa non ha FK verso uo,
 -- come nella libreria. HSQLDB vuole DEFAULT prima di NOT NULL.
 ALTER TABLE documenti ADD COLUMN IF NOT EXISTS id_unita_operativa BIGINT;
