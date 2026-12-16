@@ -21,9 +21,6 @@ on:
     tags:
       - '[0-9]*'
       - '!*-*'
-    # TEMPORANEO, solo per la prova: da togliere prima del merge
-    branches:
-      - docs/publish-workflow
   workflow_dispatch:
 
 permissions:
