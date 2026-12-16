@@ -52,6 +52,10 @@ jobs:
           cache-dependency-path: docs/requirements.txt
 
       - name: Build HTML
+        # tema Link.it solo per il server Link.it: Read the Docs resta con il tema RTD standard
+        env:
+          GOVPAY_DOCS_TEMA: linkit
+          GOVPAY_DOCS_VERSIONE: ${{ github.ref_name }}
         run: |
           pip install -r docs/requirements.txt
           sphinx-build -b html docs build/html
