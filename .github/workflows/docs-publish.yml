@@ -1,8 +1,9 @@
 # Pubblica la documentazione (docs/, Sphinx) sul server documentazione Link.it.
 #
 # - La build gira su un runner GitHub (ubuntu-latest) e produce l'HTML come artifact.
-# - La pubblicazione gira sul runner self-hosted Link.it (label "linkit-docs"), che
-#   raggiunge il server via SSH: non esegue codice del repository, scarica solo l'artifact.
+# - La pubblicazione gira sul runner self-hosted Link.it (label "linkit-docs"), in un
+#   container sul server della documentazione che vede solo la cartella di pubblicazione,
+#   montata in /publish: non esegue codice del repository, scarica solo l'artifact.
 #
 # Si pubblica:
 # - al push di un tag di rilascio (es. 3.9.3.p8), solo se è il tag più recente:
@@ -30,8 +31,9 @@ concurrency:
   cancel-in-progress: false
 
 env:
-  DOCS_HOST: ec2-user@govhub-dev.link.it
-  DOCS_PATH: /usr/share/nginx/html/documentazione/govpay
+  # cartella montata nel container del runner
+  # (sul server: /usr/share/nginx/html/documentazione/govpay)
+  DOCS_PATH: /publish
 
 jobs:
   build:
@@ -84,10 +86,11 @@ jobs:
           name: docs-html
           path: html
 
-      - name: Pubblicazione su ${{ env.DOCS_HOST }}
+      - name: Pubblicazione
         run: |
-          SSH="ssh -i $HOME/.ssh/govhub_deploy -o BatchMode=yes"
-          $SSH "$DOCS_HOST" "rm -rf /tmp/govpay-doc && mkdir -p /tmp/govpay-doc"
-          tar -C html -czf - . | $SSH "$DOCS_HOST" "tar -xzf - -C /tmp/govpay-doc"
-          $SSH "$DOCS_HOST" "sudo mkdir -p '$DOCS_PATH' && sudo rm -rf '$DOCS_PATH'/* && sudo cp -r /tmp/govpay-doc/. '$DOCS_PATH'/ && rm -rf /tmp/govpay-doc"
-          echo "Pubblicata la documentazione di $GITHUB_REF_NAME in $DOCS_PATH" >> "$GITHUB_STEP_SUMMARY"
+          test -d "$DOCS_PATH" && test -w "$DOCS_PATH" || { echo "::error::$DOCS_PATH non montata o non scrivibile"; exit 1; }
+          test -f html/index.html || { echo "::error::artifact senza index.html"; exit 1; }
+          find "$DOCS_PATH" -mindepth 1 -delete
+          cp -r html/. "$DOCS_PATH"/
+          chmod -R u=rwX,go=rX "$DOCS_PATH"
+          echo "Pubblicata la documentazione di $GITHUB_REF_NAME" >> "$GITHUB_STEP_SUMMARY"
