@@ -1,3 +1,8 @@
+2026-12-16  Giuliano Pintori <pintori@link.it>
+
+        * Release: composizione del rilascio 3.10.0 alle versioni dei componenti uscite il 16/12, di sola manutenzione (segnalazioni Sonar, SpotBugs e fb-contrib, credenziali tolte dai profili di sviluppo; nessuna modifica a configurazione, database o immagine Docker). src/main/resources/db/release-components.env: aca-batch 2.0.4, fdr-batch 2.0.5, rt-batch 2.0.4. Esempio docker-compose della documentazione (docs/installazione/container/esempio/.env): aca-batch 2.0.4, fdr-batch 2.0.5, rt-batch 2.0.4, gde-api 2.0.4.
+        Verifica: collect-release-sql.sh --core 3.10.0 produce gli script dei cinque dialetti; rispetto alla composizione precedente cambiano solo i commenti con le versioni dei componenti, lo SQL e' identico.
+
 2026-12-14  Giuliano Pintori <pintori@link.it>
 
         * Release: composizione del rilascio 3.10.0 alle ultime versioni dei componenti, uscite il 14/12 con sole correzioni di build, test e segnalazioni Sonar (nessuna modifica a entrypoint, SQL o configurazione). src/main/resources/db/release-components.env: aca-batch 2.0.3, fdr-batch 2.0.4, rt-batch 2.0.3. Esempio docker-compose della documentazione (docs/installazione/container/esempio/.env): aca-batch 2.0.3, fdr-batch 2.0.4, rt-batch 2.0.3, gde-api 2.0.3.
