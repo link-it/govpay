@@ -31,8 +31,8 @@ rilascio:
      - GovPay: API di integrazione, colloquio con il Nodo dei Pagamenti,
        console di backoffice.
    * - ``govpay-gde``
-     - Giornale degli eventi. I batch non partono finché non risponde, per non
-       perdere gli eventi dei primi cicli.
+     - Giornale degli eventi (:ref:`componenti_gde`). I batch non partono
+       finché non risponde, per non perdere gli eventi dei primi cicli.
    * - ``govpay-stampe``
      - Produzione in PDF di avvisi e ricevute per i componenti esterni.
    * - ``govpay-aca``

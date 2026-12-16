@@ -32,4 +32,5 @@ minimi necessari sono:
 - **govpay-aca-batch**: invio a pagoPA delle posizioni debitorie (ACA);
 - **govpay-rt-batch**: recupero delle ricevute mancanti, svolto solo da
   questo componente;
-- **govpay-gde-api**: il Giornale degli Eventi dei componenti esterni.
+- **govpay-gde-api**: il Giornale degli Eventi dei componenti esterni
+  (:ref:`componenti_gde`).
