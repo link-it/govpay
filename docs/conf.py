@@ -49,7 +49,7 @@ language = u'it'
 # List of patterns, relative to source directory, that match files and
 # directories to ignore when looking for source files.
 # This pattern also affects html_static_path and html_extra_path .
-exclude_patterns = ['_build', 'Thumbs.db', '.DS_Store']
+exclude_patterns = ['_build', '_linkit', 'Thumbs.db', '.DS_Store']
 
 # The name of the Pygments (syntax highlighting) style to use.
 pygments_style = 'sphinx'
@@ -87,3 +87,30 @@ html_static_path = ['_static']
 import sphinx_rtd_theme
 html_theme = 'sphinx_rtd_theme'
 html_theme_path = [sphinx_rtd_theme.get_html_theme_path()]
+
+#---tema Link.it-----
+# Solo per la pubblicazione sul server della documentazione Link.it
+# (workflow .github/workflows/docs-publish.yml, che imposta GOVPAY_DOCS_TEMA=linkit):
+# Read the Docs non imposta la variabile e continua a usare il tema RTD standard.
+# CSS, JS e template sono presi da govcat-doc (brand Link.it: font Prompt,
+# palette celeste/corallo, sidebar con logo fisso, pulsante "Informazioni").
+import os
+if os.environ.get('GOVPAY_DOCS_TEMA') == 'linkit':
+    html_static_path = ['_linkit/static']
+    templates_path = ['_linkit/templates']
+    html_css_files = ['css/custom.css']
+    html_js_files = ['js/sidebar.js']
+    html_logo = '_linkit/static/GovPay-logo.svg'
+    html_favicon = '_linkit/static/favicon.ico'
+    html_short_title = ' '
+    html_show_sourcelink = False
+    html_theme_options = {
+        'collapse_navigation': False,
+        'navigation_depth': 2,
+        'titles_only': False,
+        'logo_only': True,
+        'sticky_navigation': True,
+    }
+    # versione mostrata nel riquadro "Informazioni" (nome del tag o del ramo pubblicato)
+    release = os.environ.get('GOVPAY_DOCS_VERSIONE', '')
+    version = release
