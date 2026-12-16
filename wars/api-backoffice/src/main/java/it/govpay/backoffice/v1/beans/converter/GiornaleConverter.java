@@ -19,6 +19,8 @@
  */
 package it.govpay.backoffice.v1.beans.converter;
 
+import java.text.MessageFormat;
+
 import org.apache.commons.lang3.ArrayUtils;
 
 import it.govpay.backoffice.v1.beans.GdeEvento;
@@ -27,11 +29,14 @@ import it.govpay.backoffice.v1.beans.GdeEvento.LogEnum;
 import it.govpay.backoffice.v1.beans.GdeInterfacce;
 import it.govpay.backoffice.v1.beans.GdeInterfaccia;
 import it.govpay.backoffice.v1.beans.Giornale;
+import it.govpay.core.exceptions.ConfigurazioneNonValidaException;
 import it.govpay.core.exceptions.ValidationException;
 import it.govpay.model.Connettore;
 
 public class GiornaleConverter {
-	
+
+	private static final String CONFIGURAZIONE_GIORNALE_EVENTI_NON_VALIDA = "Configurazione del giornale degli eventi non valida";
+
 	private GiornaleConverter() {}
 
 	public static it.govpay.model.configurazione.Giornale getGiornaleDTO(Giornale giornalePost) throws ValidationException {
@@ -118,35 +123,49 @@ public class GiornaleConverter {
 		return evento;
 	}
 
-	public static Giornale toRsModel(it.govpay.model.configurazione.Giornale giornale) {
+	public static Giornale toRsModel(it.govpay.model.configurazione.Giornale giornale) throws ConfigurazioneNonValidaException {
 		Giornale rsModel = new Giornale();
 
 		GdeInterfacce interfacce = new GdeInterfacce();
 
-		interfacce.setApiBackoffice(toInterfacciaRsModel(giornale.getApiBackoffice()));
-		interfacce.setApiEnte(toInterfacciaRsModel(giornale.getApiEnte()));
-		interfacce.setApiPagamento(toInterfacciaRsModel(giornale.getApiPagamento()));
-		interfacce.setApiPagoPA(toInterfacciaRsModel(giornale.getApiPagoPA()));
-		interfacce.setApiRagioneria(toInterfacciaRsModel(giornale.getApiRagioneria()));
-		interfacce.setApiPendenze(toInterfacciaRsModel(giornale.getApiPendenze()));
-		interfacce.setApiBackendIO(toInterfacciaRsModel(giornale.getApiBackendIO()));
-		interfacce.setApiMaggioliJPPA(toInterfacciaRsModel(giornale.getApiMaggioliJPPA()));
+		interfacce.setApiBackoffice(toInterfacciaRsModel("apiBackoffice", giornale.getApiBackoffice()));
+		interfacce.setApiEnte(toInterfacciaRsModel("apiEnte", giornale.getApiEnte()));
+		interfacce.setApiPagamento(toInterfacciaRsModel("apiPagamento", giornale.getApiPagamento()));
+		interfacce.setApiPagoPA(toInterfacciaRsModel("apiPagoPA", giornale.getApiPagoPA()));
+		interfacce.setApiRagioneria(toInterfacciaRsModel("apiRagioneria", giornale.getApiRagioneria()));
+		interfacce.setApiPendenze(toInterfacciaRsModel("apiPendenze", giornale.getApiPendenze()));
+		interfacce.setApiBackendIO(toInterfacciaRsModel("apiBackendIO", giornale.getApiBackendIO()));
+		interfacce.setApiMaggioliJPPA(toInterfacciaRsModel("apiMaggioliJPPA", giornale.getApiMaggioliJPPA()));
 
 		rsModel.setInterfacce(interfacce);
 
 		return rsModel;
 	}
 
-	private static GdeInterfaccia toInterfacciaRsModel(it.govpay.model.configurazione.GdeInterfaccia interaccia) {
+	private static GdeInterfaccia toInterfacciaRsModel(String nomeInterfaccia, it.govpay.model.configurazione.GdeInterfaccia interfaccia) throws ConfigurazioneNonValidaException {
+		if(interfaccia == null) {
+			throw configurazioneNonValida(nomeInterfaccia, "configurazione assente");
+		}
+
 		GdeInterfaccia rsModel = new GdeInterfaccia();
 
-		rsModel.setLetture(toEventoRsModel(interaccia.getLetture()));
-		rsModel.setScritture(toEventoRsModel(interaccia.getScritture()));
+		rsModel.setLetture(toEventoRsModel(nomeInterfaccia, "letture", interfaccia.getLetture()));
+		rsModel.setScritture(toEventoRsModel(nomeInterfaccia, "scritture", interfaccia.getScritture()));
 
 		return rsModel;
 	}
 
-	private static GdeEvento toEventoRsModel(it.govpay.model.configurazione.GdeEvento evento) {
+	private static GdeEvento toEventoRsModel(String nomeInterfaccia, String nomeEvento, it.govpay.model.configurazione.GdeEvento evento) throws ConfigurazioneNonValidaException {
+		if(evento == null) {
+			throw configurazioneNonValida(nomeInterfaccia, MessageFormat.format("configurazione delle {0} assente", nomeEvento));
+		}
+		if(evento.getLog() == null) {
+			throw configurazioneNonValida(nomeInterfaccia, MessageFormat.format("valore ''log'' delle {0} assente", nomeEvento));
+		}
+		if(evento.getDump() == null) {
+			throw configurazioneNonValida(nomeInterfaccia, MessageFormat.format("valore ''dump'' delle {0} assente", nomeEvento));
+		}
+
 		GdeEvento rsModel = new GdeEvento();
 
 		switch(evento.getLog()) {
@@ -174,6 +193,11 @@ public class GiornaleConverter {
 		}
 
 		return rsModel;
+	}
+
+	private static ConfigurazioneNonValidaException configurazioneNonValida(String nomeInterfaccia, String problema) {
+		return new ConfigurazioneNonValidaException(CONFIGURAZIONE_GIORNALE_EVENTI_NON_VALIDA,
+				MessageFormat.format("Interfaccia {0}: {1}.", nomeInterfaccia, problema));
 	}
 
 	private static it.govpay.model.Connettore getConnettoreGdeDTO(it.govpay.backoffice.v1.beans.ConnettoreGde connettoreGdePost) {
