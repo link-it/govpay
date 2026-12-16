@@ -7,6 +7,44 @@ Per consentire l'integrazione con i sistemi di monitoraggio, GovPay
 mette a disposizione servizi interrogabili per verificare il
 funzionamento del sistema.
 
+Sonda di liveness e readiness
+-----------------------------
+
+Per le sonde di liveness e readiness del core (healthcheck di Docker,
+probe di Kubernetes, bilanciatori) si usa il servizio:
+
+.. code-block:: text
+
+   GET /govpay-api-backoffice/rs/basic/v1/info
+
+Il servizio non richiede autenticazione e, quando il core è avviato,
+risponde ``200`` con un messaggio di questo formato:
+
+.. code-block:: json
+
+   {
+     "appName": "GovPay",
+     "versione": "3.11.0",
+     "build": "eb5dc58"
+   }
+
+Se l'applicazione non è avviata o la sua inizializzazione non è andata a buon
+fine, ad esempio per un errore nella configurazione, il servizio non risponde
+``200``. La sonda non verifica il database e le code di elaborazione: per
+questi controlli si usano i servizi descritti nella sezione successiva (ad
+esempio ``check-db``).
+
+Esempio di healthcheck in Docker Compose:
+
+.. code-block:: yaml
+
+   healthcheck:
+     test: ["CMD", "curl", "-f", "http://localhost:8080/govpay-api-backoffice/rs/basic/v1/info"]
+     interval: 15s
+     timeout: 5s
+     retries: 20
+     start_period: 120s
+
 Monitoraggio GovPay
 -------------------
 
