@@ -48,6 +48,7 @@ CREATE TABLE intermediari
 	principal VARCHAR2(4000 CHAR) NOT NULL,
 	principal_originale VARCHAR2(4000 CHAR) NOT NULL,
 	abilitato NUMBER NOT NULL,
+	password VARCHAR2(255 CHAR),
 	-- fk/pk columns
 	id NUMBER NOT NULL,
 	-- unique constraints

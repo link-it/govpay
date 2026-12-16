@@ -26,6 +26,20 @@ PREPARE gp_stmt FROM @gp_sql;
 EXECUTE gp_stmt;
 DEALLOCATE PREPARE gp_stmt;
 
+-- Password dell'intermediario per l'autenticazione BASIC del Nodo su
+-- govpay-pafornode-api, solo in simulazione, sviluppo e collaudo
+-- (govpay.pafornode.nodo.basic.enabled). Hash SHA-512 crypt, come utenze.password.
+SET @gp_sql := IF(
+    (SELECT COUNT(*) FROM information_schema.columns
+      WHERE table_schema = DATABASE()
+        AND table_name = 'intermediari'
+        AND column_name = 'password') = 0,
+    'ALTER TABLE intermediari ADD COLUMN password VARCHAR(255) COMMENT ''Password BASIC dell\\''intermediario, solo per ambienti di prova (hash SHA-512 crypt)''',
+    'DO 0');
+PREPARE gp_stmt FROM @gp_sql;
+EXECUTE gp_stmt;
+DEALLOCATE PREPARE gp_stmt;
+
 -- Colonne della posizione debitoria. id_unita_operativa non ha FK verso uo,
 -- come nella libreria.
 SET @gp_sql := IF(

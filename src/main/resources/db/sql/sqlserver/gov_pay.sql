@@ -31,6 +31,7 @@ CREATE TABLE intermediari
 	principal VARCHAR(4000) NOT NULL,
 	principal_originale VARCHAR(4000) NOT NULL,
 	abilitato BIT NOT NULL,
+	password VARCHAR(255),
 	-- fk/pk columns
 	id BIGINT IDENTITY,
 	-- unique constraints
