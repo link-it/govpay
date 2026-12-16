@@ -289,7 +289,8 @@ Componenti Aggiuntivi
 
 GovPay può essere esteso con componenti aggiuntivi che forniscono funzionalità opzionali.
 Questi componenti sono distribuiti separatamente e possono essere installati in base alle esigenze.
-Ogni componente descrive configurazione, esecuzione e immagine Docker nel README del proprio repository;
+Ogni componente descrive configurazione, esecuzione e immagine Docker nel README del proprio repository,
+riorganizzato per i componenti già documentati nella sezione :ref:`govpay_componenti`;
 di seguito sono indicati lo scopo e cosa va configurato in GovPay perché funzioni.
 
 I batch si avviano da uno scheduler interno, oppure a richiesta tramite la loro API REST
@@ -411,6 +412,8 @@ di GovPay, dove sono consultabili dalla console insieme a quelli del core.
 **Configurazione in GovPay:** il connettore del servizio Giornale degli Eventi, nelle Impostazioni
 della console, con la URL del servizio. Il servizio non applica autenticazione e va esposto solo
 sulla rete interna dei componenti.
+
+Dispiegamento, configurazione ed esempi d'uso: :ref:`componenti_gde`.
 
 govpay-stampe-api
 ~~~~~~~~~~~~~~~~~
