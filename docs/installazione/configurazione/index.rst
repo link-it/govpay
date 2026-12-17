@@ -388,6 +388,8 @@ Questo componente:
 **Configurazione in GovPay:** il connettore di integrazione dell'applicazione, con versione API ``REST_2``
 (l'unica supportata).
 
+Dispiegamento, configurazione ed esecuzione: :ref:`componenti_notify`.
+
 govpay-maggioli-jppa
 ~~~~~~~~~~~~~~~~~~~~
 
@@ -431,6 +433,8 @@ Servizio di stampa in PDF di avvisi di pagamento e ricevute, usato dai component
 
 Non ha base dati e non applica autenticazione: va esposto solo sulla rete interna dei componenti.
 
+Dispiegamento, configurazione ed esempi d'uso: :ref:`componenti_stampe`.
+
 govpay-portal-api
 ~~~~~~~~~~~~~~~~~
 
@@ -439,3 +443,5 @@ debitore, pagamento spontaneo, avvisi e ricevute in PDF.
 
 - **Repository:** https://github.com/link-it/govpay-portal-api
 - **Release:** https://github.com/link-it/govpay-portal-api/releases
+
+Dispiegamento, configurazione ed esempi d'uso: :ref:`componenti_portal`.
