@@ -146,19 +146,3 @@ I risultati sono prodotti in due directory:
 
 - ``integration-test/target/karate-reports``: report HTML di Karate, una pagina per feature con il riepilogo in ``karate-summary.html``; sono le evidenze pubblicate dalla pipeline Jenkins;
 - ``integration-test/target/surefire-reports``: report JUnit in formato XML, uno per classe, con un caso di test per scenario.
-
-Scrivere i test
-===============
-
-Karate 1.x interpreta alcune forme in modo diverso dalla versione 0.9 usata in precedenza. Nei test si usano queste:
-
-- pausa: ``* call sleep 1000``; una pausa una sola volta per feature si fa con ``* callonce read('classpath:utils/pausa.feature') { millisecondi: 1000 }``;
-- parametro di query con più valori: ``* param tipo = ['ENTRATA', 'MBT']`` (con ``'ENTRATA', 'MBT'`` viene inviato solo l'ultimo valore);
-- stringa che contiene un testo calcolato: ``* match response.dettaglio contains ('Dominio ' + idDominio)``, senza apici attorno all'espressione;
-- risposta XML confrontata come testo: ``* match karate.toString(response) contains 'PAA_PAGAMENTO_SCONOSCIUTO'``; un XML ricevuto come stringa si confronta dopo ``* xml``;
-- ogni scenario vede solo le variabili del ``Background`` e le proprie: le variabili di uno scenario precedente non sono più visibili;
-- le variabili restituite da una ``call`` sono copie: se la feature chiamata rende due variabili lo stesso oggetto (ad esempio ``pendenza`` e ``pendenzaPut`` in ``utils/pa-prepara-avviso.feature``), il legame va ricreato nello scenario prima di modificarle;
-- i cookie delle chiamate fatte nel ``Background`` restano negli scenari: per verificare l'accesso senza autenticazione si usa ``* configure cookies = null``;
-- le stringhe JavaScript non sono oggetti Java: i byte si ottengono con ``new (Java.type('java.lang.String'))(s).getBytes()`` e i numeri attesi da un metodo Java vanno convertiti (``parseInt``);
-- ``read()`` di un file ``.ftl`` o ``.payload`` restituisce i byte del file;
-- negli oggetti attesi una chiave in più nella risposta fa fallire il confronto anche quando nell'atteso manca una chiave facoltativa: i campi aggiunti alle API vanno dichiarati negli attesi, almeno come facoltativi (``##``).
