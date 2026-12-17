@@ -1,0 +1,12 @@
+# Runner esclusi dall'esecuzione della testsuite (excludesFile di maven-surefire-plugin).
+# Un pattern per riga, relativo a src/test/java. Per eseguire anche questi runner:
+#   mvn test -Dtestsuite.excludes.file=<file vuoto o con altri pattern>
+#
+# Dalla 3.11 l'API Backoffice v1 resta sul core solo per le vecchie procedure: setup
+# dell'anagrafica (configurazione/v1), operazioni del core (utils/batch-operations.feature)
+# e utilita' di setup (utils/api/v1/backoffice). I suoi test non si eseguono piu'; la
+# Backoffice v2 e' servita da govpay-console-api (test/api/backoffice/v2).
+test/api/backoffice/v1/**
+#
+# L'API Pendenze v1 non esiste piu': govpay-pendenze-api espone solo v2 e v3.
+test/api/pendenza/v1/**

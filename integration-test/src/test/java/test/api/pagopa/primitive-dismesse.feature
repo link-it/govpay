@@ -1,3 +1,6 @@
+# Dalla 3.11 le API pagoPA sono servite da govpay-pafornode-api, che non espone le
+# primitive SANP 2.3 (paaVerificaRPT, paaAttivaRPT, paaInviaRT): la feature non si esegue.
+@ignore
 Feature: Verifica che le primitive dismesse delle API pagoPA restituiscano un SOAP fault
 
 Background:

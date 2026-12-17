@@ -103,10 +103,10 @@ Aree della testsuite
 La directory ``api`` contiene i test delle API esposte e invocate da GovPay:
 
 - ``api/appio``: invio dell'avviso di pagamento e notifica della ricevuta tramite l'app IO;
-- ``api/backoffice``: API Backoffice; la directory ``v1`` verifica le API esposte dal core, la directory ``v2`` le API di backoffice v2 esposte dal componente `govpay-console-api <https://github.com/link-it/govpay-console-api>`_;
+- ``api/backoffice``: API Backoffice; la directory ``v1`` verifica le API esposte dal core, la directory ``v2`` le API di backoffice v2 esposte dal componente `govpay-console-api <https://github.com/link-it/govpay-console-api>`_. Dalla 3.11 i test della ``v1`` non si eseguono (vedi :ref:`govpay_validazione_testsuite_esclusi`);
 - ``api/ente``: API Ente Creditore invocate da GovPay (v1 e v2): verifica di una pendenza a partire dall'avviso e notifica della ricevuta di pagamento;
-- ``api/pagopa``: API pagoPA esposte da GovPay: verifica dell'avviso, attivazione del pagamento e ricevuta, e risposta delle primitive dismesse;
-- ``api/pendenza``: API Pendenze (v1 e v2): creazione, modifica e consultazione delle pendenze, avvisi, profilo e richieste di pagamento;
+- ``api/pagopa``: API pagoPA esposte dal componente `govpay-pafornode-api <https://github.com/link-it/govpay-pafornode-api>`_: verifica dell'avviso, attivazione del pagamento e ricevuta;
+- ``api/pendenza``: API Pendenze esposte dal componente `govpay-pendenze-api <https://github.com/link-it/govpay-pendenze-api>`_: creazione, modifica e consultazione delle pendenze, avvisi, profilo e richieste di pagamento. Dalla 3.11 i test della ``v1`` non si eseguono (vedi :ref:`govpay_validazione_testsuite_esclusi`);
 - ``api/ragioneria``: API Ragioneria (v1, v2 e v3): flussi di rendicontazione, riscossioni, riconciliazioni, ricevute e profilo.
 
 La directory ``workflow`` contiene i test dei flussi di pagamento completi:
@@ -136,6 +136,25 @@ Per eseguire una sola area si indica la relativa classe JUnit; per eseguire una 
    mvn test -Dtest=WorkflowTest -Dkarate.options="classpath:test/workflow/send/v1/send-nav-notificato.feature:52"
 
 ``karate.options`` vale per tutte le classi eseguite: indicare sempre anche ``-Dtest``, altrimenti ogni classe della testsuite esegue la feature indicata.
+
+.. _govpay_validazione_testsuite_esclusi:
+
+Test esclusi
+------------
+
+Le classi JUnit da non eseguire sono elencate, con il motivo, nel file ``integration-test/testsuite-excludes.txt``, letto dal plugin surefire:
+
+- ``test/api/backoffice/v1/**``: dalla 3.11 l'API Backoffice v1 resta sul core solo per le procedure di configurazione usate dalla testsuite (anagrafica di test, operazioni del core); le API di backoffice sono verificate sulla v2 di govpay-console-api;
+- ``test/api/pendenza/v1/**``: govpay-pendenze-api espone solo le versioni v2 e v3 dell'API Pendenze.
+
+Per eseguire anche le classi escluse si indica un altro file, anche vuoto, nella proprietà ``testsuite.excludes.file``; una classe indicata con ``-Dtest`` si esegue comunque, perché ``-Dtest`` ha la precedenza sulle esclusioni:
+
+.. code-block:: bash
+
+   mvn test -Dtestsuite.excludes.file=/dev/null
+   mvn test -Dtest=BackofficePendenzeTest
+
+La feature ``test/api/pagopa/primitive-dismesse.feature`` ha il tag ``@ignore``: govpay-pafornode-api non espone le primitive SANP 2.3 (``paaVerificaRPT``, ``paaAttivaRPT``, ``paaInviaRT``).
 
 Altre proprietà di sistema lette dalla configurazione:
 
