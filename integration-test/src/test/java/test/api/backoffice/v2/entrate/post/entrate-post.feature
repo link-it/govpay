@@ -67,9 +67,9 @@ Then status 400
 
 Examples:
 | campo | body |
-| idEntrata | { descrizione: 'x', tipoContabilita: 'ALTRO', codiceContabilita: 'C' } |
-| descrizione | { idEntrata: 'ENTRATA_INCOMPLETA_V2', tipoContabilita: 'ALTRO', codiceContabilita: 'C' } |
-| tipoContabilita | { idEntrata: 'ENTRATA_INCOMPLETA_V2', descrizione: 'x', codiceContabilita: 'C' } |
+| idEntrata | { descrizione: 'x', tipoContabilita: 'ALTRO', codiceContabilita: 'CCC' } |
+| descrizione | { idEntrata: 'ENTRATA_INCOMPLETA_V2', tipoContabilita: 'ALTRO', codiceContabilita: 'CCC' } |
+| tipoContabilita | { idEntrata: 'ENTRATA_INCOMPLETA_V2', descrizione: 'x', codiceContabilita: 'CCC' } |
 | codiceContabilita | { idEntrata: 'ENTRATA_INCOMPLETA_V2', descrizione: 'x', tipoContabilita: 'ALTRO' } |
 
 Scenario: Aggiunta di una entrata senza autenticazione

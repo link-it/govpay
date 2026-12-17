@@ -19,6 +19,19 @@ Background:
 * def DbUtils = Java.type('utils.java.DbUtils')
 * def db = new DbUtils(govpayDbConfig)
 * def contaAudit = function(azione, id){ return db.readValue("SELECT count(*) FROM gp_audit WHERE tipo_oggetto = '" + azione + "' AND id_oggetto = " + id) }
+# La console-api scrive gp_audit in modo asincrono, dopo aver risposto:
+# il conteggio atteso si aspetta per qualche secondo prima di leggerlo.
+* def attendiAudit =
+"""
+function(azione, id, atteso) {
+  var n = contaAudit(azione, id);
+  for (var i = 0; i < 50 && n < atteso; i++) {
+    java.lang.Thread.sleep(100);
+    n = contaAudit(azione, id);
+  }
+  return n;
+}
+"""
 * configure cookies = null
 
 Scenario: Dettaglio di un evento
@@ -133,7 +146,7 @@ When method get
 Then status 200
 
 # Lettura mascherata: traccia solo la visualizzazione.
-* def lettureDopo = contaAudit('EVENTO_RICHIESTA_VISUALIZZA', idEvento)
+* def lettureDopo = attendiAudit('EVENTO_RICHIESTA_VISUALIZZA', idEvento, letturePrima + 1)
 * def credenzialiDopo = contaAudit('EVENTO_CREDENZIALI_VISUALIZZA', idEvento)
 And match lettureDopo == letturePrima + 1
 And match credenzialiDopo == credenzialiPrima
@@ -146,8 +159,8 @@ When method get
 Then status 200
 
 # Lettura in chiaro: traccia anche l'accesso alle credenziali.
-* def lettureInChiaro = contaAudit('EVENTO_RICHIESTA_VISUALIZZA', idEvento)
-* def credenzialiInChiaro = contaAudit('EVENTO_CREDENZIALI_VISUALIZZA', idEvento)
+* def lettureInChiaro = attendiAudit('EVENTO_RICHIESTA_VISUALIZZA', idEvento, letturePrima + 2)
+* def credenzialiInChiaro = attendiAudit('EVENTO_CREDENZIALI_VISUALIZZA', idEvento, credenzialiPrima + 1)
 And match lettureInChiaro == letturePrima + 2
 And match credenzialiInChiaro == credenzialiPrima + 1
 

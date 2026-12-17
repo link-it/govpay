@@ -52,7 +52,7 @@ And match responseHeaders['ETag'][0] == '#notnull'
 Scenario: Dettaglio di una stazione inesistente
 
 Given url consoleBaseurl
-And path 'intermediari', idIntermediario, 'stazioni', 'STAZIONE_CHE_NON_ESISTE'
+And path 'intermediari', idIntermediario, 'stazioni', idIntermediario + '_99'
 And headers basicAutenticationHeader
 When method get
 Then status 404

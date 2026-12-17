@@ -62,7 +62,7 @@ Examples:
 
 Scenario Outline: Sintassi errata nel campo codificaIUV (<valore>)
 
-# Lo schema vuole da una a tre cifre.
+# Lo schema vuole da una a quattro cifre.
 
 Given url consoleBaseurl
 And path 'tipiPendenza'
@@ -73,7 +73,7 @@ Then status 400
 
 Examples:
 | valore |
-| 1234 |
+| 12345 |
 | abc |
 | -1 |
 

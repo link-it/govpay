@@ -59,8 +59,17 @@ When method get
 Then status 200
 * def etag = responseHeaders['ETag'][0]
 * def corrente = response
+# Abilitato, il connettore richiede la configurazione del tracciato come nel
+# core: consegna su file system, intervallo, versione del CSV, tipi pendenza e
+# i campi propri del connettore (colonna extra).
 * set corrente.abilitato = true
-* set corrente.url = 'http://localhost:8888/connettore-di-prova'
+* set corrente.tipoConnettore = 'FILESYSTEM'
+* set corrente.fileSystemPath = '/tmp/connettore-di-prova'
+* set corrente.intervalloCreazioneTracciato = 1
+* set corrente.versioneCsv = '1.0'
+* set corrente.tipiPendenza = ['*']
+* def extra = <extra>
+* def corrente = karate.merge(corrente, extra)
 
 Given url consoleBaseurl
 And path 'domini', idDominio, 'connettori', '<connettore>'
@@ -96,10 +105,10 @@ Then status 200
 And match response.abilitato == false
 
 Examples:
-| connettore |
-| mypivot |
-| secim |
-| hypersic-apk |
+| connettore | extra |
+| mypivot | { codiceIPA: 'IPA_PROVA' } |
+| secim | { codiceCliente: '1234567', codiceIstituto: '12345' } |
+| hypersic-apk | {} |
 
 Scenario: Modifica di un connettore senza If-Match
 
