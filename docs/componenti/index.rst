@@ -32,11 +32,11 @@ dispiegamento, configurazione, esecuzione in container ed esempi di utilizzo.
    * - govpay-maggioli-jppa
      - :ref:`componenti_maggioli`
    * - govpay-notify-batch
-     - `README <https://github.com/link-it/govpay-notify-batch/blob/3.11.x/README.md>`__
+     - :ref:`componenti_notify`
    * - govpay-stampe-api
-     - `README <https://github.com/link-it/govpay-stampe-api/blob/3.11.x/README.md>`__
+     - :ref:`componenti_stampe`
    * - govpay-portal-api
-     - `README <https://github.com/link-it/govpay-portal-api/blob/3.11.x/README.md>`__
+     - :ref:`componenti_portal`
 
 .. toctree::
    :caption: Componenti documentati:
@@ -48,3 +48,6 @@ dispiegamento, configurazione, esecuzione in container ed esempi di utilizzo.
    rt/index
    iban/index
    maggioli/index
+   notify/index
+   stampe/index
+   portal/index

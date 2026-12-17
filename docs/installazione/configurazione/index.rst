@@ -392,6 +392,8 @@ Dalla versione 3.11 l'operazione ``spedizioneNotifiche`` dell'API Backoffice v1 
 ``it.govpay.batch.notifica.endpoint.url``, invece della spedizione eseguita da GovPay. Senza l'URL
 l'operazione termina con errore.
 
+Dispiegamento, configurazione ed esecuzione: :ref:`componenti_notify`.
+
 govpay-maggioli-jppa
 ~~~~~~~~~~~~~~~~~~~~
 
@@ -435,6 +437,8 @@ Servizio di stampa in PDF di avvisi di pagamento e ricevute, usato dai component
 
 Non ha base dati e non applica autenticazione: va esposto solo sulla rete interna dei componenti.
 
+Dispiegamento, configurazione ed esempi d'uso: :ref:`componenti_stampe`.
+
 govpay-console e govpay-console-api
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
@@ -455,3 +459,5 @@ debitore, pagamento spontaneo, avvisi e ricevute in PDF.
 
 - **Repository:** https://github.com/link-it/govpay-portal-api
 - **Release:** https://github.com/link-it/govpay-portal-api/releases
+
+Dispiegamento, configurazione ed esempi d'uso: :ref:`componenti_portal`.

@@ -36,7 +36,7 @@ rilascio:
      - Giornale degli eventi (:ref:`componenti_gde`). I batch non partono
        finché non risponde, per non perdere gli eventi dei primi cicli.
    * - ``govpay-stampe``
-     - Produzione in PDF di avvisi e ricevute per i componenti esterni.
+     - Produzione in PDF di avvisi e ricevute per i componenti esterni (:ref:`componenti_stampe`).
    * - ``govpay-aca``
      - Invio delle posizioni debitorie all'Archivio Centralizzato Avvisi (GPD) di pagoPA (:ref:`componenti_aca`).
    * - ``govpay-fdr``
@@ -47,7 +47,7 @@ rilascio:
      - Notifica delle ricevute al gateway Maggioli JPPA (:ref:`componenti_maggioli`).
    * - ``govpay-notify``
      - Notifica alle applicazioni dell'ente delle rendicontazioni senza
-       pagamento e, se abilitata, spedizione delle ricevute.
+       pagamento e, se abilitata, spedizione delle ricevute (:ref:`componenti_notify`).
    * - ``govpay-rt``
      - Recupero delle ricevute telematiche da pagoPA (:ref:`componenti_rt`).
 
