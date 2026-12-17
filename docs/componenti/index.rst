@@ -22,15 +22,15 @@ dispiegamento, configurazione, esecuzione in container ed esempi di utilizzo.
    * - govpay-gde-api
      - :ref:`componenti_gde`
    * - govpay-aca-batch
-     - `README <https://github.com/link-it/govpay-aca-batch/blob/3.11.x/README.md>`__
+     - :ref:`componenti_aca`
    * - govpay-fdr-batch
-     - `README <https://github.com/link-it/govpay-fdr-batch/blob/3.11.x/README.md>`__
+     - :ref:`componenti_fdr`
    * - govpay-rt-batch
-     - `README <https://github.com/link-it/govpay-rt-batch/blob/3.11.x/README.md>`__
+     - :ref:`componenti_rt`
    * - govpay-iban-batch
-     - `README <https://github.com/link-it/govpay-iban-batch/blob/3.11.x/README.md>`__
+     - :ref:`componenti_iban`
    * - govpay-maggioli-jppa
-     - `README <https://github.com/link-it/govpay-maggioli-jppa/blob/3.11.x/README.md>`__
+     - :ref:`componenti_maggioli`
    * - govpay-notify-batch
      - `README <https://github.com/link-it/govpay-notify-batch/blob/3.11.x/README.md>`__
    * - govpay-stampe-api
@@ -43,3 +43,8 @@ dispiegamento, configurazione, esecuzione in container ed esempi di utilizzo.
    :maxdepth: 2
 
    gde/index
+   aca/index
+   fdr/index
+   rt/index
+   iban/index
+   maggioli/index
