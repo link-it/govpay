@@ -30,6 +30,9 @@ jobs:
   # con il motivo nel commento: servono a tenere il report leggibile, non a
   # nascondere i problemi. Il job va prima delle scansioni, perche' agisce
   # sugli alert man mano che vengono sollevati.
+  # Gli alert marcati "False Positive" restano nei report, con la confidenza
+  # "False Positive". Il portale si scansiona senza credenziali, quindi non
+  # serve spegnere la regola 10105 come nel piano della console.
   #
   # Information in Browser localStorage (120000, gia' Informational): accettato.
   # "govpay_cart" e' il carrello, che deve sopravvivere al ritorno dal checkout

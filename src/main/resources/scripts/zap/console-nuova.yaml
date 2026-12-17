@@ -34,14 +34,59 @@ jobs:
   # con il motivo nel commento: servono a tenere il report leggibile, non a
   # nascondere i problemi. Il job va prima delle scansioni, perche' agisce
   # sugli alert man mano che vengono sollevati.
-  # - type: alertFilter
-  #   alertFilters:
-  #     - ruleId: 10096          # Timestamp Disclosure: falsi positivi su id numerici
-  #       newRisk: "False Positive"
+  # Gli alert marcati "False Positive" restano nei report, con la confidenza
+  # "False Positive".
+  - type: alertFilter
+    alertFilters:
+      # SQL Injection, solo la tecnica booleana ("... AND 1=1 --" contro
+      # "... OR 1=1 --") sui body delle API: falso positivo verificato in
+      # link-it/govpay-console-api#178 e #175. Le query della console-api sono
+      # Criteria API, JPQL con parametri o JdbcTemplate con parametri, senza SQL
+      # composto con i valori ricevuti; le risposte diverse fra le due condizioni
+      # dipendono dallo stato che cambia fra una richiesta e l'altra (risorsa
+      # appena creata, 409, ETag, validazione). Le altre tecniche della regola
+      # (errori SQL, UNION, tempi) restano attive e verrebbero segnalate.
+      - ruleId: 40018
+        newRisk: "False Positive"
+        url: "http://localhost:10012/govpay-console-api/.*"
+        urlRegex: true
+        attack: '.* (AND|OR) [''"]?1[''"]?=[''"]?1.*'
+        attackRegex: true
+      # PII Disclosure: la regola cerca numeri di carta di credito (prefisso
+      # del circuito e cifra di controllo di Luhn) nelle risposte. Nelle API
+      # della console sono IUV, numeri avviso o identificativi di 15-19 cifre
+      # che per caso superano il controllo (es. 340000000000439 nella lista
+      # delle ricevute, preso per American Express). GovPay non tratta numeri
+      # di carta: il pagamento avviene su pagoPA.
+      - ruleId: 10062
+        newRisk: "False Positive"
+        url: "http://localhost:10012/govpay-console-api/.*"
+        urlRegex: true
+        evidence: "[0-9]{13,19}"
+        evidenceRegex: true
+      # Timestamp Disclosure: numeri di 10 cifre dentro gli identificativi
+      # restituiti dalle API (es. idFlusso "2026-12-15GovPAYPsp1-1800327348"
+      # delle rendicontazioni), che la regola legge come date Unix. Le date
+      # delle API sono in formato ISO 8601.
+      - ruleId: 10096
+        newRisk: "False Positive"
+        url: "http://localhost:10012/govpay-console-api/.*"
+        urlRegex: true
+        evidence: "[0-9]{10}"
+        evidenceRegex: true
 
   - type: passiveScan-config
     parameters:
       maxAlertsPerRule: 10
+    rules:
+      # Authentication Credentials Captured: spenta. L'header Basic lo aggiunge
+      # ZAP stesso a ogni richiesta (ZAP_AUTH_HEADER_VALUE, vedi sopra), su http
+      # perche' l'ambiente di prova non ha TLS: non e' un comportamento della
+      # console ne' dell'API. Si spegne la regola invece di marcarla falso
+      # positivo perche' il testo dell'alert riporta in chiaro utente e password
+      # di prova, e finirebbe nei report.
+      - id: 10105
+        threshold: "off"
 
   # Specifica OpenAPI della console-api, servita dalla stessa API (solo ad
   # autenticati): da' all'active scan tutte le operazioni, anche quelle che lo
