@@ -1,3 +1,7 @@
+2026-12-17  Giuliano Pintori <pintori@link.it>
+
+        * Avanzamento versione 3.10.0.
+
 2026-12-16  Giuliano Pintori <pintori@link.it>
 
         * Release: composizione del rilascio 3.10.0 alle versioni dei componenti uscite il 16/12, di sola manutenzione (segnalazioni Sonar, SpotBugs e fb-contrib, credenziali tolte dai profili di sviluppo; nessuna modifica a configurazione, database o immagine Docker). src/main/resources/db/release-components.env: aca-batch 2.0.4, fdr-batch 2.0.5, rt-batch 2.0.4, console-api 1.0.1 (validazioni allineate al core e segnalazioni ZAP; SQL invariato). Esempio docker-compose della documentazione (docs/installazione/container/esempio/.env): aca-batch 2.0.4, fdr-batch 2.0.5, rt-batch 2.0.4, gde-api 2.0.4.

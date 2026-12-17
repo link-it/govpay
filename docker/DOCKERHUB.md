@@ -120,6 +120,15 @@ docker-compose up -d
 ## Tag disponibili
 
 - `latest`
+- `3.10.0`, `3.10.0_postgres`, `3.10.0_mariadb`, `3.10.0_oracle`, `3.10.0_mysql`
+- `3.9.3.p9`, `3.9.3.p9_postgres`, `3.9.3.p9_mariadb`, `3.9.3.p9_oracle`, `3.9.3.p9_mysql`
+- `3.9.3.p8`, `3.9.3.p8_postgres`, `3.9.3.p8_mariadb`, `3.9.3.p8_oracle`, `3.9.3.p8_mysql`
+- `3.9.3.p7`, `3.9.3.p7_postgres`, `3.9.3.p7_mariadb`, `3.9.3.p7_oracle`, `3.9.3.p7_mysql`
+- `3.9.3.p6`, `3.9.3.p6_postgres`, `3.9.3.p6_mariadb`, `3.9.3.p6_oracle`, `3.9.3.p6_mysql`
+- `3.9.3.p5`, `3.9.3.p5_postgres`, `3.9.3.p5_mariadb`, `3.9.3.p5_oracle`, `3.9.3.p5_mysql`
+- `3.9.3.p4`, `3.9.3.p4_postgres`, `3.9.3.p4_mariadb`, `3.9.3.p4_oracle`
+- `3.9.3.p3`, `3.9.3.p3_postgres`, `3.9.3.p3_mariadb`, `3.9.3.p3_oracle`
+- `3.9.3.p2`, `3.9.3.p2_postgres`, `3.9.3.p2_mariadb`, `3.9.3.p2_oracle`
 - `3.9.3.p1`, `3.9.3.p1_postgres`, `3.9.3.p1_mariadb`, `3.9.3.p1_oracle`
 - `3.9.3`, `3.9.3_postgres`, `3.9.3_mariadb`, `3.9.3_oracle`
 - `3.9.2.p1`, `3.9.2.p1_postgres`, `3.9.2.p1_mariadb`, `3.9.2.p1_oracle`
