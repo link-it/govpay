@@ -36,3 +36,17 @@ minimi necessari sono:
   questo componente (:ref:`componenti_rt`);
 - **govpay-gde-api**: il Giornale degli Eventi dei componenti esterni
   (:ref:`componenti_gde`).
+
+Si aggiungono, secondo le funzionalità usate:
+
+- **govpay-iban-batch**: verifica degli IBAN e dell'anagrafica degli Enti
+  Creditori su pagoPA (:ref:`componenti_iban`);
+- **govpay-notify-batch**: notifica alle applicazioni delle rendicontazioni
+  senza pagamento e, se abilitata, spedizione delle ricevute
+  (:ref:`componenti_notify`);
+- **govpay-maggioli-jppa**: notifica delle ricevute di pagamento al gateway
+  Maggioli JPPA (:ref:`componenti_maggioli`);
+- **govpay-stampe-api**: stampa in PDF di avvisi e ricevute per i componenti
+  esterni (:ref:`componenti_stampe`);
+- **govpay-portal-api**: API per il portale dei pagamenti del cittadino
+  (:ref:`componenti_portal`).

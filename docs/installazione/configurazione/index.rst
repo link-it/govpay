@@ -261,6 +261,13 @@ e ``connectionRequestTimeout`` (5000).
 
    Configurazione Batch Notifica Rendicontazioni
 
+.. figure:: ../_images/INS15_ConfigurazioneMaggioli.png
+   :alt: Pagina relativa alla configurazione del batch Maggioli JPPA
+   :align: center
+   :name: InstallazioneConfigurazioneBatchMaggioli
+
+   Configurazione Batch Maggioli JPPA
+
 
 Installazione
 ~~~~~~~~~~~~~
