@@ -49,15 +49,17 @@ jobs:
         with:
           python-version: '3.11'
           cache: pip
-          cache-dependency-path: docs/requirements.txt
+          cache-dependency-path: docs/requirements-lock.txt
 
       - name: Build HTML
         # tema Link.it solo per il server Link.it: Read the Docs resta con il tema RTD standard
         env:
           GOVPAY_DOCS_TEMA: linkit
           GOVPAY_DOCS_VERSIONE: ${{ github.ref_name }}
+        # dipendenze bloccate con hash e solo pacchetti binari (wheel): nessuno
+        # script di setup eseguito durante l'installazione
         run: |
-          pip install -r docs/requirements.txt
+          pip install --only-binary :all: --require-hashes -r docs/requirements-lock.txt
           sphinx-build -b html docs build/html
 
       - name: Verifica che sia il rilascio più recente
