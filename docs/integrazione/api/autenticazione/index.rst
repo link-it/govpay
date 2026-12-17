@@ -103,4 +103,4 @@ Seguendo le impostazioni di default, le modalità di autenticazione attive sono:
 - **basic**, **form** e **ssl** per le API Backoffice;
 - **ssl** per le API pagoPA, con l'autenticazione **basic** sul solo percorso ``/internal``.
 
-È possibile abilitare/disabilitare le modalità di autenticazione descritte nella tabella :ref:`tabella_autenticazione` seguendo la modalità di deploy prevista in fase di installazione come descritto in :ref:`inst_dispiegamento_auth`.
+Per abilitare o disabilitare le altre modalità della tabella si usano i file di configurazione esterni di Spring Security, scelti durante l'installazione: la procedura è descritta nella guida di installazione, alla sezione :ref:`Dispiegamento - Modalità di Autenticazione <inst_dispiegamento_auth>`.
