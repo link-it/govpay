@@ -377,9 +377,11 @@ services:
   # Sostituisce govpay-api-pagopa del core: canale Nodo su /ws, canale
   # interno (Basic, utenza applicativa) su /internal/PagamentiTelematiciCCPservice.
   # Actuator sulla porta applicativa.
-  # Canale Nodo: nessun metodo abilitato per ora, quindi /ws rifiuta ogni
-  # chiamata (fail closed). Il metodo usato dal simulatore pagoPA si decide e
-  # si configura qui nella Fase 5 del piano della testsuite 3.11.
+  # Canale Nodo: Basic dell'intermediario (GOVPAY_PAFORNODE_NODO_BASIC_ENABLED,
+  # solo simulazione, sviluppo e collaudo, mai in produzione), perche' il
+  # simulatore pagoPA sa autenticarsi solo cosi'. Username = principal
+  # dell'intermediario (ndpsym), password nella colonna intermediari.password,
+  # impostata dalla testsuite (utils/nodo-basic-password-intermediario.feature).
   # ===========================================================================
   govpay-pafornode-api:
     container_name: ${CONTAINER_PREFIX:-}govpay-pafornode-api
@@ -393,6 +395,7 @@ services:
       SERVER_PORT: ${PAFORNODE_SERVER_PORT:-10004}
       GOVPAY_PAFORNODE_MIN_POOL: ${GOVPAY_PAFORNODE_MIN_POOL:-2}
       GOVPAY_PAFORNODE_MAX_POOL: ${GOVPAY_PAFORNODE_MAX_POOL:-5}
+      GOVPAY_PAFORNODE_NODO_BASIC_ENABLED: ${GOVPAY_PAFORNODE_NODO_BASIC_ENABLED:-true}
     ports:
       - "${PAFORNODE_HOST_PORT:-10014}:${PAFORNODE_SERVER_PORT:-10004}"
     volumes:

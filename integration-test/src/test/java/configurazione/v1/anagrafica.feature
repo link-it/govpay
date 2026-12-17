@@ -118,6 +118,8 @@ And request intermediario
 When method put
 Then assert responseStatus == 200 || responseStatus == 201
 
+* call read('classpath:utils/nodo-basic-password-intermediario.feature')
+
 #### creazione stazione
 * def stazione = read('classpath:configurazione/v1/msg/stazione.json')
 
