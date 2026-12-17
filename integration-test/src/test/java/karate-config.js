@@ -30,6 +30,9 @@ function() {
 			ndpsym_config_user: karate.properties['ndpsym.config.user'] || 'ndpsym',
 			ndpsym_config_password: karate.properties['ndpsym.config.password'] || 'ndpsym',
 			ente_api_url: 'http://localhost:8888/paServiceImpl',
+			// URL del mock dell'ente visto dai container (pafornode-api per la verifica,
+			// notify-batch per le ricevute): e' quello del connettore di integrazione delle applicazioni
+			ente_api_docker_url: karate.properties['ente.api.docker.url'] || 'http://host.docker.internal:8888/paServiceImpl',
 			ente_api_rendicontazioni_url: 'http://localhost:8888/enteRendicontazioni',
 			pagopa_api_url: 'http://localhost:8888/pagopa',
 			recaptcha_api_url: 'http://localhost:8888/recaptcha',

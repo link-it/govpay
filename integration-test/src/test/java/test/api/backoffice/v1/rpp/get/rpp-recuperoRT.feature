@@ -41,8 +41,8 @@ Scenario: Ricevuta per una transazione SANP 2.4.0 V2
 * print '[RecuperoRT-V2] Inizio configurazione applicazione'
 
 * def applicazione = read('classpath:configurazione/v1/msg/applicazione.json')
-* set applicazione.servizioIntegrazione.url = ente_api_url + '/v2'
-* set applicazione.servizioIntegrazione.versioneApi = 'REST v1'
+* set applicazione.servizioIntegrazione.url = ente_api_docker_url + '/v2'
+* set applicazione.servizioIntegrazione.versioneApi = 'REST v2'
 
 * def basicAutenticationHeader = getBasicAuthenticationHeader( { username: govpay_backoffice_user, password: govpay_backoffice_password } )
 
@@ -98,13 +98,7 @@ And match response == read('classpath:test/api/backoffice/v1/pendenze/put/msg/pe
 * print '[RecuperoRT-V2] Fine attivazione pagamento'
 # * match response.dati == esitoGetPayment
 
-# Verifico la notifica di attivazione
-
-* print '[RecuperoRT-V2] Inizio verifica notifica di attivazione'
 * def ccp = numeroAvviso
-* call read('classpath:utils/pa-notifica-attivazione.feature')
-* print '[RecuperoRT-V2] Fine verifica notifica di attivazione'
-# * match response == read('classpath:test/workflow/modellounico/v1/msg/notifica-attivazione.json')
 
 # Il simulatore non manda la ricevuta. Genero FR
 
@@ -265,8 +259,8 @@ Scenario: Ricevuta per una transazione SANP 2.4.0
 * print '[RecuperoRT-MU] Inizio configurazione applicazione'
 
 * def applicazione = read('classpath:configurazione/v1/msg/applicazione.json')
-* set applicazione.servizioIntegrazione.url = ente_api_url + '/v2'
-* set applicazione.servizioIntegrazione.versioneApi = 'REST v1'
+* set applicazione.servizioIntegrazione.url = ente_api_docker_url + '/v2'
+* set applicazione.servizioIntegrazione.versioneApi = 'REST v2'
 
 * def basicAutenticationHeader = getBasicAuthenticationHeader( { username: govpay_backoffice_user, password: govpay_backoffice_password } )
 
@@ -322,13 +316,7 @@ And match response == read('classpath:test/api/backoffice/v1/pendenze/put/msg/pe
 * print '[RecuperoRT-MU] Fine attivazione pagamento'
 # * match response.dati == esitoGetPayment
 
-# Verifico la notifica di attivazione
-
-* print '[RecuperoRT-MU] Inizio verifica notifica di attivazione'
 * def ccp = numeroAvviso
-* call read('classpath:utils/pa-notifica-attivazione.feature')
-* print '[RecuperoRT-MU] Fine verifica notifica di attivazione'
-# * match response == read('classpath:test/workflow/modellounico/v1/msg/notifica-attivazione.json')
 
 # Il simulatore non manda la ricevuta. Genero FR
 

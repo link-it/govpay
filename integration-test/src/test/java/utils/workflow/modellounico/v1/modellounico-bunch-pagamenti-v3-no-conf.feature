@@ -54,7 +54,6 @@ Scenario: Pagamento ad iniziativa Ente
 * call read('classpath:utils/workflow/modellounico/v1/modellounico-pagamento-noneseguito.feature')
 * def idPagamentoAnonimo_INCORSO_DOM1_SEGRETERIA = idCart
 * def idSession = idCart
-* call read('classpath:utils/pa-notifica-attivazione.feature')
 * def rpt_Anonimo_INCORSO_DOM1_SEGRETERIA = rptNotificaAttivazione
 * def idMessaggioRichiesta_Anonimo_INCORSO_DOM1_SEGRETERIA = rptNotificaAttivazione.creditorReferenceId
 * print 'idMessaggioRichiesta_Anonimo_INCORSO_DOM1_SEGRETERIA:', idMessaggioRichiesta_Anonimo_INCORSO_DOM1_SEGRETERIA
@@ -263,8 +262,6 @@ Then status 404
 * def idPagamentoVerdi_INCORSO_DOM2_ENTRATASIOPE = idCart
 
 # Verifico la notifica di terminazione
-
-* call read('classpath:utils/pa-notifica-attivazione.feature')
 
 * def rpt_Verdi_INCORSO_DOM2_ENTRATASIOPE = rptNotificaAttivazione
 * def idMessaggioRichiesta_Verdi_INCORSO_DOM2_ENTRATASIOPE = rptNotificaAttivazione.creditorReferenceId

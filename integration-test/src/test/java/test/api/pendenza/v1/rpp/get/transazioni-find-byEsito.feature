@@ -57,11 +57,7 @@ And match response == read('classpath:test/api/backoffice/v1/pendenze/put/msg/pe
 * call read('classpath:utils/psp-paGetPayment.feature')
 * match response.dati == esitoGetPayment
 
-# Verifico la notifica di attivazione
-
 * def ccp = numeroAvviso
-* call read('classpath:utils/pa-notifica-attivazione.feature')
-* match response == read('classpath:test/workflow/modellounico/v1/msg/notifica-attivazione.json')
 
 * def dataRptEnd1 = getDateTime()
 

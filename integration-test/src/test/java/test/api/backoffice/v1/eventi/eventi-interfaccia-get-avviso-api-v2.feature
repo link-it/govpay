@@ -9,7 +9,7 @@ Scenario: Evento verifica pendenza annullata
 
 * def applicazione = read('classpath:configurazione/v1/msg/applicazione.json')
 * set applicazione.servizioIntegrazione.versioneApi = 'REST v2'
-* set applicazione.servizioIntegrazione.url = ente_api_url + '/v2'
+* set applicazione.servizioIntegrazione.url = ente_api_docker_url + '/v2'
 
 Given url backofficeBaseurl
 And path 'applicazioni', idA2A
@@ -99,7 +99,7 @@ Scenario: Evento verifica pendenza scaduta
 
 * def applicazione = read('classpath:configurazione/v1/msg/applicazione.json')
 * set applicazione.servizioIntegrazione.versioneApi = 'REST v2'
-* set applicazione.servizioIntegrazione.url = ente_api_url + '/v2'
+* set applicazione.servizioIntegrazione.url = ente_api_docker_url + '/v2'
 
 Given url backofficeBaseurl
 And path 'applicazioni', idA2A
@@ -189,7 +189,7 @@ Scenario: Evento verifica pendenza sconosciuta
 
 * def applicazione = read('classpath:configurazione/v1/msg/applicazione.json')
 * set applicazione.servizioIntegrazione.versioneApi = 'REST v2'
-* set applicazione.servizioIntegrazione.url = ente_api_url + '/v2'
+* set applicazione.servizioIntegrazione.url = ente_api_docker_url + '/v2'
 
 Given url backofficeBaseurl
 And path 'applicazioni', idA2A
@@ -271,7 +271,7 @@ Scenario: Evento verifica pendenza
 
 * def applicazione = read('classpath:configurazione/v1/msg/applicazione.json')
 * set applicazione.servizioIntegrazione.versioneApi = 'REST v2'
-* set applicazione.servizioIntegrazione.url = ente_api_url + '/v2'
+* set applicazione.servizioIntegrazione.url = ente_api_docker_url + '/v2'
 
 Given url backofficeBaseurl
 And path 'applicazioni', idA2A
@@ -359,7 +359,7 @@ Scenario: Evento verifica pendenza applicazione non disponibile
 * configure readTimeout = 120000
 * def applicazione = read('classpath:configurazione/v1/msg/applicazione.json')
 * set applicazione.servizioIntegrazione.versioneApi = 'REST v2'
-* set applicazione.servizioIntegrazione.url = ente_api_url + '/v2'
+* set applicazione.servizioIntegrazione.url = ente_api_docker_url + '/v2'
 
 Given url backofficeBaseurl
 And path 'applicazioni', idA2A
@@ -463,7 +463,7 @@ Scenario: Evento verifica pendenza applicazione risposta errata
 
 * def applicazione = read('classpath:configurazione/v1/msg/applicazione.json')
 * set applicazione.servizioIntegrazione.versioneApi = 'REST v2'
-* set applicazione.servizioIntegrazione.url = ente_api_url + '/v2'
+* set applicazione.servizioIntegrazione.url = ente_api_docker_url + '/v2'
 
 Given url backofficeBaseurl
 And path 'applicazioni', idA2A
@@ -482,7 +482,7 @@ Then assert responseStatus == 200 || responseStatus == 201
 * def iuv = getIuvFromNumeroAvviso(numeroAvviso)	
 * call read('classpath:utils/pa-prepara-avviso.feature')
 
-* set applicazione.servizioIntegrazione.url = ente_api_url + "/vERROR"
+* set applicazione.servizioIntegrazione.url = ente_api_docker_url + "/vERROR"
 
 Given url backofficeBaseurl
 And path 'applicazioni', idA2A 
@@ -574,7 +574,7 @@ Scenario: Evento verifica pendenza applicazione risposta con errori di sintassi
 
 * def applicazione = read('classpath:configurazione/v1/msg/applicazione.json')
 * set applicazione.servizioIntegrazione.versioneApi = 'REST v2'
-* set applicazione.servizioIntegrazione.url = ente_api_url + '/v2'
+* set applicazione.servizioIntegrazione.url = ente_api_docker_url + '/v2'
 
 Given url backofficeBaseurl
 And path 'applicazioni', idA2A

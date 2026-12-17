@@ -9,7 +9,7 @@ Feature: Pagamento Modello Unico per il dominio_2
 # 		DECORRENZA_TERMINI_PARZIALE ("R05"), 
 # 		PAGAMENTO_ESEGUITO_SENZA_RPT_CON_RT("R12"); 
 
-Scenario: Pagamento modello unico per il dominio_2 con controllo notifica di attivazione e terminazione
+Scenario: Pagamento modello unico per il dominio_2 con controllo notifica di terminazione
 
 
 * def idPendenza = getCurrentTimeMillis()
@@ -43,19 +43,7 @@ And param versione = 3
 When method get
 Then assert responseStatus == 200
 
-# Verifico la notifica di attivazione
- 
-* configure retry = { count: 30, interval: 1000 }
- 
-Given url ente_api_url
-And path 'notificaAttivazione', idDominio_2, iuv, ccp
-And retry until responseStatus == 200 
-When method get
-
 # Verifico la notifica di terminazione
 
-Given url ente_api_url
-And path 'notificaTerminazione', idDominio_2, iuv, ccp
-And retry until responseStatus == 200 
-When method get
+* call read('classpath:utils/pa-notifica-terminazione.feature') { idDominio: '#(idDominio_2)' }
 

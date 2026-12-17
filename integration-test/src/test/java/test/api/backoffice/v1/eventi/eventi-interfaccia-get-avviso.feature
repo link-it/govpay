@@ -399,7 +399,7 @@ Scenario: Evento verifica pendenza applicazione risposta errata
 * def iuv = getIuvFromNumeroAvviso(numeroAvviso)	
 * call read('classpath:utils/pa-prepara-avviso.feature')
 
-* set applicazione.servizioIntegrazione.url = ente_api_url + "/vERROR"
+* set applicazione.servizioIntegrazione.url = ente_api_docker_url + "/vERROR"
 
 Given url backofficeBaseurl
 And path 'applicazioni', idA2A 

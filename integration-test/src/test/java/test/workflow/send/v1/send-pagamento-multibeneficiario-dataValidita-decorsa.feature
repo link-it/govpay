@@ -36,8 +36,8 @@ Then assert responseStatus == 200 || responseStatus == 201
 # (necessaria perche' la data di validita' decorsa forza una riacquisizione della pendenza)
 
 * def applicazione = read('classpath:configurazione/v1/msg/applicazione.json')
-* set applicazione.servizioIntegrazione.url = ente_api_url + '/v2'
-* set applicazione.servizioIntegrazione.versioneApi = 'REST v1'
+* set applicazione.servizioIntegrazione.url = ente_api_docker_url + '/v2'
+* set applicazione.servizioIntegrazione.versioneApi = 'REST v2'
 
 Given url backofficeBaseurl
 And path 'applicazioni', idA2A
@@ -135,8 +135,6 @@ And match response.voci[1].importo == pendenzaPut.voci[1].importo
 # commissione SEND sulla sola voce dell'ente proprietario della pendenza
 
 * def ccp = numeroAvviso
-* call read('classpath:utils/pa-notifica-attivazione.feature')
-* match response == read('classpath:test/workflow/send/v1/msg/notifica-attivazione-multibeneficiario-send.json')
 
 # Verifico la notifica di terminazione (ricevuta)
 
@@ -225,8 +223,6 @@ Then assert responseStatus == 200
 # SEND attualizzata, anche se il pagamento non e' andato a buon fine
 
 * def ccp = numeroAvviso
-* call read('classpath:utils/pa-notifica-attivazione.feature')
-* match response == read('classpath:test/workflow/send/v1/msg/notifica-attivazione-multibeneficiario-send.json')
 
 # Verifico che la pendenza non sia stata pagata, ma che l'importo sia stato attualizzato
 
@@ -270,8 +266,6 @@ Then assert responseStatus == 200
 * match sendFeeEurocent == sendFeeEurocentPrimoTentativo
 
 * def ccp = numeroAvviso
-* call read('classpath:utils/pa-notifica-attivazione.feature')
-* match response == read('classpath:test/workflow/send/v1/msg/notifica-attivazione-multibeneficiario-send.json')
 
 # Verifico la notifica di terminazione (ricevuta)
 
@@ -362,8 +356,6 @@ Then assert responseStatus == 200
 * match response.dati == read(pathEsitoGetPayment)
 
 * def ccp = numeroAvviso
-* call read('classpath:utils/pa-notifica-attivazione.feature')
-* match response == read('classpath:test/workflow/send/v1/msg/notifica-attivazione-multibeneficiario-send.json')
 
 * call read('classpath:utils/api/v1/backoffice/pendenza-get-dettaglio.feature')
 * match response.stato == 'NON_ESEGUITA'
@@ -413,8 +405,6 @@ Then assert responseStatus == 200
 * def sendFeeEurocentSecondoTentativo = sendFeeEurocent
 
 * def ccp = numeroAvviso
-* call read('classpath:utils/pa-notifica-attivazione.feature')
-* match response == read('classpath:test/workflow/send/v1/msg/notifica-attivazione-multibeneficiario-send.json')
 
 # Verifico la notifica di terminazione (ricevuta), con gli importi della nuova commissione
 

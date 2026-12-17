@@ -32,8 +32,8 @@ Then assert responseStatus == 200 || responseStatus == 201
 
 
 * def applicazione = read('classpath:configurazione/v1/msg/applicazione.json')
-* set applicazione.servizioIntegrazione.url = ente_api_url + '/v2'
-* set applicazione.servizioIntegrazione.versioneApi = 'REST v1'
+* set applicazione.servizioIntegrazione.url = ente_api_docker_url + '/v2'
+* set applicazione.servizioIntegrazione.versioneApi = 'REST v2'
 
 Given url backofficeBaseurl
 And path 'applicazioni', idA2A 
@@ -94,11 +94,7 @@ Then assert responseStatus == 200 || responseStatus == 201
 * def inviaRicevuta = 'true'
 * call read('classpath:utils/psp-paGetPayment.feature')
 
-# Verifico la notifica di attivazione
-
 * def ccp = '3' + iuv
-* call read('classpath:utils/pa-notifica-attivazione.feature')
-* match response == read('classpath:test/workflow/modellounico/v1/msg/notifica-attivazione.json')
 
 * def ccp = '3' + iuv
 * call read('classpath:utils/pa-notifica-terminazione.feature')
@@ -149,8 +145,8 @@ Then assert responseStatus == 200 || responseStatus == 201
 
 
 * def applicazione = read('classpath:configurazione/v1/msg/applicazione.json')
-* set applicazione.servizioIntegrazione.url = ente_api_url + '/v2'
-* set applicazione.servizioIntegrazione.versioneApi = 'REST v1'
+* set applicazione.servizioIntegrazione.url = ente_api_docker_url + '/v2'
+* set applicazione.servizioIntegrazione.versioneApi = 'REST v2'
 
 Given url backofficeBaseurl
 And path 'applicazioni', idA2A 
@@ -211,11 +207,7 @@ Then assert responseStatus == 200 || responseStatus == 201
 * def inviaRicevuta = 'true'
 * call read('classpath:utils/psp-paGetPayment.feature')
 
-# Verifico la notifica di attivazione
-
 * def ccp = numeroAvviso
-* call read('classpath:utils/pa-notifica-attivazione.feature')
-* match response == read('classpath:test/workflow/modellounico/v1/msg/notifica-attivazione.json')
 
 * def ccp = numeroAvviso
 * call read('classpath:utils/pa-notifica-terminazione.feature')

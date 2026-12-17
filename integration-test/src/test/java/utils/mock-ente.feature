@@ -134,7 +134,9 @@ Scenario: pathMatches(pagamentiPath+'/v1/pagamenti/{idDominio}/{iuv}') && method
   * eval repo[idDominio+iuv+ccp] = request    
   * eval repoByIdSession[paramValue('idSession')] = request   
   
-Scenario: pathMatches(pagamentiPath+'/v1/ricevute/{idDominio}/{iuv}/{idRicevuta}') && methodIs('put')
+# Dalla 3.11 la ricevuta arriva con PUT /ricevute (connettore REST v2), spedita da govpay-notify-batch.
+# Il corpo e' la Ricevuta della API Ente v2: RPT e RT sono in rpt.json e rt.json.
+Scenario: pathMatches(pagamentiPath+'/{versione}/ricevute/{idDominio}/{iuv}/{idRicevuta}') && methodIs('put')
   * def idDominio = pathParams.idDominio
   * def iuv = pathParams.iuv
   * def ccp = pathParams.idRicevuta
@@ -154,6 +156,10 @@ Scenario: pathMatches(pagamentiPath+'/v2/pagamenti/{idDominio}/{iuv}') && method
   * eval repo[idDominio+iuv+ccp] = request    
   * eval repoByIdSession[paramValue('idSession')] = request 
     
+# Rendicontazioni senza pagamento, notificate dal job rtNotifyJob di govpay-notify-batch (API Ente v2)
+Scenario: pathMatches(pagamentiPath+'/{versione}/rendicontazioni') && methodIs('post')
+  * def responseStatus = 200
+
 Scenario: pathMatches(pagamentiPath+'/notificaAttivazione/{idDominio}/{iuv}/{ccp}') && methodIs('get')
   * def responseStatus = notificheAttivazione[pathParams.idDominio+pathParams.iuv+pathParams.ccp] == null ? 404: 200
   * def response = notificheAttivazione[pathParams.idDominio+pathParams.iuv+pathParams.ccp]

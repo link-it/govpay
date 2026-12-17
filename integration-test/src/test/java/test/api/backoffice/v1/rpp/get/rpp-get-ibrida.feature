@@ -25,8 +25,8 @@ Scenario: Filtro su retrocompatibilitaMessaggiPagoPAV1 per una RPT SANP 2.4.0
 # Configurazione dell'applicazione
 
 * def applicazione = read('classpath:configurazione/v1/msg/applicazione.json')
-* set applicazione.servizioIntegrazione.url = ente_api_url + '/v2'
-* set applicazione.servizioIntegrazione.versioneApi = 'REST v1'
+* set applicazione.servizioIntegrazione.url = ente_api_docker_url + '/v2'
+* set applicazione.servizioIntegrazione.versioneApi = 'REST v2'
 
 * def basicAutenticationHeader = getBasicAuthenticationHeader( { username: govpay_backoffice_user, password: govpay_backoffice_password } )
 
@@ -78,11 +78,7 @@ And match response == read('classpath:test/api/backoffice/v1/pendenze/put/msg/pe
 * call read('classpath:utils/psp-paGetPayment.feature')
 # * match response.dati == esitoGetPayment
 
-# Verifico la notifica di attivazione
- 
 * def ccp = numeroAvviso
-* call read('classpath:utils/pa-notifica-attivazione.feature')
-# * match response == read('classpath:test/workflow/modellounico/v1/msg/notifica-attivazione.json')
 
 # Verifico la notifica di terminazione
 

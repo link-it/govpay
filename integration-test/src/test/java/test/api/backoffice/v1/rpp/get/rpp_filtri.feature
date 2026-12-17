@@ -47,11 +47,7 @@ And match response == read('classpath:test/api/backoffice/v1/pendenze/put/msg/pe
 # Attivo il pagamento 
 * call read('classpath:utils/psp-paGetPayment.feature')
 
-# Verifico la notifica di attivazione
- 
 * def ccp = numeroAvviso
-* call read('classpath:utils/pa-notifica-attivazione.feature')
-* match response == read('classpath:test/workflow/modellounico/v1/msg/notifica-attivazione.json')
 
 * def dataRptEnd1 = getDateTime()
 
@@ -93,11 +89,7 @@ And match response == read('classpath:test/api/backoffice/v1/pendenze/put/msg/pe
 # Attivo il pagamento 
 * call read('classpath:utils/psp-paGetPayment.feature')
 
-# Verifico la notifica di attivazione
- 
 * def ccp = numeroAvviso
-* call read('classpath:utils/pa-notifica-attivazione.feature')
-* match response == read('classpath:test/workflow/modellounico/v1/msg/notifica-attivazione.json')
 
 # Verifico la notifica di terminazione
 
@@ -271,11 +263,7 @@ And match response == read('classpath:test/api/backoffice/v1/pendenze/put/msg/pe
 * def inviaRicevuta = 'true'
 * call read('classpath:utils/psp-paGetPayment.feature')
 
-# Verifico la notifica di attivazione
- 
 * def ccp = numeroAvviso
-* call read('classpath:utils/pa-notifica-attivazione.feature')
-* match response == read('classpath:test/workflow/modellounico/v1/msg/notifica-attivazione.json')
 
 # Pendenza 2
 
@@ -314,11 +302,7 @@ And match response == read('classpath:test/api/backoffice/v1/pendenze/put/msg/pe
 * def inviaRicevuta = 'true'
 * call read('classpath:utils/psp-paGetPayment.feature')
 
-# Verifico la notifica di attivazione
- 
 * def ccp = numeroAvviso
-* call read('classpath:utils/pa-notifica-attivazione.feature')
-* match response == read('classpath:test/workflow/modellounico/v1/msg/notifica-attivazione.json')
 
 # Pendenza 3
 
@@ -355,11 +339,7 @@ And match response == read('classpath:test/api/backoffice/v1/pendenze/put/msg/pe
 * def inviaRicevuta = 'true'
 * call read('classpath:utils/psp-paGetPayment.feature')
 
-# Verifico la notifica di attivazione
- 
 * def ccp = numeroAvviso
-* call read('classpath:utils/pa-notifica-attivazione.feature')
-* match response == read('classpath:test/workflow/modellounico/v1/msg/notifica-attivazione.json')
 
 # Pendenza 4
 
@@ -396,11 +376,7 @@ And match response == read('classpath:test/api/backoffice/v1/pendenze/put/msg/pe
 * def inviaRicevuta = 'true'
 * call read('classpath:utils/psp-paGetPayment.feature')
 
-# Verifico la notifica di attivazione
- 
 * def ccp = numeroAvviso
-* call read('classpath:utils/pa-notifica-attivazione.feature')
-* match response == read('classpath:test/workflow/modellounico/v1/msg/notifica-attivazione.json')
 
 * def dataRptEnd = getDateTime()
 

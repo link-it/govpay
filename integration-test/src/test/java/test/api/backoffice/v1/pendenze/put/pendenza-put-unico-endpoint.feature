@@ -46,11 +46,6 @@ And match response == read('msg/pendenza-get.json')
 * def inviaRicevuta = 'true'
 * call read('classpath:utils/psp-paGetPaymentV2.feature')
 
-# Verifico la notifica di attivazione
- 
-* call read('classpath:utils/pa-notifica-attivazione.feature')
-* match response == read('classpath:test/workflow/modellounico/v1/msg/notifica-attivazione.json')
-
 # Verifico la notifica di terminazione
 
 * call read('classpath:utils/pa-notifica-terminazione.feature')

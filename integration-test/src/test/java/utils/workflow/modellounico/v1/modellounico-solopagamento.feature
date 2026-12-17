@@ -40,11 +40,4 @@ Then assert responseStatus == 200
 
 # Verifico la notifica di terminazione
 
-* configure retry = { count: 30, interval: 1000 }
-
-Scenario: 
-
-Given url ente_api_url
-And path 'notificaTerminazione', idDominioPendenza, iuv, ccp
-And retry until responseStatus == 200 
-When method get
+* call read('classpath:utils/pa-notifica-terminazione.feature') { idDominio: '#(idDominioPendenza)' }

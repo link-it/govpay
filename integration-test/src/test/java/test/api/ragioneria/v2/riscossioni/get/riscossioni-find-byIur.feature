@@ -41,15 +41,11 @@ Then status 201
 
 * call read('classpath:utils/psp-paGetPaymentV2.feature')
 
-# Verifico la notifica di attivazione
-
-* call read('classpath:utils/pa-notifica-attivazione.feature')
-
 # Verifico la notifica di terminazione
 
 * call read('classpath:utils/pa-notifica-terminazione.feature')
 
-* def iur1 = response.rt.receiptId
+* def iur1 = notificaTerminazione.idRicevuta
 
 # Pendenza 2
 
@@ -74,10 +70,6 @@ Then status 201
 * def idSession = idCart
 
 * call read('classpath:utils/psp-paGetPaymentV2.feature')
-
-# Verifico la notifica di attivazione
-
-* call read('classpath:utils/pa-notifica-attivazione.feature')
 
 # Verifico la notifica di terminazione
 
@@ -106,10 +98,6 @@ Then status 201
 * def idSession = idCart
 
 * call read('classpath:utils/psp-paGetPaymentV2.feature')
-
-# Verifico la notifica di attivazione
-
-* call read('classpath:utils/pa-notifica-attivazione.feature')
 
 # Verifico la notifica di terminazione
 
@@ -141,10 +129,6 @@ Then status 201
 
 * call read('classpath:utils/psp-paGetPaymentV2.feature')
 
-# Verifico la notifica di attivazione
-
-* call read('classpath:utils/pa-notifica-attivazione.feature')
-
 # Verifico la notifica di terminazione
 
 * call read('classpath:utils/pa-notifica-terminazione.feature')
@@ -153,7 +137,7 @@ Then status 201
 
 * def dataEnd = getDateTime()
 
-* def iur4 = response.rt.receiptId
+* def iur4 = notificaTerminazione.idRicevuta
 
 # Ho avviato due pagamenti. Verifico i filtri.
 

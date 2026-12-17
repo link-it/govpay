@@ -12,8 +12,8 @@
 	"apiRagioneria": false,
 	"acl": [ ],
 	"servizioIntegrazione": {
-		"url": '#(ente_api_url + "/v1")',
-		"versioneApi": "REST v1"
+		"url": '#(ente_api_docker_url + "/v2")',
+		"versioneApi": "REST v2"
 	},
 	"abilitato": false
 }

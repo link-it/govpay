@@ -126,7 +126,7 @@ And match response.risultati[0] ==
 	}
 }
 """
-And match response.risultati[0].parametriRichiesta.url == ente_api_url + "/v1/ricevute/"+ idDominio + "/" + iuv +"/"+ ccp
+And match response.risultati[0].parametriRichiesta.url == ente_api_docker_url + "/v2/ricevute/"+ idDominio + "/" + iuv +"/"+ ccp
 # And match response.risultati[0].dettaglioEsito == "Acquisita ricevuta di pagamento [IUV: "+ iuv +" CCP:"+ ccp +"] emessa da Banco di Ponzi S.p.A."
 
 # Get Avviso
@@ -168,7 +168,7 @@ And match response.risultati[1] ==
 	}
 }
 """
-And match response.risultati[1].parametriRichiesta.url == ente_api_url + "/v1/avvisi/"+ idDominio + "/" + numeroAvviso
+And match response.risultati[1].parametriRichiesta.url == ente_api_docker_url + "/v2/avvisi/"+ idDominio + "/" + numeroAvviso
 
 
 Scenario: Verifica tutti gli eventi di un Pagamento eseguito di un dovuto non precaricato contenente allegati con verifica
@@ -280,7 +280,7 @@ And match response.risultati[0] ==
 	}
 }
 """
-And match response.risultati[0].parametriRichiesta.url == ente_api_url + "/v1/ricevute/"+ idDominio + "/" + iuv +"/"+ ccp
+And match response.risultati[0].parametriRichiesta.url == ente_api_docker_url + "/v2/ricevute/"+ idDominio + "/" + iuv +"/"+ ccp
 # And match response.risultati[0].dettaglioEsito == "Acquisita ricevuta di pagamento [IUV: "+ iuv +" CCP:"+ ccp +"] emessa da Banco di Ponzi S.p.A."
 
 # Get Avviso
@@ -322,7 +322,7 @@ And match response.risultati[1] ==
 	}
 }
 """
-And match response.risultati[1].parametriRichiesta.url == ente_api_url + "/v1/avvisi/"+ idDominio + "/" + numeroAvviso
+And match response.risultati[1].parametriRichiesta.url == ente_api_docker_url + "/v2/avvisi/"+ idDominio + "/" + numeroAvviso
 
 @test-auth
 Scenario: Verifica tutti gli eventi di un Pagamento eseguito di un dovuto precaricato non scaduto verso API Ente con autenticazione header
@@ -330,12 +330,12 @@ Scenario: Verifica tutti gli eventi di un Pagamento eseguito di un dovuto precar
 * def headerPrincipal = 'govpay'
 * def applicazione = read('classpath:configurazione/v1/msg/applicazione.json')
 * set applicazione.servizioIntegrazione.versioneApi = 'REST v2'
-* set applicazione.servizioIntegrazione.url = ente_api_url + '/v1'
+* set applicazione.servizioIntegrazione.url = ente_api_docker_url + '/v2'
 * set applicazione.servizioIntegrazione.auth.headerName = 'X-GOVPAY-AUTH'
 * set applicazione.servizioIntegrazione.auth.headerValue = headerPrincipal
 
 
-# "url": '#(ente_api_url + "/v1")',
+# "url": '#(ente_api_url + "/v2")',
 
 Given url backofficeBaseurl
 And path 'applicazioni', idA2A
@@ -457,7 +457,7 @@ And match response.risultati[0] ==
 	}
 }
 """
-And match response.risultati[0].parametriRichiesta.url == ente_api_url + "/v1/ricevute/"+ idDominio + "/" + iuv +"/"+ ccp
+And match response.risultati[0].parametriRichiesta.url == ente_api_docker_url + "/v2/ricevute/"+ idDominio + "/" + iuv +"/"+ ccp
 
 
 @test-auth-apikey
@@ -466,12 +466,12 @@ Scenario: Verifica tutti gli eventi di un Pagamento eseguito di un dovuto precar
 * def headerPrincipal = 'X-GOVPAY-AUTH'
 * def applicazione = read('classpath:configurazione/v1/msg/applicazione.json')
 * set applicazione.servizioIntegrazione.versioneApi = 'REST v2'
-* set applicazione.servizioIntegrazione.url = ente_api_url + '/v1'
+* set applicazione.servizioIntegrazione.url = ente_api_docker_url + '/v2'
 * set applicazione.servizioIntegrazione.auth.apiId = headerPrincipal
 * set applicazione.servizioIntegrazione.auth.apiKey = 'govpay'
 
 
-# "url": '#(ente_api_url + "/v1")',
+# "url": '#(ente_api_url + "/v2")',
 
 Given url backofficeBaseurl
 And path 'applicazioni', idA2A
@@ -593,7 +593,7 @@ And match response.risultati[0] ==
 	}
 }
 """
-And match response.risultati[0].parametriRichiesta.url == ente_api_url + "/v1/ricevute/"+ idDominio + "/" + iuv +"/"+ ccp
+And match response.risultati[0].parametriRichiesta.url == ente_api_docker_url + "/v2/ricevute/"+ idDominio + "/" + iuv +"/"+ ccp
 
 
 @test-auth-oauth2
@@ -602,7 +602,7 @@ Scenario: Verifica tutti gli eventi di un Pagamento eseguito di un dovuto precar
 * def headerPrincipal = 'GOVPAY'
 * def applicazione = read('classpath:configurazione/v1/msg/applicazione.json')
 * set applicazione.servizioIntegrazione.versioneApi = 'REST v2'
-* set applicazione.servizioIntegrazione.url = ente_api_url + '/v1'
+* set applicazione.servizioIntegrazione.url = ente_api_docker_url + '/v2'
 * set applicazione.servizioIntegrazione.auth.clientId = headerPrincipal
 * set applicazione.servizioIntegrazione.auth.clientSecret = 'govpay'
 * set applicazione.servizioIntegrazione.auth.scope = 'read write'
@@ -728,4 +728,4 @@ And match response.risultati[0] ==
 	}
 }
 """
-And match response.risultati[0].parametriRichiesta.url == ente_api_url + "/v1/ricevute/"+ idDominio + "/" + iuv +"/"+ ccp
+And match response.risultati[0].parametriRichiesta.url == ente_api_docker_url + "/v2/ricevute/"+ idDominio + "/" + iuv +"/"+ ccp

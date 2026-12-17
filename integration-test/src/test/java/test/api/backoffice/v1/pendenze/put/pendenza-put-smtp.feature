@@ -82,8 +82,8 @@ When method patch
 Then assert responseStatus == 200
 
 * def applicazione = read('classpath:configurazione/v1/msg/applicazione.json')
-* set applicazione.servizioIntegrazione.url = ente_api_url + '/v2'
-* set applicazione.servizioIntegrazione.versioneApi = 'REST v1'
+* set applicazione.servizioIntegrazione.url = ente_api_docker_url + '/v2'
+* set applicazione.servizioIntegrazione.versioneApi = 'REST v2'
 
 Given url backofficeBaseurl
 And path 'applicazioni', idA2A 
@@ -175,11 +175,7 @@ And match response.items[0].Content.Headers.To[0] == pendenzaPut.soggettoPagator
 * call read('classpath:utils/psp-paGetPayment.feature')
 * match response.dati == esitoGetPayment
 
-# Verifico la notifica di attivazione
- 
 * def ccp = numeroAvviso
-* call read('classpath:utils/pa-notifica-attivazione.feature')
-#	* match response == read('classpath:test/workflow/modellounico/v1/msg/notifica-attivazione.json')
 
 # Verifico la notifica di terminazione
 

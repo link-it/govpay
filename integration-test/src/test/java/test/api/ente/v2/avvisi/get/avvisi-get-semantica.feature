@@ -11,7 +11,7 @@ Background:
 
 * def applicazioneRequest = read('classpath:configurazione/v1/msg/applicazione.json')
 * set applicazioneRequest.servizioIntegrazione.versioneApi = 'REST v2'
-* set applicazioneRequest.servizioIntegrazione.url = ente_api_url + '/v2'
+* set applicazioneRequest.servizioIntegrazione.url = ente_api_docker_url + '/v2'
 * callonce read('classpath:utils/api/v1/backoffice/applicazione-put.feature')
 
 Scenario: Numero avviso su multivoce

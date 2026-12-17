@@ -69,7 +69,6 @@ And match response == { idDominio: '#(idDominio)', numeroAvviso: '#regex[0-9]{18
 * call read('classpath:utils/psp-paGetPayment.feature')
 
 * def ccp = numeroAvviso
-* call read('classpath:utils/pa-notifica-attivazione.feature')
 
 * def ccp = numeroAvviso
 * call read('classpath:utils/pa-notifica-terminazione.feature')
@@ -152,7 +151,6 @@ And match response == { idDominio: '#(idDominio)', numeroAvviso: '#regex[0-9]{18
 * call read('classpath:utils/psp-paGetPayment.feature')
 
 * def ccp = numeroAvviso
-* call read('classpath:utils/pa-notifica-attivazione.feature')
 
 * def ccp = numeroAvviso
 * call read('classpath:utils/pa-notifica-terminazione.feature')

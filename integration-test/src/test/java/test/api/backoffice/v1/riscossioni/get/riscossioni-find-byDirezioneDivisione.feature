@@ -43,10 +43,6 @@ Then status 201
 # Attivo il pagamento 
 * call read('classpath:utils/psp-paGetPaymentV2.feature')
 
-# Verifico la notifica di attivazione
-
-* call read('classpath:utils/pa-notifica-attivazione.feature')
-
 * def dataRptEnd1 = getDateTime()
 
 # Verifico la notifica di terminazione
@@ -81,10 +77,6 @@ Then status 201
 
 * call read('classpath:utils/psp-paGetPaymentV2.feature')
 
-# Verifico la notifica di attivazione
-
-* call read('classpath:utils/pa-notifica-attivazione.feature')
-
 * def dataRptEnd1 = getDateTime()
 
 # Verifico la notifica di terminazione
@@ -117,10 +109,6 @@ Then status 201
 # Attivo il pagamento 
 * call read('classpath:utils/psp-paGetPaymentV2.feature')
 
-# Verifico la notifica di attivazione
-
-* call read('classpath:utils/pa-notifica-attivazione.feature')
-
 * def dataRptEnd1 = getDateTime()
 
 # Verifico la notifica di terminazione
@@ -152,10 +140,6 @@ Then status 201
 
 # Attivo il pagamento 
 * call read('classpath:utils/psp-paGetPaymentV2.feature')
-
-# Verifico la notifica di attivazione
-
-* call read('classpath:utils/pa-notifica-attivazione.feature')
 
 * def dataRptEnd1 = getDateTime()
 

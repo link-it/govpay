@@ -45,8 +45,8 @@ Scenario: Ricevuta recuperata dopo due revisioni del flusso: il pagamento viene 
 # Configurazione dell'applicazione
 
 * def applicazione = read('classpath:configurazione/v1/msg/applicazione.json')
-* set applicazione.servizioIntegrazione.url = ente_api_url + '/v2'
-* set applicazione.servizioIntegrazione.versioneApi = 'REST v1'
+* set applicazione.servizioIntegrazione.url = ente_api_docker_url + '/v2'
+* set applicazione.servizioIntegrazione.versioneApi = 'REST v2'
 
 Given url backofficeBaseurl
 And path 'applicazioni', idA2A
@@ -77,7 +77,6 @@ Then assert responseStatus == 200 || responseStatus == 201
 * call read('classpath:utils/psp-paGetPaymentV2.feature')
 
 * def ccp = numeroAvviso
-* call read('classpath:utils/pa-notifica-attivazione.feature')
 
 # Genero e acquisisco il flusso di rendicontazione prima della ricevuta
 
