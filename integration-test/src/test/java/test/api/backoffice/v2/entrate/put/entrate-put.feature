@@ -55,7 +55,7 @@ Scenario: Modifica senza If-Match
 Given url consoleBaseurl
 And path 'entrate', idEntrata
 And headers basicAutenticationHeader
-And request { descrizione: 'x', tipoContabilita: 'ALTRO', codiceContabilita: 'C' }
+And request { descrizione: 'x', tipoContabilita: 'ALTRO', codiceContabilita: 'CCC' }
 When method put
 Then status 428
 
@@ -65,7 +65,7 @@ Given url consoleBaseurl
 And path 'entrate', idEntrata
 And headers basicAutenticationHeader
 And header If-Match = '"non-corrispondente"'
-And request { descrizione: 'x', tipoContabilita: 'ALTRO', codiceContabilita: 'C' }
+And request { descrizione: 'x', tipoContabilita: 'ALTRO', codiceContabilita: 'CCC' }
 When method put
 Then status 412
 
@@ -75,7 +75,7 @@ Given url consoleBaseurl
 And path 'entrate', 'ENTRATA_CHE_NON_ESISTE'
 And headers basicAutenticationHeader
 And header If-Match = '"qualsiasi"'
-And request { descrizione: 'x', tipoContabilita: 'ALTRO', codiceContabilita: 'C' }
+And request { descrizione: 'x', tipoContabilita: 'ALTRO', codiceContabilita: 'CCC' }
 When method put
 Then status 404
 
@@ -92,7 +92,7 @@ Given url consoleBaseurl
 And path 'entrate', idEntrata
 And headers basicAutenticationHeader
 And header If-Match = etag
-And request { descrizione: 'x', tipoContabilita: 'NON_ESISTE', codiceContabilita: 'C' }
+And request { descrizione: 'x', tipoContabilita: 'NON_ESISTE', codiceContabilita: 'CCC' }
 When method put
 Then status 400
 
@@ -100,6 +100,6 @@ Scenario: Modifica senza autenticazione
 
 Given url consoleBaseurl
 And path 'entrate', idEntrata
-And request { descrizione: 'x', tipoContabilita: 'ALTRO', codiceContabilita: 'C' }
+And request { descrizione: 'x', tipoContabilita: 'ALTRO', codiceContabilita: 'CCC' }
 When method put
 Then status 401
