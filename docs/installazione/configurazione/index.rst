@@ -313,6 +313,8 @@ inviate e annulla quelle annullate in GovPay.
 
 **Configurazione in GovPay:** il connettore ACA dell'intermediario (URL del GPD e credenziali).
 
+Dispiegamento, configurazione ed esecuzione: :ref:`componenti_aca`.
+
 govpay-fdr-batch
 ~~~~~~~~~~~~~~~~
 
@@ -326,6 +328,8 @@ e li collega alle pendenze rendicontate.
 
 **Configurazione in GovPay:** l'acquisizione delle rendicontazioni abilitata sul dominio e il
 connettore FR dell'intermediario.
+
+Dispiegamento, configurazione ed esecuzione: :ref:`componenti_fdr`.
 
 govpay-rt-batch
 ~~~~~~~~~~~~~~~
@@ -348,6 +352,8 @@ Questo componente:
 **Configurazione in GovPay:** il connettore Recupero RT dell'intermediario (URL e chiave dell'API pagoPA)
 e un'utenza con cui il batch si autentica in Basic sul servizio ``/internal`` delle API pagoPA.
 
+Dispiegamento, configurazione ed esecuzione: :ref:`componenti_rt`.
+
 govpay-iban-batch
 ~~~~~~~~~~~~~~~~~
 
@@ -361,6 +367,8 @@ in una cache usata dalla console per il censimento assistito e produce un report
 essere spedito per email.
 
 **Configurazione in GovPay:** il connettore di backoffice EC dell'intermediario.
+
+Dispiegamento, configurazione ed esecuzione: :ref:`componenti_iban`.
 
 govpay-notify-batch
 ~~~~~~~~~~~~~~~~~~~
@@ -393,6 +401,8 @@ e, se previsto, spedisce per email un tracciato con l'esito.
 
 **Configurazione in GovPay:** il connettore Maggioli JPPA del dominio (vedi :ref:`govpay_configurazione_connettori_jppa`)
 e, per l'esecuzione manuale, la Base URL del batch indicata all'installazione (``it.govpay.batch.maggioli.endpoint.url``).
+
+Dispiegamento, configurazione ed esecuzione: :ref:`componenti_maggioli`.
 
 govpay-gde-api
 ~~~~~~~~~~~~~~

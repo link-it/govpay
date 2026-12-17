@@ -23,9 +23,6 @@ x-db-env: &db-env
 x-jdbc-volume: &jdbc-volume
   ./jdbc-drivers:/opt/jdbc-drivers:ro
 
-x-log-volume: &log-volume
-  govpay-log:/var/log/govpay
-
 # I batch non partono prima che il database sia pronto e che il giornale degli
 # eventi risponda: senza il secondo, gli eventi dei primi cicli andrebbero persi.
 x-batch-depends: &batch-depends
@@ -76,7 +73,7 @@ services:
       <<: *db-env
       JAVA_OPTS: "-Xms512m -Xmx2g"
     volumes:
-      - *log-volume
+      - govpay-log:/var/log/govpay
       - *jdbc-volume
     healthcheck:
       test: ["CMD", "curl", "-f", "http://localhost:8080/govpay-api-backoffice/rs/basic/v1/info"]
@@ -103,7 +100,7 @@ services:
       retries: 3
       start_period: 1m
     volumes:
-      - *log-volume
+      - gde-log:/var/log/govpay-gde
       - *jdbc-volume
     restart: unless-stopped
     networks: [govpay]
@@ -119,7 +116,7 @@ services:
       retries: 3
       start_period: 1m
     volumes:
-      - *log-volume
+      - stampe-log:/var/log/govpay-stampe
     restart: unless-stopped
     networks: [govpay]
 
@@ -138,7 +135,7 @@ services:
       LOGGING_LEVEL_IT_GOVPAY: ${GOVPAY_LOG_LEVEL}
     healthcheck: *batch-healthcheck
     volumes:
-      - *log-volume
+      - aca-log:/var/log/govpay-aca
       - *jdbc-volume
     restart: unless-stopped
     networks: [govpay]
@@ -151,7 +148,7 @@ services:
       LOGGING_LEVEL_IT_GOVPAY: ${GOVPAY_LOG_LEVEL}
     healthcheck: *batch-healthcheck
     volumes:
-      - *log-volume
+      - fdr-log:/var/log/govpay-fdr
       - *jdbc-volume
     restart: unless-stopped
     networks: [govpay]
@@ -164,7 +161,7 @@ services:
       LOGGING_LEVEL_IT_GOVPAY: ${GOVPAY_LOG_LEVEL}
     healthcheck: *batch-healthcheck
     volumes:
-      - *log-volume
+      - iban-log:/var/log/govpay-iban
       - *jdbc-volume
     restart: unless-stopped
     networks: [govpay]
@@ -177,7 +174,7 @@ services:
       LOGGING_LEVEL_IT_GOVPAY: ${GOVPAY_LOG_LEVEL}
     healthcheck: *batch-healthcheck
     volumes:
-      - *log-volume
+      - maggioli-log:/var/log/govpay-maggioli-jppa
       - *jdbc-volume
     restart: unless-stopped
     networks: [govpay]
@@ -191,7 +188,7 @@ services:
       LOGGING_LEVEL_IT_GOVPAY: ${GOVPAY_LOG_LEVEL}
     healthcheck: *batch-healthcheck
     volumes:
-      - *log-volume
+      - notify-log:/var/log/govpay-notify
       - *jdbc-volume
     restart: unless-stopped
     networks: [govpay]
@@ -207,7 +204,7 @@ services:
       LOGGING_LEVEL_IT_GOVPAY: ${GOVPAY_LOG_LEVEL}
     healthcheck: *batch-healthcheck
     volumes:
-      - *log-volume
+      - rt-log:/var/log/govpay-rt
       - *jdbc-volume
     restart: unless-stopped
     networks: [govpay]
@@ -218,3 +215,11 @@ networks:
 volumes:
   db-data:
   govpay-log:
+  gde-log:
+  stampe-log:
+  aca-log:
+  fdr-log:
+  iban-log:
+  maggioli-log:
+  notify-log:
+  rt-log:

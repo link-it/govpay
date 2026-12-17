@@ -28,9 +28,11 @@ Alcune funzionalità sono svolte da componenti distribuiti separatamente
 dal core, descritti in :ref:`inst_componenti_aggiuntivi`. I componenti
 minimi necessari sono:
 
-- **govpay-fdr-batch**: acquisizione dei flussi di rendicontazione da pagoPA;
-- **govpay-aca-batch**: invio a pagoPA delle posizioni debitorie (ACA);
+- **govpay-fdr-batch**: acquisizione dei flussi di rendicontazione da pagoPA
+  (:ref:`componenti_fdr`);
+- **govpay-aca-batch**: invio a pagoPA delle posizioni debitorie (ACA)
+  (:ref:`componenti_aca`);
 - **govpay-rt-batch**: recupero delle ricevute mancanti, svolto solo da
-  questo componente;
+  questo componente (:ref:`componenti_rt`);
 - **govpay-gde-api**: il Giornale degli Eventi dei componenti esterni
   (:ref:`componenti_gde`).

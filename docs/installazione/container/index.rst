@@ -36,18 +36,18 @@ rilascio:
    * - ``govpay-stampe``
      - Produzione in PDF di avvisi e ricevute per i componenti esterni.
    * - ``govpay-aca``
-     - Invio delle posizioni debitorie all'Archivio Centralizzato Avvisi (GPD) di pagoPA.
+     - Invio delle posizioni debitorie all'Archivio Centralizzato Avvisi (GPD) di pagoPA (:ref:`componenti_aca`).
    * - ``govpay-fdr``
-     - Acquisizione dei flussi di rendicontazione.
+     - Acquisizione dei flussi di rendicontazione (:ref:`componenti_fdr`).
    * - ``govpay-iban``
-     - Verifica degli IBAN e dell'anagrafica degli enti su pagoPA.
+     - Verifica degli IBAN e dell'anagrafica degli enti su pagoPA (:ref:`componenti_iban`).
    * - ``govpay-maggioli-jppa``
-     - Notifica delle ricevute al gateway Maggioli JPPA.
+     - Notifica delle ricevute al gateway Maggioli JPPA (:ref:`componenti_maggioli`).
    * - ``govpay-notify``
      - Notifica alle applicazioni dell'ente delle rendicontazioni senza
        pagamento e, se abilitata, spedizione delle ricevute.
    * - ``govpay-rt``
-     - Recupero delle ricevute telematiche da pagoPA.
+     - Recupero delle ricevute telematiche da pagoPA (:ref:`componenti_rt`).
 
 Preparazione
 ------------
@@ -76,10 +76,11 @@ occorre rimuovere il volume.
 
 **2. Il driver JDBC, in** ``jdbc-drivers/``
 
-Alcuni componenti caricano il driver JDBC da ``/opt/jdbc-drivers``. Per
-PostgreSQL e MySQL il driver è già incluso nelle immagini e la directory può
-restare vuota; per Oracle va depositato il driver, che non è redistribuibile e
-deve essere scaricato dal sito del produttore.
+Nessuna immagine, core compreso, include il driver JDBC: lo caricano da
+``/opt/jdbc-drivers``, dove il file di esempio monta la directory
+``jdbc-drivers/``. Va depositato il driver del proprio database: per PostgreSQL
+quello pubblicato su https://jdbc.postgresql.org/download/; per Oracle quello
+scaricato dal sito del produttore, perché non è redistribuibile.
 
 **3. L'utenza del batch di recupero delle ricevute**
 
@@ -114,6 +115,11 @@ Al termine dell'avvio, che richiede qualche minuto perché il core attende il
 database e i batch attendono il giornale degli eventi, i servizi sono
 raggiungibili sulle porte indicate in ``.env``: il core, con la console di
 gestione, su ``http://localhost:8080``.
+
+Ogni servizio scrive i propri log sullo standard output, letto da
+``docker compose logs <servizio>``, e in una propria directory
+(``/var/log/govpay`` per il core, ``/var/log/govpay-<componente>`` per gli
+altri), montata dal file di esempio su un volume dedicato.
 
 Versioni
 --------
