@@ -21,6 +21,7 @@ package it.govpay.core.utils.batch;
 
 import java.nio.charset.StandardCharsets;
 import java.text.MessageFormat;
+import java.util.Base64;
 
 import org.apache.commons.lang3.StringUtils;
 import org.openspcoop2.utils.LoggerWrapperFactory;
@@ -722,16 +723,35 @@ public class BatchUtils {
 		log.error("Errore durante l'invocazione del batch esterno [{}]. HTTP {}: {}", codiceBatch, e.getResponseCode(), e.getMessage(), e);
 
 		Problem problem = null;
-		try {
-			if(eventoCtx != null && eventoCtx.getDettaglioRisposta() != null) {
-				String responseBody = eventoCtx.getDettaglioRisposta().getPayload();
+		String responseBody = leggiRispostaErrore(e, eventoCtx);
+		if(StringUtils.isNotEmpty(responseBody)) {
+			try {
 				problem = ConverterUtils.parse(responseBody, Problem.class);
+			} catch (Exception parseEx) {
+				log.warn("Impossibile parsare la risposta di errore del batch come Problem: {}", parseEx.getMessage());
 			}
-		} catch (Exception parseEx) {
-			log.warn("Impossibile parsare la risposta di errore del batch come Problem: {}", parseEx.getMessage());
 		}
 
 		String faultCode = problem != null && StringUtils.isNotEmpty(problem.getDetail()) ? problem.getDetail() : "Errore durante l'invocazione del batch";
 		throw new GovPayException(EsitoOperazione.BATCH_001, codiceBatch, faultCode);
+	}
+
+	/**
+	 * Corpo della risposta di errore del batch: quello portato dalla eccezione oppure,
+	 * se manca, il payload dell'evento, che e' codificato in Base64 ed e' presente solo
+	 * quando la configurazione del giornale eventi prevede il dump della risposta.
+	 */
+	private static String leggiRispostaErrore(ClientException e, EventoContext eventoCtx) {
+		if(e.getResponseContent() != null && e.getResponseContent().length > 0) {
+			return new String(e.getResponseContent(), StandardCharsets.UTF_8);
+		}
+		if(eventoCtx != null && eventoCtx.getDettaglioRisposta() != null && StringUtils.isNotEmpty(eventoCtx.getDettaglioRisposta().getPayload())) {
+			try {
+				return new String(Base64.getDecoder().decode(eventoCtx.getDettaglioRisposta().getPayload()), StandardCharsets.UTF_8);
+			} catch (IllegalArgumentException decodeEx) {
+				log.warn("Impossibile decodificare la risposta di errore del batch: {}", decodeEx.getMessage());
+			}
+		}
+		return null;
 	}
 }
