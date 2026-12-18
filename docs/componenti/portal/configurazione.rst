@@ -188,9 +188,20 @@ dal proxy**, che deve rimuovere quelli eventualmente inviati dal client.
    * - ``govpay.security.logout-redirect-urls.<urlID>``
      - \-
      - URL a cui ``GET /logout/{urlID}`` redirige dopo il logout.
+   * - ``server.servlet.session.cookie.name``
+     - ``JSESSIONID``
+     - Nome del cookie di sessione (jar e container; war dalla 2.0.2). Va
+       cambiato quando sullo stesso host ci sono altre applicazioni con il
+       cookie ``JSESSIONID`` e ``Path=/``, vedi sotto.
+   * - ``server.servlet.session.cookie.path``
+     - context path
+     - Path del cookie di sessione (jar e container; war dalla 2.0.2).
+   * - ``server.servlet.session.cookie.domain``
+     - \-
+     - Dominio del cookie di sessione (jar e container; war dalla 2.0.2).
    * - ``server.servlet.session.cookie.same-site``
      - ``lax``
-     - Attributo SameSite del cookie di sessione ``JSESSIONID`` (solo jar e
+     - Attributo SameSite del cookie di sessione (solo jar e
        container); con il war si imposta nel contesto di Tomcat
        (:ref:`componenti_portal_dispiegamento`).
 
@@ -207,8 +218,9 @@ la richiesta ``GET /login/portale?lang=it`` redirige a
 
 Regole applicate dal servizio:
 
-- **Sessione:** ``GET /login`` crea la sessione (cookie ``JSESSIONID``), con al
-  massimo due sessioni contemporanee per utente; ``GET /logout`` la invalida.
+- **Sessione:** ``GET /login`` crea la sessione (cookie ``JSESSIONID``, nome
+  configurabile), con al massimo due sessioni contemporanee per utente;
+  ``GET /logout`` la invalida e rimuove il cookie.
 - **CSRF:** il servizio restituisce il token nel cookie ``XSRF-TOKEN``, con
   SameSite ``Lax``; le richieste ``POST`` devono rimandarlo nell'header
   ``X-XSRF-TOKEN``.
@@ -353,6 +365,24 @@ Server e API
 Il servizio risponde alla radice del contesto: un eventuale prefisso, per
 esempio ``/govpay-portal-api``, è aggiunto dal reverse proxy o dal contesto
 del war.
+
+Con il prefisso aggiunto dal reverse proxy, come nell'esecuzione con Docker,
+il cookie di sessione ha ``Path=/``. Se lo stesso host pubblica anche la
+console (govpay-console-api) o un'altra applicazione con il cookie
+``JSESSIONID`` alla radice, il browser tratta i due cookie come uno solo: il
+login in un'applicazione sovrascrive la sessione dell'altra e il portale
+risponde ``403``. In quel caso si dà al portale un nome proprio:
+
+.. code-block:: properties
+
+   server.servlet.session.cookie.name=GOVPAY_PORTAL_SESSIONID
+
+(variabile ``SERVER_SERVLET_SESSION_COOKIE_NAME``). Fino alla 2.0.1 il logout
+rimuove sempre il cookie ``JSESSIONID``: con un nome proprio il cookie resta
+nel browser, senza effetti perché la sessione è comunque invalidata. Con il
+war, dalla 2.0.2, si usa questa proprietà e non l'attributo ``sessionCookieName`` del contesto di Tomcat, che
+il logout non vede. Il cookie ``XSRF-TOKEN`` può restare condiviso: il
+controllo CSRF confronta solo header e cookie della stessa richiesta.
 
 Giornale degli Eventi e connettori
 ----------------------------------
