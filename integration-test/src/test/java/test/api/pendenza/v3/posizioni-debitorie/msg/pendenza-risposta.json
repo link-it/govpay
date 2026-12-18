@@ -1,0 +1,26 @@
+{
+	"idA2A": "#(idA2A)",
+	"idPendenza": "#string",
+	"idTipoPendenza": "#string",
+	"causale": "##string",
+	"idDominio": "#(idDominio)",
+	"stato": "NON_ESEGUITO",
+	"iuv": "#regex [0-9]{15,17}",
+	"opzionePagamento": {
+		"tipologia": "#string",
+		"idOpzionePagamento": "#uuid",
+		"stato": "DISPONIBILE",
+		"giorni": "##number",
+		"dataInizioValidita": "##regex [0-9]{4}-[0-9]{2}-[0-9]{2}",
+		"dataScadenza": "##regex [0-9]{4}-[0-9]{2}-[0-9]{2}"
+	},
+	"numeroRata": "#number",
+	"importo": "#number",
+	"numeroAvviso": "#regex [0-9]{18}",
+	"dataCaricamento": "#regex [0-9]{4}-[0-9]{2}-[0-9]{2}",
+	"dataValidita": "##regex [0-9]{4}-[0-9]{2}-[0-9]{2}",
+	"dataScadenzaAvviso": "##regex [0-9]{4}-[0-9]{2}-[0-9]{2}",
+	"dataPagamento": "##regex [0-9]{4}-[0-9]{2}-[0-9]{2}",
+	"speseNotificaSendImporto": "##number",
+	"speseNotificaSendDataAggiornamento": "##string"
+}

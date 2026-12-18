@@ -1,0 +1,67 @@
+{
+	"codDocumento": "#(codDocumento)",
+	"idDominio": "#(idDominio)",
+	"descrizione": "#('Tassa annuale - pratica ' + codDocumento)",
+	"debitori": [
+		{
+			"soggetto": {
+				"tipo": "F",
+				"identificativo": "#(identificativoDebitore)",
+				"anagrafica": "Mario Rossi"
+			},
+			"opzioniPagamento": [
+				{
+					"tipologia": "SOLUZIONE_UNICA",
+					"dataScadenza": "2999-06-16",
+					"pendenze": [
+						{
+							"idPendenza": "#(codDocumento + '-U')",
+							"idTipoPendenza": "#(codEntrataSegreteria)",
+							"causale": "Tassa annuale in unica soluzione",
+							"importo": 300.00,
+							"voci": [
+								{ "idVocePendenza": "1", "importo": 300.00, "descrizione": "Tassa annuale", "tipoRiferimento": "RIFERIMENTO_ENTRATA", "codEntrata": "#(codEntrataSegreteria)" }
+							]
+						}
+					]
+				},
+				{
+					"tipologia": "PIANO_RATEALE",
+					"dataScadenza": "2999-12-16",
+					"pendenze": [
+						{
+							"idPendenza": "#(codDocumento + '-R1')",
+							"idTipoPendenza": "#(codEntrataSegreteria)",
+							"causale": "Rata 1 di 3",
+							"importo": 100.00,
+							"dataScadenzaAvviso": "2999-06-16",
+							"voci": [
+								{ "idVocePendenza": "1", "importo": 100.00, "descrizione": "Rata 1", "tipoRiferimento": "RIFERIMENTO_ENTRATA", "codEntrata": "#(codEntrataSegreteria)" }
+							]
+						},
+						{
+							"idPendenza": "#(codDocumento + '-R2')",
+							"idTipoPendenza": "#(codEntrataSegreteria)",
+							"causale": "Rata 2 di 3",
+							"importo": 100.00,
+							"dataScadenzaAvviso": "2999-09-16",
+							"voci": [
+								{ "idVocePendenza": "1", "importo": 100.00, "descrizione": "Rata 2", "tipoRiferimento": "RIFERIMENTO_ENTRATA", "codEntrata": "#(codEntrataSegreteria)" }
+							]
+						},
+						{
+							"idPendenza": "#(codDocumento + '-R3')",
+							"idTipoPendenza": "#(codEntrataSegreteria)",
+							"causale": "Rata 3 di 3",
+							"importo": 100.00,
+							"dataScadenzaAvviso": "2999-12-16",
+							"voci": [
+								{ "idVocePendenza": "1", "importo": 100.00, "descrizione": "Rata 3", "tipoRiferimento": "RIFERIMENTO_ENTRATA", "codEntrata": "#(codEntrataSegreteria)" }
+							]
+						}
+					]
+				}
+			]
+		}
+	]
+}

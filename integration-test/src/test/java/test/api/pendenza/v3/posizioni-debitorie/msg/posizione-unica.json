@@ -1,0 +1,44 @@
+{
+	"codDocumento": "#(codDocumento)",
+	"idDominio": "#(idDominio)",
+	"descrizione": "#('Diritti di segreteria - pratica ' + codDocumento)",
+	"debitori": [
+		{
+			"soggetto": {
+				"tipo": "F",
+				"identificativo": "#(identificativoDebitore)",
+				"anagrafica": "Mario Rossi",
+				"indirizzo": "Via Roma",
+				"civico": "1",
+				"cap": "00100",
+				"localita": "Roma",
+				"provincia": "RM",
+				"nazione": "IT",
+				"email": "mario.rossi@testmail.it",
+				"cellulare": "+39 000-0000000"
+			},
+			"opzioniPagamento": [
+				{
+					"tipologia": "SOLUZIONE_UNICA",
+					"pendenze": [
+						{
+							"idPendenza": "#(codDocumento + '-U')",
+							"idTipoPendenza": "#(codEntrataSegreteria)",
+							"causale": "Diritti di segreteria",
+							"importo": 100.99,
+							"voci": [
+								{
+									"idVocePendenza": "1",
+									"importo": 100.99,
+									"descrizione": "Diritti di segreteria",
+									"tipoRiferimento": "RIFERIMENTO_ENTRATA",
+									"codEntrata": "#(codEntrataSegreteria)"
+								}
+							]
+						}
+					]
+				}
+			]
+		}
+	]
+}
