@@ -1,28 +1,28 @@
 package test.api.ragioneria.v3.riscossioni;
 
-import java.io.File;
+import org.junit.jupiter.api.AfterAll;
+import org.junit.jupiter.api.BeforeAll;
 
-import org.junit.AfterClass;
-import org.junit.BeforeClass;
-import org.junit.runner.RunWith;
+import com.intuit.karate.core.MockServer;
+import com.intuit.karate.junit5.Karate;
 
-import com.intuit.karate.FileUtils;
-import com.intuit.karate.junit4.Karate;
-import com.intuit.karate.netty.FeatureServer;
-
-@RunWith(Karate.class)
 public class RagioneriaRiscossioniTest {
 	
-	private static FeatureServer mockservice;
+	private static MockServer mockservice;
 	
-    @BeforeClass
-    public static void beforeClass() {
-        File file = FileUtils.getFileRelativeTo(RagioneriaRiscossioniTest.class, "../../../../../utils/mock-ente.feature");
-        mockservice = FeatureServer.start(file, 8888, false, null);
+    @BeforeAll
+    public static void beforeAll() {
+        mockservice = MockServer.feature("classpath:utils/mock-ente.feature").http(8888).build();
     }
     
-    @AfterClass
-    public static void afterClass() {
+    @AfterAll
+    public static void afterAll() {
     	mockservice.stop();
+    }
+
+    // Esegue le feature del package del runner e delle sue sottocartelle, come il runner JUnit 4 di Karate 0.9
+    @Karate.Test
+    public Karate test() {
+        return Karate.run().relativeTo(getClass());
     }
 }

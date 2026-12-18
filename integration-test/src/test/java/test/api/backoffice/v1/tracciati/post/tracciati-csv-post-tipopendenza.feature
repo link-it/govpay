@@ -66,7 +66,7 @@ Then status 201
 
 * def idTracciato = response.id
 
-* call sleep(1000)
+* call sleep 1000
 
 Given url backofficeBaseurl
 And path 'pendenze', 'tracciati', idTracciato
@@ -225,7 +225,7 @@ Then status 201
 
 * def idTracciato = response.id
 
-* call sleep(1000)
+* call sleep 1000
 
 Given url backofficeBaseurl
 And path 'pendenze', 'tracciati', idTracciato
@@ -377,7 +377,7 @@ Then status 201
 
 * def idTracciato = response.id
 
-* call sleep(1000)
+* call sleep 1000
 
 Given url backofficeBaseurl
 And path 'pendenze', 'tracciati', idTracciato
@@ -538,7 +538,7 @@ Then status 201
 
 * def idTracciato = response.id
 
-* call sleep(1000)
+* call sleep 1000
 
 Given url backofficeBaseurl
 And path 'pendenze', 'tracciati', idTracciato

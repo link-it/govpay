@@ -49,7 +49,7 @@ And request pendenzaPut
 When method put
 Then status 201
 
-* call sleep(200)
+* call sleep 200
 
 * def backofficeBaseurl = getGovPayApiBaseUrl({api: 'backoffice', versione: 'v1', autenticazione: 'spid'})
 

@@ -54,7 +54,7 @@ And match response ==
 	dettaglio: '#notnull'
 }
 """
-And match response.dettaglio contains '#(idDominio)'
+And match response.dettaglio contains (idDominio)
 
 Scenario: Caricamento avviso con voce autodeterminata senza autorizzazione
 

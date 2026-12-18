@@ -10,6 +10,7 @@
    "dataPagamento": "##regex \\d\\d\\d\\d-\\d\\d-\\d\\d",
    "iuvPagamento": "#ignore",
    "tassonomiaAvviso":"##notnull",
+   "tassonomia":"##string",
    "idA2A":"#notnull",
    "idPendenza":"#notnull",
    "dominio":"#notnull",
@@ -23,6 +24,10 @@
    "verificato":"#notnull",
    "dataUltimaModificaAca":"#regex \\d\\d\\d\\d-\\d\\d-\\d\\dT\\d\\d:\\d\\d:\\d\\d.\\d\\d\\d\\+\\d\\d\\d\\d",
    "dataUltimaComunicazioneAca":"#ignore",
+   "UUID":"##string",
+   "sendAbilitato":"##boolean",
+   "sendImportoTotale":"##number",
+   "sendDataAggiornamento":"##regex \\d\\d\\d\\d-\\d\\d-\\d\\dT\\d\\d:\\d\\d:\\d\\d.\\d\\d\\d\\+\\d\\d\\d\\d",
    "voci": "#[]",
    "rpp":"#[]",
    "pagamenti":"#[]"

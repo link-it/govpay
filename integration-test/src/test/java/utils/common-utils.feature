@@ -14,7 +14,7 @@ Scenario:
 		function(param) {
 		  var temp = param.username + ':' + param.password;
 		  var Base64 = Java.type('java.util.Base64');
-		  var encoded = Base64.getEncoder().encodeToString(temp.bytes);
+		  var encoded = Base64.getEncoder().encodeToString(new (Java.type('java.lang.String'))(temp).getBytes());
 		  return {'Authorization': 'Basic ' + encoded};
 		}
     """
@@ -23,13 +23,16 @@ Scenario:
     """
 		function(param) {
 			if(param.api == 'backoffice') {
+				// La v2 delle API di backoffice e' servita da console-api, che e' un
+				// servizio a se' e non espone il prefisso /rs/<autenticazione>/<versione>.
+				// L'autenticazione e' basic, senza sessione: le credenziali vanno su
+				// ogni richiesta, e in quel caso il CSRF non e' richiesto.
+				if(param.versione == 'v2') {
+					return govpay_console_api_url;
+				}
 				return govpay_api_backoffice_url + '/rs/' + param.autenticazione + '/' + param.versione;
 			}
-			
-			if(param.api == 'user') {
-				return govpay_api_user_url + '/rs/' + param.autenticazione + '/' + param.versione;
-			}
-			
+
 			if(param.api == 'pendenze') {
 				return govpay_api_pendenze_url + '/rs/' + param.autenticazione + '/' + param.versione;
 			}
@@ -61,7 +64,9 @@ Scenario:
   	"""
   	function(dominio, applicazione) {
   		var NumeroAvvisoBuilder = Java.type('utils.java.NumeroAvvisoBuilder');
-  		return NumeroAvvisoBuilder.newNumeroAvviso(dominio.stazione, dominio.auxDigit, dominio.segregationCode, applicazione.codificaAvvisi.codificaIuv);
+  		// GraalJS (Karate 1.x) non converte da solo la stringa del segregationCode ('00') nell'Integer del metodo Java
+  		var segregationCode = dominio.segregationCode == null ? null : parseInt(dominio.segregationCode, 10);
+  		return NumeroAvvisoBuilder.newNumeroAvviso(dominio.stazione, dominio.auxDigit, segregationCode, applicazione.codificaAvvisi.codificaIuv);
 		}
 		"""
 		
@@ -139,6 +144,15 @@ Scenario:
 	function(inputstream){ 
 	  var IOUtils = Java.type('org.apache.commons.io.IOUtils');
 		var Base64 = Java.type('java.util.Base64');
+		// Karate 1.x: read() di un file con estensione non riconosciuta (.ftl, .payload) restituisce
+		// i byte del file, non un InputStream; karate.readAsString restituisce una stringa
+		if (karate.typeOf(inputstream) == 'bytes') {
+			return Base64.getEncoder().encodeToString(inputstream);
+		}
+		if (typeof inputstream === 'string') {
+			var JString = Java.type('java.lang.String');
+			return Base64.getEncoder().encodeToString(new JString(inputstream).getBytes('UTF-8'));
+		}
 		return Base64.getEncoder().encodeToString(IOUtils.toByteArray(inputstream));
 	}
 	"""

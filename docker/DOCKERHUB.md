@@ -120,6 +120,7 @@ docker-compose up -d
 ## Tag disponibili
 
 - `latest`
+- `3.10.0`, `3.10.0_postgres`, `3.10.0_mariadb`, `3.10.0_oracle`, `3.10.0_mysql`
 - `3.9.3.p9`, `3.9.3.p9_postgres`, `3.9.3.p9_mariadb`, `3.9.3.p9_oracle`, `3.9.3.p9_mysql`
 - `3.9.3.p8`, `3.9.3.p8_postgres`, `3.9.3.p8_mariadb`, `3.9.3.p8_oracle`, `3.9.3.p8_mysql`
 - `3.9.3.p7`, `3.9.3.p7_postgres`, `3.9.3.p7_mariadb`, `3.9.3.p7_oracle`, `3.9.3.p7_mysql`

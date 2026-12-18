@@ -28,7 +28,6 @@ CREATE TABLE intermediari
 	cod_connettore_gpd VARCHAR(35) COMMENT 'Riferimento alle properties in tabella connettori di configurazione dele connettore http verso il servizio gpd pagopa',
 	cod_connettore_fr VARCHAR(35) COMMENT 'Riferimento alle properties in tabella connettori di configurazione dele connettore http verso il servizio acquisizione-fr pagopa',
 	cod_connettore_backoffice_ec VARCHAR(35) COMMENT 'Riferimento alle properties in tabella connettori di configurazione dele connettore http verso il servizio backoffice-ec pagopa',
-	cod_connettore_ftp VARCHAR(35) COMMENT 'Riferimento alle properties in tabella connettori di configurazione dele connettore ftp verso pagopa',
 	denominazione VARCHAR(255) NOT NULL COMMENT 'Nome dell\'intermediario',
 	principal VARCHAR(756) NOT NULL COMMENT 'Principal in forma canonica con cui si autentica l\'intermediario a govpay',
 	principal_originale VARCHAR(756) NOT NULL COMMENT 'Principal con cui si autentica l\'intermediario a govpay',
@@ -132,6 +131,7 @@ CREATE TABLE domini
 	cod_connettore_secim VARCHAR(255) COMMENT 'Identificativo connettore secim',
 	cod_connettore_gov_pay VARCHAR(255) COMMENT 'Identificativo connettore govpay',
 	cod_connettore_hyper_sic_apk VARCHAR(255) COMMENT 'Identificativo connettore hypersic_apk',
+	cod_connettore_send VARCHAR(255) COMMENT 'Identificativo connettore SEND',
 	intermediato BOOLEAN NOT NULL COMMENT 'Indica se l\'ente e\' intermediato',
 	tassonomia_pago_pa VARCHAR(35) COMMENT 'Tassonomia PagoPA ente creditore',
 	scarica_fr BOOLEAN NOT NULL COMMENT 'Indica se scaricare i flussi di rendicontazione',
@@ -260,7 +260,7 @@ CREATE TABLE jppa_config
 	cod_dominio VARCHAR(35) NOT NULL COMMENT 'Identificativo del dominio',
 	cod_connettore VARCHAR(255) COMMENT 'Identificativo del connettore',
 	abilitato BOOLEAN NOT NULL COMMENT 'Indicazione se e\' abilitato ad operare',
-	data_ultima_rt DATETIME(3) DEFAULT 0 COMMENT 'Data ultima RT notificata correttamente',
+	data_ultima_rt DATETIME(3) COMMENT 'Data ultima RT notificata correttamente',
 	-- fk/pk columns
 	id BIGINT AUTO_INCREMENT COMMENT 'Identificativo fisico',
 	id_dominio BIGINT NOT NULL COMMENT 'Riferimento al dominio',
@@ -296,6 +296,7 @@ CREATE TABLE utenze_domini
 CREATE TABLE operatori
 (
 	nome VARCHAR(35) NOT NULL COMMENT 'Nome dell\'operatore',
+	preferenze LONGTEXT COMMENT 'Preferenze d\'uso del cruscotto, JSON opaco interpretato dal solo frontend',
 	-- fk/pk columns
 	id BIGINT AUTO_INCREMENT COMMENT 'Identificativo fisico',
 	id_utenza BIGINT NOT NULL COMMENT 'Riferimento all\'utenza dell\'operatore',
@@ -353,7 +354,7 @@ CREATE TABLE tracciati
 	tipo VARCHAR(10) NOT NULL COMMENT 'Tipologia di tracciato',
 	stato VARCHAR(12) NOT NULL COMMENT 'Stato di lavorazione del tracciato',
 	descrizione_stato VARCHAR(256) COMMENT 'Descrizione dello stato di lavorazione del tracciato',
-	data_caricamento DATETIME(3) NOT NULL DEFAULT now() COMMENT 'Data di caricamento del tracciato',
+	data_caricamento DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3) COMMENT 'Data di caricamento del tracciato',
 	data_completamento DATETIME(3) COMMENT 'Data di fine lavorazione del tracciato',
 	bean_dati LONGTEXT COMMENT 'Dataset custom del tracciato',
 	file_name_richiesta VARCHAR(256) COMMENT 'Filename del tracciato',
@@ -562,10 +563,10 @@ CREATE TABLE versamenti
 	stato_versamento VARCHAR(35) NOT NULL COMMENT 'Stato di pagamento della pendenza',
 	descrizione_stato VARCHAR(255) COMMENT 'Descrizione dello stato di pagamento della pendenza',
 	aggiornabile BOOLEAN NOT NULL COMMENT 'Indica se, decorsa la dataScadenza, deve essere aggiornato da remoto o essere considerato scaduto',
-	data_creazione DATETIME(3) NOT NULL DEFAULT now() COMMENT 'Data di inserimento della pendenza',
+	data_creazione DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3) COMMENT 'Data di inserimento della pendenza',
 	data_validita DATETIME COMMENT 'Data entro la quale i dati della pendenza risultano validi e non richiedono aggiornamenti',
 	data_scadenza DATETIME COMMENT 'Data oltre la quale la pendenza non e\' pagabile',
-	data_ora_ultimo_aggiornamento DATETIME(3) NOT NULL DEFAULT now() COMMENT 'Data dell\'ultima variazione dei dati della pendenza',
+	data_ora_ultimo_aggiornamento DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3) COMMENT 'Data dell\'ultima variazione dei dati della pendenza',
 	causale_versamento VARCHAR(1024) COMMENT 'Descrizione dell\'avviso di pagamento associato alla pendenza',
 	debitore_tipo VARCHAR(1) COMMENT 'Tipo dell\'identificativo del debitore',
 	debitore_identificativo VARCHAR(35) NOT NULL COMMENT 'Codice fiscale o partita iva del soggetto debitore',
@@ -613,6 +614,11 @@ CREATE TABLE versamenti
 	proprieta LONGTEXT,
 	data_ultima_modifica_aca DATETIME COMMENT 'Data ultima modifica dati da inviare ad ACA',
 	data_ultima_comunicazione_aca DATETIME COMMENT 'Data ultima comunicazione con ACA conclusa con successo',
+	send_abilitato BOOLEAN NOT NULL COMMENT 'Indica se la pendenza e\' abilitata all\'attualizzazione dell\'importo tramite SEND',
+	send_importo_totale DOUBLE COMMENT 'Importo della pendenza attualizzato con le spese di notifica SEND',
+	send_data_aggiornamento DATETIME COMMENT 'Data di attualizzazione dell\'importo tramite SEND',
+	send_nav VARCHAR(18) COMMENT 'NAV notificato su SEND da usare nella attualizzazione al posto del numero avviso della pendenza',
+	data_pubblicazione DATETIME COMMENT 'Data di pubblicazione della pendenza: prima della data non risulta pagabile e non viene inviata ad ACA',
 	-- fk/pk columns
 	id BIGINT AUTO_INCREMENT COMMENT 'Identificativo fisico',
 	id_tipo_versamento_dominio BIGINT NOT NULL COMMENT 'Riferimento al tipo pendenza dominio afferente',
@@ -645,6 +651,7 @@ CREATE INDEX idx_vrs_avv_mail_prom_scad ON versamenti (avv_mail_prom_scad_notifi
 CREATE INDEX idx_vrs_avv_io_prom_scad ON versamenti (avv_app_io_prom_scad_notificat,avv_app_io_data_prom_scadenza DESC);
 CREATE INDEX idx_vrs_iuv_dominio ON versamenti (iuv_versamento,id_dominio);
 CREATE INDEX idx_vrs_sped_aca ON versamenti (data_ultima_modifica_aca DESC,data_ultima_comunicazione_aca DESC);
+CREATE INDEX idx_versamenti_data_ult_agg_id ON versamenti (data_ora_ultimo_aggiornamento DESC,id DESC);
 
 
 
@@ -694,7 +701,7 @@ CREATE TABLE trac_notif_pag
 	tipo VARCHAR(20) NOT NULL COMMENT 'Tipo Tracciato',
 	versione VARCHAR(20) NOT NULL COMMENT 'Versione tracciato',
 	stato VARCHAR(20) NOT NULL COMMENT 'stato della notifica',
-	data_creazione DATETIME(3) NOT NULL DEFAULT now() COMMENT 'data creazione della notifica',
+	data_creazione DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3) COMMENT 'data creazione della notifica',
 	data_rt_da DATETIME(3) NOT NULL COMMENT 'data minima delle RT trasmesse',
 	data_rt_a DATETIME(3) NOT NULL COMMENT 'data massima delle RT trasmesse',
 	data_caricamento DATETIME(3) COMMENT 'data caricamento',
@@ -720,14 +727,14 @@ CREATE TABLE rpt
 	ccp VARCHAR(35) NOT NULL COMMENT 'Codice Contesto di Pagamento della RPT',
 	cod_dominio VARCHAR(35) NOT NULL COMMENT 'Identificativo dell\'ente creditore',
 	cod_msg_richiesta VARCHAR(35) NOT NULL COMMENT 'Identificativo dell\'RPT',
-	data_msg_richiesta DATETIME(3) NOT NULL DEFAULT now() COMMENT 'Data di creazione della RPT',
+	data_msg_richiesta DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3) COMMENT 'Data di creazione della RPT',
 	stato VARCHAR(35) NOT NULL COMMENT 'Stato della RPT',
 	descrizione_stato LONGTEXT COMMENT 'Descrizione dello stato della RPT',
 	cod_sessione VARCHAR(255) COMMENT 'Codice della sessione di pagamento assegnata da GovPay',
 	cod_sessione_portale VARCHAR(255) COMMENT 'Codice della sessione di pagamento assegnato dal Portale',
 	psp_redirect_url VARCHAR(512) COMMENT 'Url di redirezione per procedere al pagamento',
 	xml_rpt MEDIUMBLOB COMMENT 'XML della RPT codificato in base64',
-	data_aggiornamento_stato DATETIME(3) NOT NULL DEFAULT now() COMMENT 'Data dell\'ultimo aggiornamento di stato della RPT',
+	data_aggiornamento_stato DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3) COMMENT 'Data dell\'ultimo aggiornamento di stato della RPT',
 	callback_url LONGTEXT COMMENT 'Url di ritorno al portale di pagamento',
 	modello_pagamento VARCHAR(16) NOT NULL COMMENT 'Indicazione sul modello di pagamento della RPT',
 	cod_msg_ricevuta VARCHAR(35) COMMENT 'Codice identificativo della RT',
@@ -765,6 +772,7 @@ CREATE INDEX idx_rpt_fk_vrs ON rpt (id_versamento);
 CREATE INDEX idx_rpt_data_msg_richiesta ON rpt (data_msg_richiesta);
 CREATE INDEX idx_rpt_ric_pend_scad ON rpt (cod_dominio,versione,data_msg_richiesta);
 CREATE INDEX idx_rpt_data_msg_ricevuta ON rpt (data_msg_ricevuta);
+CREATE INDEX idx_rpt_data_msg_ricevuta_id ON rpt (data_msg_ricevuta DESC,id DESC);
 ALTER TABLE rpt ADD CONSTRAINT unique_rpt_id_transazione UNIQUE INDEX idx_rpt_id_transazione (iuv, ccp, cod_dominio);
 
 
@@ -773,10 +781,10 @@ CREATE TABLE notifiche
 (
 	tipo_esito VARCHAR(16) NOT NULL COMMENT 'Tipologia della notifica',
 	-- Precisione ai millisecondi supportata dalla versione 5.6.4, se si utilizza una versione precedente non usare il suffisso '(3)'
-	data_creazione DATETIME(3) NOT NULL DEFAULT now() COMMENT 'Data di creazione della notifica',
+	data_creazione DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3) COMMENT 'Data di creazione della notifica',
 	stato VARCHAR(16) NOT NULL COMMENT 'Stato di comunicazione della notifica',
 	descrizione_stato VARCHAR(255) COMMENT 'Descrizione dello stato di comunicazione della notifica',
-	data_aggiornamento_stato DATETIME(3) NOT NULL DEFAULT now() COMMENT 'Data dell\'ultimo aggiornamento',
+	data_aggiornamento_stato DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3) COMMENT 'Data dell\'ultimo aggiornamento',
 	data_prossima_spedizione DATETIME NOT NULL COMMENT 'Data di prossima spedizione della notiifca',
 	tentativi_spedizione BIGINT COMMENT 'Numero di tentativi di consegna della notifica',
 	-- fk/pk columns
@@ -802,10 +810,10 @@ CREATE TABLE notifiche_app_io
 	cod_dominio VARCHAR(35) NOT NULL COMMENT 'Ente Creditore della pendenza',
 	iuv VARCHAR(35) NOT NULL COMMENT 'Iuv della pendenza',
 	tipo_esito VARCHAR(16) NOT NULL COMMENT 'Tipologia della notifica',
-	data_creazione DATETIME(3) NOT NULL DEFAULT now() COMMENT 'Data di creazione della notifica',
+	data_creazione DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3) COMMENT 'Data di creazione della notifica',
 	stato VARCHAR(16) NOT NULL COMMENT 'Stato di comunicazione della notifica',
 	descrizione_stato VARCHAR(255) COMMENT 'Descrizione dello stato di comunicazione della notifica',
-	data_aggiornamento_stato DATETIME(3) NOT NULL DEFAULT now() COMMENT 'Data dell\'ultimo aggiornamento',
+	data_aggiornamento_stato DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3) COMMENT 'Data dell\'ultimo aggiornamento',
 	data_prossima_spedizione DATETIME NOT NULL COMMENT 'Data di prossima spedizione della notiifca',
 	tentativi_spedizione BIGINT COMMENT 'Numero di tentativi di consegna della notifica',
 	id_messaggio VARCHAR(255) COMMENT 'Identificativo della notifica nel sistema App IO',
@@ -830,7 +838,7 @@ CREATE INDEX idx_nai_da_spedire ON notifiche_app_io (stato,data_prossima_spedizi
 CREATE TABLE promemoria
 (
 	tipo VARCHAR(16) NOT NULL,
-	data_creazione DATETIME(3) NOT NULL DEFAULT now() COMMENT 'Data di creazione del promemoria',
+	data_creazione DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3) COMMENT 'Data di creazione del promemoria',
 	stato VARCHAR(16) NOT NULL COMMENT 'Stato di comunicazione del promemoria',
 	descrizione_stato VARCHAR(1024) COMMENT 'Descrizione dello stato di comunicazione del promemoria',
 	destinatario_to VARCHAR(256) NOT NULL COMMENT 'Indirizzo email al quale spedire il promemoria',
@@ -839,8 +847,8 @@ CREATE TABLE promemoria
 	oggetto VARCHAR(512) COMMENT 'Oggetto email promemoria',
 	messaggio LONGTEXT COMMENT 'Messaggio email promemoria',
 	allega_pdf BOOLEAN NOT NULL DEFAULT false COMMENT 'Indica se allegare l\'avviso di pagamento alla email promemoria',
-	data_aggiornamento_stato DATETIME(3) NOT NULL DEFAULT now() COMMENT 'Data dell\'ultimo aggiornamento',
-	data_prossima_spedizione DATETIME(3) NOT NULL DEFAULT now() COMMENT 'Data di prossima spedizione del promemoria',
+	data_aggiornamento_stato DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3) COMMENT 'Data dell\'ultimo aggiornamento',
+	data_prossima_spedizione DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3) COMMENT 'Data di prossima spedizione del promemoria',
 	tentativi_spedizione BIGINT COMMENT 'Numero di tentativi di consegna del promemoria',
 	-- fk/pk columns
 	id BIGINT AUTO_INCREMENT COMMENT 'Identificativo fisico',
@@ -865,7 +873,7 @@ CREATE TABLE incassi
 	importo DOUBLE NOT NULL COMMENT 'Importo riconciliato',
 	data_valuta DATETIME(3) COMMENT 'Data valuta del bonifico',
 	data_contabile DATETIME(3) COMMENT 'Data contabile del bonifico',
-	data_ora_incasso DATETIME(3) NOT NULL DEFAULT  now() COMMENT 'Data della riconciliazione',
+	data_ora_incasso DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3) COMMENT 'Data della riconciliazione',
 	nome_dispositivo VARCHAR(512) COMMENT 'Riferimento al giornale di cassa',
 	iban_accredito VARCHAR(35) COMMENT 'Conto di accredito',
         sct VARCHAR(35) COMMENT 'Identificativo SEPA credit transfert',
@@ -901,7 +909,7 @@ CREATE TABLE fr
 	iur VARCHAR(35) NOT NULL COMMENT 'Identificativo Univoco di Riversamento',
 	data_ora_flusso DATETIME(3) NOT NULL COMMENT 'Data di emissione del flusso',
 	data_regolamento DATETIME(3) COMMENT 'Data dell\'operazione di regolamento bancario',
-	data_acquisizione DATETIME(3) NOT NULL DEFAULT now() COMMENT 'Data di acquisizione del flusso',
+	data_acquisizione DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3) COMMENT 'Data di acquisizione del flusso',
 	numero_pagamenti BIGINT COMMENT 'Numero di pagamenti rendicontati',
 	importo_totale_pagamenti DOUBLE COMMENT 'Importo totale rendicontato',
 	cod_bic_riversamento VARCHAR(35) COMMENT 'Bic del conto di riversamento',
@@ -940,9 +948,9 @@ CREATE TABLE pagamenti
 	iuv VARCHAR(35) NOT NULL COMMENT 'Identificativo univoco di versamento',
 	indice_dati INT NOT NULL COMMENT 'Indice progressivo della voce di pendenza',
 	importo_pagato DOUBLE NOT NULL COMMENT'Importo del pagamento',
-	data_acquisizione DATETIME(3) NOT NULL DEFAULT now() COMMENT 'Data acquisizione del pagamento',
+	data_acquisizione DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3) COMMENT 'Data acquisizione del pagamento',
 	iur VARCHAR(35) NOT NULL COMMENT 'Identificativo di riscossione',
-	data_pagamento DATETIME(3) NOT NULL DEFAULT now() COMMENT 'Data del pagamento',
+	data_pagamento DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3) COMMENT 'Data del pagamento',
 	commissioni_psp DOUBLE COMMENT 'Importo delle commissioni applicate dal psp',
 	tipo_allegato VARCHAR(2) COMMENT 'Tipo di allegato al pagamento',
 	allegato MEDIUMBLOB COMMENT 'Allegato al pagamento',
@@ -980,7 +988,7 @@ CREATE TABLE rendicontazioni
 	indice_dati INT COMMENT 'Progressivo di voce di penendza',
 	importo_pagato DOUBLE COMMENT 'Importo rendicontato',
 	esito INT COMMENT 'Codice di esito della rendicontazione',
-	data DATETIME(3) DEFAULT now() COMMENT 'Data di rendicontazione',
+	data DATETIME(3) DEFAULT CURRENT_TIMESTAMP(3) COMMENT 'Data di rendicontazione',
 	stato VARCHAR(35) NOT NULL COMMENT 'Stato della rendicontazione',
 	anomalie LONGTEXT COMMENT 'Anomalie riscontrate nella rendicontazione',
 	esegui_recupero_rt BOOLEAN NOT NULL DEFAULT true COMMENT 'indica se eseguire il recupero della ricevuta da pagoPA',
@@ -1023,6 +1031,7 @@ CREATE TABLE eventi
 	dati_pago_pa LONGTEXT COMMENT 'Dati relativi alle transazioni pagopa',
 	cod_versamento_ente VARCHAR(35) COMMENT 'Identificativo della pendenza nel verticale di competenza',
 	cod_applicazione VARCHAR(35) COMMENT 'Codice identificativo del verticale',
+	cod_documento VARCHAR(35) COMMENT 'Identificativo della posizione debitoria complessiva nel verticale di competenza',
 	iuv VARCHAR(35) COMMENT 'Identificativo univoco di versamento',
 	ccp VARCHAR(35) COMMENT 'Codice contesto di pagamento',
 	cod_dominio VARCHAR(35) COMMENT 'Identificativo dell\'Ente creditore',
@@ -1045,6 +1054,7 @@ CREATE TABLE eventi
 -- index
 CREATE INDEX idx_evt_data ON eventi (data);
 CREATE INDEX idx_evt_fk_vrs ON eventi (cod_applicazione,cod_versamento_ente);
+CREATE INDEX idx_evt_documento ON eventi (cod_applicazione,cod_documento);
 CREATE INDEX idx_evt_id_sessione ON eventi (id_sessione);
 CREATE INDEX idx_evt_iuv ON eventi (iuv);
 CREATE INDEX idx_evt_fk_fr ON eventi (id_fr);
@@ -1074,7 +1084,7 @@ CREATE UNIQUE INDEX index_batch_1 ON batch (cod_batch);
 
 CREATE TABLE stampe
 (
-	data_creazione DATETIME(3) NOT NULL DEFAULT now() COMMENT 'Data di creazione della stampa',
+	data_creazione DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3) COMMENT 'Data di creazione della stampa',
 	tipo VARCHAR(16) NOT NULL COMMENT 'Tipologia di stampa',
 	pdf MEDIUMBLOB COMMENT 'Byte della Stampa',
 	-- fk/pk columns
@@ -1125,10 +1135,11 @@ CREATE TABLE operazioni
 
 CREATE TABLE gp_audit
 (
-	data DATETIME(3) NOT NULL DEFAULT now() COMMENT 'Data di emissione dell\'audit',
+	data DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3) COMMENT 'Data di emissione dell\'audit',
 	id_oggetto BIGINT NOT NULL COMMENT 'Identificativo dell\'elemento modificato',
 	tipo_oggetto VARCHAR(255) NOT NULL COMMENT 'Tipo dell\'elemento modificato',
 	oggetto LONGTEXT NOT NULL COMMENT 'Serializzazione dell\'elemento modificato',
+	ip_richiedente VARCHAR(45) COMMENT 'Indirizzo IP del richiedente della modifica',
 	-- fk/pk columns
 	id BIGINT AUTO_INCREMENT COMMENT 'Identificativo fisico',
 	id_operatore BIGINT NOT NULL COMMENT 'Riferimento all\utente che ha richiesto la modifica',
@@ -1145,7 +1156,7 @@ CREATE TABLE ID_MESSAGGIO_RELATIVO
 	COUNTER BIGINT NOT NULL COMMENT 'Contatore progressivo',
 	PROTOCOLLO VARCHAR(255) NOT NULL COMMENT 'Tipologia di progressivo',
 	INFO_ASSOCIATA VARCHAR(255) NOT NULL COMMENT 'Namespace di generazione',
-	ora_registrazione DATETIME(3) DEFAULT now() COMMENT 'Ora di registrazione',
+	ora_registrazione DATETIME(3) DEFAULT CURRENT_TIMESTAMP(3) COMMENT 'Ora di registrazione',
 	-- fk/pk columns
 	-- fk/pk keys constraints
 	CONSTRAINT pk_ID_MESSAGGIO_RELATIVO PRIMARY KEY (PROTOCOLLO,INFO_ASSOCIATA)
@@ -1157,7 +1168,7 @@ CREATE TABLE allegati
 	nome VARCHAR(255) NOT NULL COMMENT 'Identificativo allegato',
 	tipo VARCHAR(255) COMMENT 'content-type allegato',
 	descrizione VARCHAR(255) COMMENT 'descrizione allegato',
-	data_creazione DATETIME(3) NOT NULL DEFAULT now() COMMENT 'data creazione allegato',
+	data_creazione DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3) COMMENT 'data creazione allegato',
 	raw_contenuto MEDIUMBLOB COMMENT 'contenuto allegato',
 	-- fk/pk columns
 	id BIGINT AUTO_INCREMENT,
@@ -1174,10 +1185,10 @@ CREATE TABLE sonde
 	classe VARCHAR(255) NOT NULL COMMENT 'Classe che implementa il check',
 	soglia_warn BIGINT NOT NULL COMMENT 'Soglia di warning',
 	soglia_error BIGINT NOT NULL COMMENT 'Soglia di errore',
-	data_ok DATETIME(3) DEFAULT now() COMMENT 'Data di ultima esecuzione del check con esito ok',
-	data_warn DATETIME(3) DEFAULT now() COMMENT 'Data di ultima esecuzione del check con esito warning',
-	data_error DATETIME(3) DEFAULT now() COMMENT 'Data di ultima esecuzione del check con esito errore',
-	data_ultimo_check DATETIME(3) DEFAULT now() COMMENT 'Data di ultima esecuzione del check',
+	data_ok DATETIME(3) DEFAULT CURRENT_TIMESTAMP(3) COMMENT 'Data di ultima esecuzione del check con esito ok',
+	data_warn DATETIME(3) DEFAULT CURRENT_TIMESTAMP(3) COMMENT 'Data di ultima esecuzione del check con esito warning',
+	data_error DATETIME(3) DEFAULT CURRENT_TIMESTAMP(3) COMMENT 'Data di ultima esecuzione del check con esito errore',
+	data_ultimo_check DATETIME(3) DEFAULT CURRENT_TIMESTAMP(3) COMMENT 'Data di ultima esecuzione del check',
 	dati_check LONGTEXT COMMENT 'Data di configurazione del check',
 	stato_ultimo_check INT COMMENT 'Esito dell\'ultima esecuzione del check',
 	-- fk/pk columns
@@ -1780,7 +1791,12 @@ SELECT versamenti.id,
     versamenti.data_ultima_modifica_aca,
     versamenti.data_ultima_comunicazione_aca,
     documenti.cod_documento,
-    documenti.descrizione AS doc_descrizione
+    documenti.descrizione AS doc_descrizione,
+    versamenti.data_pubblicazione,
+    versamenti.send_abilitato,
+    versamenti.send_importo_totale,
+    versamenti.send_data_aggiornamento,
+    versamenti.send_nav
     FROM versamenti LEFT JOIN documenti ON versamenti.id_documento = documenti.id;
 
 

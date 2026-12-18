@@ -172,7 +172,14 @@ public class VersamentoConverter {
 		
 		dto.setDataUltimaModificaAca(vo.getDataUltimaModificaAca());
 		dto.setDataUltimaComunicazioneAca(vo.getDataUltimaComunicazioneAca());
-		
+
+		dto.setSendAbilitato(vo.isSendAbilitato());
+		if(vo.getSendImportoTotale() != null)
+			dto.setSendImportoTotale(BigDecimal.valueOf(vo.getSendImportoTotale()));
+		dto.setSendDataAggiornamento(vo.getSendDataAggiornamento());
+		dto.setSendNav(vo.getSendNav());
+		dto.setDataPubblicazione(vo.getDataPubblicazione());
+
 		return dto;
 	}
 
@@ -219,7 +226,7 @@ public class VersamentoConverter {
 		vo.setDataScadenza(dto.getDataScadenza());
 		vo.setDataOraUltimoAggiornamento(dto.getDataUltimoAggiornamento());
 		if(dto.getCausaleVersamento() != null)
-			vo.setCausaleVersamento(dto.getCausaleVersamento().encode());
+			vo.setCausaleVersamento(dto.getCausaleVersamento().getSimple());
 		Anagrafica anagraficaDebitore = dto.getAnagraficaDebitore();
 		if(anagraficaDebitore.getTipo()!=null)
 			vo.setDebitoreTipo(anagraficaDebitore.getTipo().toString());
@@ -306,6 +313,13 @@ public class VersamentoConverter {
 		
 		vo.setDataUltimaModificaAca(dto.getDataUltimaModificaAca());
 		vo.setDataUltimaComunicazioneAca(dto.getDataUltimaComunicazioneAca());
+
+		vo.setSendAbilitato(dto.isSendAbilitato());
+		if(dto.getSendImportoTotale() != null)
+			vo.setSendImportoTotale(dto.getSendImportoTotale().doubleValue());
+		vo.setSendDataAggiornamento(dto.getSendDataAggiornamento());
+		vo.setSendNav(dto.getSendNav());
+		vo.setDataPubblicazione(dto.getDataPubblicazione());
 
 		return vo;
 	}

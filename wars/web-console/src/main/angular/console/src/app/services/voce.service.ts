@@ -5,6 +5,7 @@ export class Voce {
 
   public static ABILITA: string = 'Abilita';
   public static ABILITA_CONFIGURAZIONE_SSL: string = 'Abilita configurazione SSL';
+  public static ABILITA_GDE: string = 'Abilita giornale degli eventi';
   public static ABILITA_PROTOCOLLO_TLS: string = 'Abilita protocollo TLS';
   public static ABILITA_VERIFICATORE_HOSTNAME: string = 'Abilita verificatore hostname';
   public static ABILITATO: string = 'Abilitato';
@@ -278,6 +279,7 @@ export class Voce {
   public static RT_LINEA_TESTO_RIGA2: string = 'Testo riga 2';
 
   public static SCADENZA: string = 'Scadenza';
+  public static PUBBLICAZIONE: string = 'Pubblicazione';
   public static SCARICA_FR: string = 'Acquisizione Rendicontazioni';
   public static SCT: string = 'SCT';
   public static SECRET_CODE: string = 'Codice di segregazione';

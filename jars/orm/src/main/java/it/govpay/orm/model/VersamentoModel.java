@@ -57,6 +57,7 @@ public class VersamentoModel extends AbstractModel<Versamento> {
 		this.DATA_CREAZIONE = new Field("dataCreazione",java.util.Date.class,"Versamento",Versamento.class);
 		this.DATA_VALIDITA = new Field("dataValidita",java.util.Date.class,"Versamento",Versamento.class);
 		this.DATA_SCADENZA = new Field("dataScadenza",java.util.Date.class,"Versamento",Versamento.class);
+		this.DATA_PUBBLICAZIONE = new Field("dataPubblicazione",java.util.Date.class,"Versamento",Versamento.class);
 		this.DATA_ORA_ULTIMO_AGGIORNAMENTO = new Field("dataOraUltimoAggiornamento",java.util.Date.class,"Versamento",Versamento.class);
 		this.CAUSALE_VERSAMENTO = new Field("causaleVersamento",java.lang.String.class,"Versamento",Versamento.class);
 		this.DEBITORE_TIPO = new Field("debitoreTipo",java.lang.String.class,"Versamento",Versamento.class);
@@ -108,7 +109,11 @@ public class VersamentoModel extends AbstractModel<Versamento> {
 		this.PROPRIETA = new Field("proprieta",java.lang.String.class,"Versamento",Versamento.class);
 		this.DATA_ULTIMA_MODIFICA_ACA = new Field("dataUltimaModificaAca",java.util.Date.class,"Versamento",Versamento.class);
 		this.DATA_ULTIMA_COMUNICAZIONE_ACA = new Field("dataUltimaComunicazioneAca",java.util.Date.class,"Versamento",Versamento.class);
-	
+		this.SEND_ABILITATO = new Field("sendAbilitato",boolean.class,"Versamento",Versamento.class);
+		this.SEND_IMPORTO_TOTALE = new Field("sendImportoTotale",java.lang.Double.class,"Versamento",Versamento.class);
+		this.SEND_DATA_AGGIORNAMENTO = new Field("sendDataAggiornamento",java.util.Date.class,"Versamento",Versamento.class);
+		this.SEND_NAV = new Field("sendNav",java.lang.String.class,"Versamento",Versamento.class);
+
 	}
 	
 	public VersamentoModel(IField father){
@@ -129,6 +134,7 @@ public class VersamentoModel extends AbstractModel<Versamento> {
 		this.DATA_CREAZIONE = new ComplexField(father,"dataCreazione",java.util.Date.class,"Versamento",Versamento.class);
 		this.DATA_VALIDITA = new ComplexField(father,"dataValidita",java.util.Date.class,"Versamento",Versamento.class);
 		this.DATA_SCADENZA = new ComplexField(father,"dataScadenza",java.util.Date.class,"Versamento",Versamento.class);
+		this.DATA_PUBBLICAZIONE = new ComplexField(father,"dataPubblicazione",java.util.Date.class,"Versamento",Versamento.class);
 		this.DATA_ORA_ULTIMO_AGGIORNAMENTO = new ComplexField(father,"dataOraUltimoAggiornamento",java.util.Date.class,"Versamento",Versamento.class);
 		this.CAUSALE_VERSAMENTO = new ComplexField(father,"causaleVersamento",java.lang.String.class,"Versamento",Versamento.class);
 		this.DEBITORE_TIPO = new ComplexField(father,"debitoreTipo",java.lang.String.class,"Versamento",Versamento.class);
@@ -180,7 +186,11 @@ public class VersamentoModel extends AbstractModel<Versamento> {
 		this.PROPRIETA = new ComplexField(father,"proprieta",java.lang.String.class,"Versamento",Versamento.class);
 		this.DATA_ULTIMA_MODIFICA_ACA = new ComplexField(father,"dataUltimaModificaAca",java.util.Date.class,"Versamento",Versamento.class);
 		this.DATA_ULTIMA_COMUNICAZIONE_ACA = new ComplexField(father,"dataUltimaComunicazioneAca",java.util.Date.class,"Versamento",Versamento.class);
-	
+		this.SEND_ABILITATO = new ComplexField(father,"sendAbilitato",boolean.class,"Versamento",Versamento.class);
+		this.SEND_IMPORTO_TOTALE = new ComplexField(father,"sendImportoTotale",java.lang.Double.class,"Versamento",Versamento.class);
+		this.SEND_DATA_AGGIORNAMENTO = new ComplexField(father,"sendDataAggiornamento",java.util.Date.class,"Versamento",Versamento.class);
+		this.SEND_NAV = new ComplexField(father,"sendNav",java.lang.String.class,"Versamento",Versamento.class);
+
 	}
 	
 	
@@ -212,6 +222,7 @@ public class VersamentoModel extends AbstractModel<Versamento> {
 	public IField DATA_VALIDITA = null;
 	 
 	public IField DATA_SCADENZA = null;
+	public IField DATA_PUBBLICAZIONE = null;
 	 
 	public IField DATA_ORA_ULTIMO_AGGIORNAMENTO = null;
 	 
@@ -314,7 +325,15 @@ public class VersamentoModel extends AbstractModel<Versamento> {
 	public IField DATA_ULTIMA_MODIFICA_ACA = null;
 	 
 	public IField DATA_ULTIMA_COMUNICAZIONE_ACA = null;
-	 
+
+	public IField SEND_ABILITATO = null;
+
+	public IField SEND_IMPORTO_TOTALE = null;
+
+	public IField SEND_DATA_AGGIORNAMENTO = null;
+
+	public IField SEND_NAV = null;
+
 
 	@Override
 	public Class<Versamento> getModeledClass(){

@@ -17,7 +17,7 @@ And request { }
 When method put
 Then status 422
 And match response == { categoria: 'RICHIESTA', codice: 'SEMANTICA', descrizione: 'Richiesta non valida', dettaglio: '#notnull' }
-And match response.dettaglio contains '#("Il tipo pendenza " + idTipoPendenzaNonCensita + " indicato non esiste.")' 
+And match response.dettaglio contains ("Il tipo pendenza " + idTipoPendenzaNonCensita + " indicato non esiste.") 
 
 Scenario: tipoPendenza associato ad un dominio non esistente
 
@@ -31,4 +31,4 @@ When method put
 Then status 422
 
 * match response == { categoria: 'RICHIESTA', codice: 'SEMANTICA', descrizione: 'Richiesta non valida', dettaglio: '#notnull' }
-* match response.dettaglio contains '#("Il dominio " + idDominioNonCensito + " indicato non esiste.")' 
+* match response.dettaglio contains ("Il dominio " + idDominioNonCensito + " indicato non esiste.") 

@@ -1,0 +1,151 @@
+# Piano ZAP (Automation Framework) per il cruscotto nuovo (container).
+#
+# Perche' un piano e non "zap-baseline.py -t <url>": il baseline costruisce il
+# contesto dal solo host, mentre il piano dichiara l'ambito (includePaths) e le
+# fasi della scansione.
+#
+# Autenticazione: la console fa il login Basic chiamando /profilo con l'header
+# Authorization, e la console-api accetta quell'header su ogni richiesta (le
+# richieste che lo portano sono anche esenti dal CSRF, vedi govpay-common-auth).
+# Lo aggiunge ZAP stesso a tutte le richieste verso localhost, comprese quelle
+# del browser dello spiderClient, leggendo ZAP_AUTH_HEADER_VALUE e
+# ZAP_AUTH_HEADER_SITE dall'ambiente del container: le credenziali non passano
+# da questo file. Le prepara jenkins.zap.sh; senza credenziali la scansione
+# vede solo la pagina di login e la specifica OpenAPI non si scarica.
+#
+# Restano fuori gli URL di logout: seguirli chiuderebbe la sessione a meta'
+# scansione.
+env:
+  contexts:
+    - name: console-nuova
+      urls:
+        - "http://localhost:10012"
+      includePaths:
+        - "http://localhost:10012.*"
+      excludePaths:
+        - ".*logout.*"
+  parameters:
+    failOnError: false
+    failOnWarning: false
+    progressToStdout: true
+
+jobs:
+  # Le segnalazioni verificate e accettate si dichiarano qui, una per volta e
+  # con il motivo nel commento: servono a tenere il report leggibile, non a
+  # nascondere i problemi. Il job va prima delle scansioni, perche' agisce
+  # sugli alert man mano che vengono sollevati.
+  # Gli alert marcati "False Positive" restano nei report, con la confidenza
+  # "False Positive".
+  - type: alertFilter
+    alertFilters:
+      # SQL Injection, solo la tecnica booleana ("... AND 1=1 --" contro
+      # "... OR 1=1 --") sui body delle API: falso positivo verificato in
+      # link-it/govpay-console-api#178 e #175. Le query della console-api sono
+      # Criteria API, JPQL con parametri o JdbcTemplate con parametri, senza SQL
+      # composto con i valori ricevuti; le risposte diverse fra le due condizioni
+      # dipendono dallo stato che cambia fra una richiesta e l'altra (risorsa
+      # appena creata, 409, ETag, validazione). Le altre tecniche della regola
+      # (errori SQL, UNION, tempi) restano attive e verrebbero segnalate.
+      - ruleId: 40018
+        newRisk: "False Positive"
+        url: "http://localhost:10012/govpay-console-api/.*"
+        urlRegex: true
+        attack: '.* (AND|OR) [''"]?1[''"]?=[''"]?1.*'
+        attackRegex: true
+      # PII Disclosure: la regola cerca numeri di carta di credito (prefisso
+      # del circuito e cifra di controllo di Luhn) nelle risposte. Nelle API
+      # della console sono IUV, numeri avviso o identificativi di 15-19 cifre
+      # che per caso superano il controllo (es. 340000000000439 nella lista
+      # delle ricevute, preso per American Express). GovPay non tratta numeri
+      # di carta: il pagamento avviene su pagoPA.
+      - ruleId: 10062
+        newRisk: "False Positive"
+        url: "http://localhost:10012/govpay-console-api/.*"
+        urlRegex: true
+        evidence: "[0-9]{13,19}"
+        evidenceRegex: true
+      # Timestamp Disclosure: numeri di 10 cifre dentro gli identificativi
+      # restituiti dalle API (es. idFlusso "2026-12-15GovPAYPsp1-1800327348"
+      # delle rendicontazioni), che la regola legge come date Unix. Le date
+      # delle API sono in formato ISO 8601.
+      - ruleId: 10096
+        newRisk: "False Positive"
+        url: "http://localhost:10012/govpay-console-api/.*"
+        urlRegex: true
+        evidence: "[0-9]{10}"
+        evidenceRegex: true
+
+  - type: passiveScan-config
+    parameters:
+      maxAlertsPerRule: 10
+    rules:
+      # Authentication Credentials Captured: spenta. L'header Basic lo aggiunge
+      # ZAP stesso a ogni richiesta (ZAP_AUTH_HEADER_VALUE, vedi sopra), su http
+      # perche' l'ambiente di prova non ha TLS: non e' un comportamento della
+      # console ne' dell'API. Si spegne la regola invece di marcarla falso
+      # positivo perche' il testo dell'alert riporta in chiaro utente e password
+      # di prova, e finirebbe nei report.
+      - id: 10105
+        threshold: "off"
+
+  # Specifica OpenAPI della console-api, servita dalla stessa API (solo ad
+  # autenticati): da' all'active scan tutte le operazioni, anche quelle che lo
+  # spider non raggiunge navigando (POST, PUT, DELETE, filtri delle liste).
+  # targetUrl sostituisce il server "/" dichiarato nella specifica.
+  - type: openapi
+    parameters:
+      apiUrl: "http://localhost:10012/govpay-console-api/openapi/openapi.yaml"
+      targetUrl: "http://localhost:10012/govpay-console-api"
+      context: console-nuova
+
+  # Spider classico: la struttura statica (asset, pagine servite dal server).
+  - type: spider
+    parameters:
+      context: console-nuova
+      maxDuration: 3
+
+  # Spider client: indispensabile su una SPA Angular, dove la navigazione
+  # avviene in JavaScript e lo spider classico vedrebbe una pagina sola.
+  # Da autenticato percorre i menu e le liste, con identificativi veri.
+  - type: spiderClient
+    parameters:
+      context: console-nuova
+      maxDuration: 5
+
+  - type: passiveScan-wait
+    parameters:
+      maxDuration: 5
+
+  # Scansione attiva: ZAP attacca le richieste raccolte sopra (injection, XSS,
+  # path traversal, ...). Gira dopo i test e l'accessibilita', su un ambiente
+  # che la pipeline smonta subito dopo: i dati che altera non servono piu'.
+  # I limiti di durata tengono la notturna sotto controllo: una regola che
+  # supera maxRuleDurationInMins viene saltata, e lo dice il report.
+  - type: activeScan
+    parameters:
+      context: console-nuova
+      maxRuleDurationInMins: 3
+      maxScanDurationInMins: 20
+      threadPerHost: 4
+
+  # Anche le risposte dell'active scan passano dalla scansione passiva.
+  - type: passiveScan-wait
+    parameters:
+      maxDuration: 3
+
+  - type: report
+    parameters:
+      template: traditional-html
+      reportDir: /zap/wrk
+      reportFile: console-nuova.html
+      reportTitle: "ZAP - il cruscotto nuovo (container)"
+  - type: report
+    parameters:
+      template: traditional-json
+      reportDir: /zap/wrk
+      reportFile: console-nuova.json
+  - type: report
+    parameters:
+      template: traditional-xml
+      reportDir: /zap/wrk
+      reportFile: console-nuova.xml

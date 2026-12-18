@@ -27,7 +27,7 @@
 		"metadata": "##null"
 	},
 	"rt": "##null",
-	"pendenza": {
+	"pendenza": { "sendAbilitato": "##boolean",
 		"causale": "#notnull",
 		"soggettoPagatore": "##null",
 		"importo": "#? isImportoConDueDecimali(_)",

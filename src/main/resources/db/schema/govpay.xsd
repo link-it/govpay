@@ -120,6 +120,12 @@
 		</xsd:restriction>
 	</xsd:simpleType>
 
+	<xsd:simpleType name="String45">
+		<xsd:restriction base="xsd:string">
+			<xsd:maxLength value="45"/>
+		</xsd:restriction>
+	</xsd:simpleType>
+
 	<xsd:simpleType name="String36">
 		<xsd:restriction base="xsd:string">
 			<xsd:maxLength value="36"/>
@@ -566,6 +572,7 @@
 			<xsd:element name="codConnettoreSecim" type="xsd:string" minOccurs="0"/>
 			<xsd:element name="codConnettoreGovPay" type="xsd:string" minOccurs="0"/>
 			<xsd:element name="codConnettoreHyperSicAPK" type="xsd:string" minOccurs="0"/>
+			<xsd:element name="codConnettoreSend" type="xsd:string" minOccurs="0"/>
 			<xsd:element name="intermediato" type="xsd:boolean"/>
 			<xsd:element name="tassonomiaPagoPA" type="String35" minOccurs="0"/>
 			<xsd:element name="scaricaFr" type="xsd:boolean"/>
@@ -666,7 +673,6 @@
 			<xsd:element name="codConnettoreGPD" type="String35" minOccurs="0"/>
 			<xsd:element name="codConnettoreFR" type="String35" minOccurs="0"/>
 			<xsd:element name="codConnettoreBackofficeEC" type="String35" minOccurs="0"/>
-			<xsd:element name="codConnettoreFtp" type="String35" minOccurs="0"/>
 			<xsd:element name="denominazione" type="xsd:string"/>
 			<xsd:element name="principal" type="String4000"/>
 			<xsd:element name="principalOriginale" type="String4000"/>
@@ -912,6 +918,7 @@
 					</xsd:appinfo>
 				</xsd:annotation>
 			</xsd:element>
+			<xsd:element name="ipRichiedente" type="String45" minOccurs="0"/>
 		</xsd:sequence>
 	</xsd:complexType>
 
@@ -1089,6 +1096,7 @@
 				</xsd:annotation>
 			</xsd:element>
 			<xsd:element name="nome" type="String35"/>
+			<xsd:element name="preferenze" type="xsd:string" minOccurs="0"/>
 		</xsd:sequence>
 	</xsd:complexType>
 
@@ -1830,6 +1838,10 @@
 							<linkit:sql-table-index-field name="dataUltimaModificaAca" order="DESC" ignoreTypeCompatibility="true"/>
 							<linkit:sql-table-index-field name="dataUltimaComunicazioneAca" order="DESC" ignoreTypeCompatibility="true"/>
 						</linkit:sql-table-index>
+						<linkit:sql-table-index name="idx_versamenti_data_ult_agg_id">
+							<linkit:sql-table-index-field name="dataOraUltimoAggiornamento" order="DESC" ignoreTypeCompatibility="true"/>
+							<linkit:sql-table-index-field name="id" order="DESC"/>
+						</linkit:sql-table-index>
 					</linkit:sql-table-mapping>
 				</linkit:generator>
 			</xsd:appinfo>
@@ -2028,6 +2040,11 @@
 
 			<xsd:element name="dataUltimaModificaAca" type="xsd:dateTime" minOccurs="0"/>
 			<xsd:element name="dataUltimaComunicazioneAca" type="xsd:dateTime" minOccurs="0"/>
+			<xsd:element name="sendAbilitato" type="xsd:boolean"/>
+			<xsd:element name="sendImportoTotale" type="xsd:double" minOccurs="0"/>
+			<xsd:element name="sendDataAggiornamento" type="xsd:dateTime" minOccurs="0"/>
+			<xsd:element name="sendNav" type="xsd:string" minOccurs="0"/>
+			<xsd:element name="dataPubblicazione" type="xsd:dateTime" minOccurs="0"/>
 		</xsd:sequence>
 	</xsd:complexType>
 
@@ -2093,6 +2110,10 @@
 							<linkit:sql-table-index-field name="codApplicazione"/>
 							<linkit:sql-table-index-field name="codVersamentoEnte"/>
 						</linkit:sql-table-index>
+						<linkit:sql-table-index name="idx_evt_documento">
+							<linkit:sql-table-index-field name="codApplicazione"/>
+							<linkit:sql-table-index-field name="codDocumento"/>
+						</linkit:sql-table-index>
 						<linkit:sql-table-index name="idx_evt_id_sessione">
 							<linkit:sql-table-index-field name="idSessione"/>
 						</linkit:sql-table-index>
@@ -2145,6 +2166,7 @@
 
 			<xsd:element name="codVersamentoEnte" type="String35" minOccurs="0"/>
 			<xsd:element name="codApplicazione" type="String35" minOccurs="0"/>
+			<xsd:element name="codDocumento" type="String35" minOccurs="0"/>
 
 			<xsd:element name="iuv" type="String35" minOccurs="0"/>
 			<xsd:element name="ccp" type="String35" minOccurs="0"/>
@@ -2369,6 +2391,10 @@
 						</linkit:sql-table-index>
 						<linkit:sql-table-index name="idx_rpt_data_msg_ricevuta">
 							<linkit:sql-table-index-field name="dataMsgRicevuta" ignoreTypeCompatibility="true"/>
+						</linkit:sql-table-index>
+						<linkit:sql-table-index name="idx_rpt_data_msg_ricevuta_id">
+							<linkit:sql-table-index-field name="dataMsgRicevuta" order="DESC" ignoreTypeCompatibility="true"/>
+							<linkit:sql-table-index-field name="id" order="DESC"/>
 						</linkit:sql-table-index>
 					</linkit:sql-table-mapping>
 				</linkit:generator>
@@ -4309,6 +4335,11 @@
 
 			<xsd:element name="codDocumento" type="String35" minOccurs="0"/>
 			<xsd:element name="docDescrizione" type="String255" minOccurs="0"/>
+			<xsd:element name="dataPubblicazione" type="xsd:dateTime" minOccurs="0"/>
+			<xsd:element name="sendAbilitato" type="xsd:boolean"/>
+			<xsd:element name="sendImportoTotale" type="xsd:double" minOccurs="0"/>
+			<xsd:element name="sendDataAggiornamento" type="xsd:dateTime" minOccurs="0"/>
+			<xsd:element name="sendNav" type="xsd:string" minOccurs="0"/>
 
 			<xsd:element name="proprieta" type="xsd:string" minOccurs="0">
 				<xsd:annotation>

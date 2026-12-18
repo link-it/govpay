@@ -24,8 +24,10 @@ import java.lang.reflect.InvocationTargetException;
 import java.math.BigDecimal;
 import java.math.BigInteger;
 import java.text.MessageFormat;
+import java.text.SimpleDateFormat;
 import java.util.ArrayList;
 import java.util.Base64;
+import java.util.Calendar;
 import java.util.Collections;
 import java.util.Date;
 import java.util.HashMap;
@@ -62,6 +64,7 @@ import it.govpay.bd.model.TipoVersamentoDominio;
 import it.govpay.bd.model.UnitaOperativa;
 import it.govpay.bd.model.Versamento;
 import it.govpay.bd.pagamento.EventiBD;
+import it.govpay.bd.pagamento.VersamentiBD;
 import it.govpay.core.autorizzazione.AuthorizationManager;
 import it.govpay.core.beans.EsitoOperazione;
 import it.govpay.core.beans.EventoContext;
@@ -82,6 +85,7 @@ import it.govpay.core.exceptions.VersamentoNonValidoException;
 import it.govpay.core.exceptions.VersamentoScadutoException;
 import it.govpay.core.exceptions.VersamentoSconosciutoException;
 import it.govpay.core.utils.client.IVerificaClient;
+import it.govpay.core.utils.client.SendClient;
 import it.govpay.core.utils.client.VerificaClient;
 import it.govpay.core.utils.client.exception.ClientException;
 import it.govpay.core.utils.client.exception.ClientInitializeException;
@@ -91,6 +95,7 @@ import it.govpay.core.utils.tracciati.validator.PendenzaPostValidator;
 import it.govpay.core.utils.trasformazioni.TrasformazioniUtils;
 import it.govpay.core.utils.trasformazioni.exception.TrasformazioneException;
 import it.govpay.model.Anagrafica.TIPO;
+import it.govpay.model.Connettore;
 import it.govpay.model.IbanAccredito;
 import it.govpay.model.Iuv.TipoIUV;
 import it.govpay.model.SingoloVersamento.StatoSingoloVersamento;
@@ -343,12 +348,25 @@ public class VersamentoUtils {
 						
 						LogUtils.logError(log, MessageFormat.format(DEBUG_MSG_RILEVATA_ECCEZIONE_DURANTE_IL_PROCESSO_DI_AGGIORNAMENTO_DELLA_PENDENZA_LA_PROPRIETA_AGGIORNAMENTO_VALIDITA_MANDATORIO_FALSE_QUINDI_VERRA_UTILIZZATA_LA_PENDENZA_ORIGINALE_ERRORE_0, e.getMessage()),e);
 					} 
+				} else if(versamento.isSendAbilitato()) {
+					// connettore verifica non definito, ma la pendenza e' soggetta ad attualizzazione: le spese
+					// di notifica dipendono dal connettore SEND del dominio e non da quello di verifica
+					// dell'applicazione, quindi vanno recuperate comunque. L'attualizzazione prende qui il posto
+					// della riacquisizione dal gestionale, e per questo precede il controllo sulla mandatorieta'
+					// dell'aggiornamento: la pendenza non resta ferma al dato non aggiornato.
+					aggiornaImportoSend(versamento, log);
 				} else if(GovpayConfig.getInstance().isAggiornamentoValiditaMandatorio()) 
 					// connettore verifica non definito, versamento non aggiornabile
 					throw new VersamentoScadutoException(versamento.getApplicazione(configWrapper).getCodApplicazione(), codVersamentoEnte, bundlekeyD, debitoreD, dominioD, iuvD, versamento.getDataScadenza());
-			} else {
-				// versamento valido
-			} 
+			} else if(versamento.isSendAbilitato() && (isConnettoreSendAbilitato(versamento.getDominio(configWrapper)) || isPrimaVoceSpeseNotificaSend(versamento, configWrapper))) {
+				// versamento valido, ma soggetto ad attualizzazione: le spese di notifica non dipendono dalla
+				// data di validita', quindi SEND va interrogato anche quando la pendenza non e' da riacquisire.
+				// Solo con il connettore SEND configurato: senza, una pendenza valida resta pagabile com'e'
+				// anche con aggiornamentoValiditaMandatorio, che riguarda la pendenza non piu' valida.
+				// Fa eccezione la prima voce a importo 0 (Issue #913), che senza spese andrebbe a pagoPA a 0:
+				// senza connettore SEND si applica l'importo base, come per un'interrogazione fallita.
+				aggiornaImportoSend(versamento, log);
+			}
 		}
 		return versamento;
 	}
@@ -448,6 +466,13 @@ public class VersamentoUtils {
 			boolean generaIuv = VersamentoUtils.generaIUV(versamento);
 			versamento.setTipo(tipo);
 			versamentoBusiness.caricaVersamento(versamento, generaIuv, true, false, null, null, true, false);
+
+			// attualizzazione dopo la verifica: qui la pendenza e' appena stata riacquisita dal gestionale,
+			// quindi le spese vanno ricalcolate sul dato aggiornato. Il ramo simmetrico, per l'applicazione
+			// priva di connettore di verifica, e' in aggiornaVersamento.
+			if(versamento.isSendAbilitato()) {
+				aggiornaImportoSend(versamento, log);
+			}
 		} catch (ClientInitializeException e) {
 			MessaggioDiagnosticoUtils.logMessaggioDiagnostico(log, ctx, MessaggioDiagnosticoCostanti.MSG_DIAGNOSTICO_VERIFICA_FAIL_KEY, applicazione.getCodApplicazione(), codVersamentoEnteD, bundlekeyD, debitoreD, dominioD, iuvD, e.getMessage());
 			eventoCtx.setSottotipoEsito(EsitoOperazione.INTERNAL.toString());
@@ -465,8 +490,121 @@ public class VersamentoUtils {
 		return versamento;
 	}
 
+	private static boolean isConnettoreSendAbilitato(Dominio dominio) {
+		Connettore connettoreSend = dominio.getConnettoreSend();
+		return connettoreSend != null && connettoreSend.isAbilitato();
+	}
 
-	public static Versamento inoltroPendenza(Applicazione applicazione, String codDominio, String codTipoVersamento, String codUnitaOperativa, String jsonBody, Logger log) 
+	/**
+	 * Interroga il servizio SEND per attualizzare l'importo della pendenza con le spese di notifica,
+	 * usando il NAV notificato su SEND se indicato (Issue #912) o altrimenti il numero avviso,
+	 * se non gia' fatto di recente (retention configurabile con la proprieta' it.govpay.client.send.retention).
+	 * Sulla pendenza ancora valida viene invocata da aggiornaVersamento se il dominio ha il connettore SEND.
+	 * Sul ramo della pendenza non piu' valida viene invocata dopo la verifica, da acquisisciVersamento, e
+	 * in alternativa ad essa da aggiornaVersamento quando l'applicazione non ha un connettore di verifica
+	 * configurato: l'attualizzazione dipende dal connettore SEND del dominio, non da quello di verifica
+	 * dell'applicazione. La doppia invocazione sui flussi che passano da entrambi e' assorbita dalla retention.
+	 * In caso di connettore non configurato o di errore nell'interrogazione del servizio, il comportamento
+	 * e' regolato dalla proprieta' di installazione 'aggiornamentoValiditaMandatorio': se mandatorio l'errore
+	 * viene rilanciato, altrimenti viene loggato un warning e si prosegue con l'importo originale della pendenza,
+	 * salvo la prima voce a importo 0 (Issue #913): vedi applicaImportoBaseSpeseNotificaSend.
+	 */
+	private static void aggiornaImportoSend(Versamento versamento, Logger log) throws ServiceException, GovPayException, IOException {
+		interrogaSend(versamento, log);
+		applicaImportoBaseSpeseNotificaSend(versamento, new BDConfigWrapper(ContextThreadLocal.get().getTransactionId(), true), log);
+	}
+
+	private static void interrogaSend(Versamento versamento, Logger log) throws ServiceException, GovPayException, IOException {
+		IContext ctx = ContextThreadLocal.get();
+		BDConfigWrapper configWrapper = new BDConfigWrapper(ctx.getTransactionId(), true);
+		Date now = new Date();
+		if(versamento.getSendDataAggiornamento() != null) {
+			long retention = GovpayConfig.getInstance().getRetentionSend();
+			if((now.getTime() - versamento.getSendDataAggiornamento().getTime()) < retention) {
+				LogUtils.logDebug(log, "Importo SEND per il versamento [{}] aggiornato di recente, nessuna nuova interrogazione necessaria.", versamento.getCodVersamentoEnte());
+				return;
+			}
+		}
+
+		// il noticeCode con cui si interroga SEND e' il NAV notificato, se l'avviso notificato e' stato sostituito
+		// da questa pendenza (Issue #912), altrimenti il numero avviso della pendenza: senza, la richiesta non e'
+		// componibile. Dopo la verifica il numero avviso lo garantisce caricaVersamento, ma sull'aggancio in
+		// aggiornaVersamento la pendenza arriva dalla base dati e puo' non averlo ancora assegnato.
+		String noticeCode = versamento.getSendNav() != null ? versamento.getSendNav() : versamento.getNumeroAvviso();
+		if(noticeCode == null) {
+			log.warn("Numero avviso non assegnato per il versamento [{}], attualizzazione dell'importo con le spese di notifica SEND non eseguita.", versamento.getCodVersamentoEnte());
+			return;
+		}
+		
+		EventoContext eventoCtx = new EventoContext(Componente.API_PAGOPA);
+		eventoCtx.setIuv(versamento.getIuvVersamento());
+		eventoCtx.setIdPendenza(versamento.getCodVersamentoEnte());
+		try {
+			Dominio dominio = versamento.getDominio(configWrapper);
+			eventoCtx.setCodDominio(dominio.getCodDominio());
+			eventoCtx.setIdA2A(versamento.getApplicazione(configWrapper).getCodApplicazione());
+			
+			Connettore connettoreSend = dominio.getConnettoreSend();
+			if(connettoreSend == null || !connettoreSend.isAbilitato()) {
+				throw new ClientInitializeException("Connettore SEND non configurato o non abilitato per il dominio " + dominio.getCodDominio());
+			}
+
+			SendClient sendClient = new SendClient(dominio, connettoreSend, eventoCtx);
+			Long importoEurocent = sendClient.recuperaImportoNotifica(dominio.getCodDominio(), noticeCode);
+			eventoCtx.setEsito(Esito.OK);
+			BigDecimal importoEuro = importoEurocent != null ? BigDecimal.valueOf(importoEurocent).movePointLeft(2) : null;
+
+			versamento.setSendImportoTotale(importoEuro);
+			versamento.setSendDataAggiornamento(now);
+			new VersamentiBD(configWrapper).updateVersamentoInformazioniSend(versamento.getId(), importoEuro, now);
+		} catch (ClientException e) {
+			eventoCtx.setSottotipoEsito(e.getResponseCode() + "");
+			eventoCtx.setEsito(Esito.KO);
+			eventoCtx.setDescrizioneEsito(e.getMessage());
+			eventoCtx.setException(e);
+			if(GovpayConfig.getInstance().isAggiornamentoValiditaMandatorio()) {
+				throw new GovPayException(e);
+			}
+			log.warn("Errore durante l'aggiornamento dell'importo SEND per il versamento [{}], si prosegue con l'importo originale della pendenza. Errore: {}", versamento.getCodVersamentoEnte(), e.getMessage(), e);
+		} catch (ClientInitializeException | ServiceException e) {
+			eventoCtx.setSottotipoEsito(EsitoOperazione.INTERNAL.toString());
+			eventoCtx.setEsito(Esito.KO);
+			eventoCtx.setDescrizioneEsito(e.getMessage());
+			eventoCtx.setException(e);
+			if(GovpayConfig.getInstance().isAggiornamentoValiditaMandatorio()) {
+				throw new GovPayException(e);
+			}
+			log.warn("Errore durante l'aggiornamento dell'importo SEND per il versamento [{}], si prosegue con l'importo originale della pendenza. Errore: {}", versamento.getCodVersamentoEnte(), e.getMessage(), e);
+		} finally {
+			if(eventoCtx.isRegistraEvento()) {
+				// log evento
+				EventiBD eventiBD = new EventiBD(configWrapper);
+				eventiBD.insertEvento(EventoUtils.toEventoDTO(eventoCtx,log));
+			}
+		}
+	}
+
+	/**
+	 * Prima voce a importo 0 (Issue #913): la voce non puo' andare a pagoPA a 0. Se dopo l'attualizzazione manca
+	 * la quota SEND, per qualunque motivo (interrogazione fallita, connettore SEND assente o disabilitato, risposta
+	 * senza importo), si usa l'importo base it.govpay.send.speseNotifica.importoBase, senza salvarlo, cosi' il
+	 * tentativo successivo interroga di nuovo SEND. Senza importo base la pendenza non e' pagabile.
+	 */
+	private static void applicaImportoBaseSpeseNotificaSend(Versamento versamento, BDConfigWrapper configWrapper, Logger log) throws ServiceException, GovPayException {
+		if(versamento.getSendImportoTotale() != null || !isPrimaVoceSpeseNotificaSend(versamento, configWrapper))
+			return;
+
+		BigDecimal importoBase = GovpayConfig.getInstance().getImportoBaseSpeseNotificaSend();
+		if(importoBase == null) {
+			String msg = MessageFormat.format("Spese di notifica SEND non disponibili per il versamento [{0}], che ha la prima voce a importo 0, e importo base non configurato: la pendenza non e'' pagabile.", versamento.getCodVersamentoEnte());
+			LogUtils.logError(log, msg);
+			throw new GovPayException(msg, EsitoOperazione.INTERNAL);
+		}
+		log.warn("Spese di notifica SEND non disponibili per il versamento [{}], si usa l'importo base [{}] sulla prima voce.", versamento.getCodVersamentoEnte(), importoBase);
+		versamento.setSendImportoTotale(importoBase);
+	}
+
+	public static Versamento inoltroPendenza(Applicazione applicazione, String codDominio, String codTipoVersamento, String codUnitaOperativa, String jsonBody, Logger log)
 			throws VersamentoScadutoException, VersamentoAnnullatoException, VersamentoDuplicatoException, VersamentoSconosciutoException, ServiceException, ClientException, GovPayException, VersamentoNonValidoException, IOException, ClientInitializeException {
 
 		IContext ctx = ContextThreadLocal.get();
@@ -635,6 +773,9 @@ public class VersamentoUtils {
 		BDConfigWrapper configWrapper = new BDConfigWrapper(ContextThreadLocal.get().getTransactionId(), true);
 		Versamento model = new Versamento();
 		model.setAggiornabile(versamento.isAggiornabile() == null ? true : versamento.isAggiornabile());
+		model.setSendAbilitato(versamento.isSendAbilitato() != null && versamento.isSendAbilitato());
+		model.setSendNav(versamento.getSendNav());
+		model.setDataPubblicazione(versamento.getDataPubblicazione());
 		model.setAnagraficaDebitore(toAnagraficaModel(versamento.getDebitore()));
 
 		CausaleSemplice causale = model.new CausaleSemplice();
@@ -836,6 +977,139 @@ public class VersamentoUtils {
 			throws GovPayException {
 		it.govpay.core.utils.VersamentoUtils.verifyNumeroAvviso(versamento.getNumeroAvviso(),dominio.getCodDominio(),dominio.getStazione().getCodStazione(),
 					dominio.getStazione().getApplicationCode(), dominio.getSegregationCode(), dominio.getAuxDigit(), applicazione.getCodApplicazione(), versamento.getCodVersamentoEnte());
+	}
+
+	/**
+	 * Controlli sul NAV notificato su SEND (Issue #912), da eseguire quando sono noti lo stato SEND
+	 * e il numero avviso definitivi della pendenza: in aggiornamento sendAbilitato e' quello salvato.
+	 * Il NAV notificato non puo' coincidere con il numero avviso della pendenza. Se appartiene a
+	 * un'altra pendenza ancora da pagare, annullarla e' onere dell'ente: finche' restano pagabili
+	 * entrambi gli avvisi, le spese di notifica possono essere incassate due volte.
+	 */
+	public static void validaSendNav(Versamento versamento, Applicazione applicazione) throws GovPayException {
+		String sendNav = versamento.getSendNav();
+		if(sendNav == null) return;
+
+		if(!versamento.isSendAbilitato())
+			throw new GovPayException(EsitoOperazione.VER_040, applicazione.getCodApplicazione(), versamento.getCodVersamentoEnte(), sendNav);
+
+		if(sendNav.equals(versamento.getNumeroAvviso()))
+			throw new GovPayException(EsitoOperazione.VER_041, applicazione.getCodApplicazione(), versamento.getCodVersamentoEnte(), sendNav);
+	}
+
+	/**
+	 * Controlli sulla voce a importo 0 di una pendenza abilitata a SEND (Issue #913): e' la voce che riceve
+	 * le spese di notifica attualizzate, quindi e' ammessa solo in prima posizione, di competenza dell'ente
+	 * creditore della pendenza. Senza SEND le voci a importo 0 restano rifiutate dalla validazione sintattica,
+	 * come prima.
+	 */
+	public static void validaVoceSpeseNotificaSend(Versamento versamento, Applicazione applicazione, Dominio dominio, BDConfigWrapper configWrapper) throws GovPayException, ServiceException {
+		if(!versamento.isSendAbilitato()) return;
+
+		List<SingoloVersamento> singoliVersamenti = versamento.getSingoliVersamenti(configWrapper);
+		if(singoliVersamenti == null || singoliVersamenti.isEmpty()) return;
+
+		for (int i = 1; i < singoliVersamenti.size(); i++) {
+			SingoloVersamento singoloVersamento = singoliVersamenti.get(i);
+			if(singoloVersamento.getImportoSingoloVersamento().compareTo(BigDecimal.ZERO) == 0)
+				throw new GovPayException(EsitoOperazione.VER_042, applicazione.getCodApplicazione(), versamento.getCodVersamentoEnte(), singoloVersamento.getCodSingoloVersamentoEnte());
+		}
+
+		SingoloVersamento primaVoce = singoliVersamenti.get(0);
+		if(primaVoce.getImportoSingoloVersamento().compareTo(BigDecimal.ZERO) != 0) return;
+
+		Dominio dominioVoce = primaVoce.getDominio(configWrapper);
+		if(dominioVoce != null && !dominioVoce.getCodDominio().equals(dominio.getCodDominio()))
+			throw new GovPayException(EsitoOperazione.VER_043, applicazione.getCodApplicazione(), versamento.getCodVersamentoEnte(), primaVoce.getCodSingoloVersamentoEnte(), dominioVoce.getCodDominio(), dominio.getCodDominio());
+	}
+
+	/**
+	 * Una nuova pendenza abilitata a SEND richiede il connettore SEND abilitato sul dominio: senza, le spese di
+	 * notifica non potrebbero mai essere attualizzate. Il controllo vale solo alla creazione: in aggiornamento
+	 * sendAbilitato resta quello salvato, e il connettore disabilitato in seguito e' gestito all'attualizzazione.
+	 */
+	public static void validaConnettoreSend(Versamento versamento, Applicazione applicazione, Dominio dominio) throws GovPayException {
+		if(versamento.isSendAbilitato() && !isConnettoreSendAbilitato(dominio))
+			throw new GovPayException(EsitoOperazione.VER_044, applicazione.getCodApplicazione(), versamento.getCodVersamentoEnte(), dominio.getCodDominio());
+	}
+
+	/**
+	 * Indica se la pendenza e' pubblicata (Issue #914): senza data di pubblicazione, oppure con la data raggiunta.
+	 * La data e' un giorno, valido dalle 00:00.
+	 */
+	public static boolean isPubblicato(Versamento versamento) {
+		return isPubblicato(versamento.getDataPubblicazione());
+	}
+
+	private static boolean isPubblicato(Date dataPubblicazione) {
+		return dataPubblicazione == null || !dataPubblicazione.after(new Date());
+	}
+
+	/**
+	 * Controlli sulla data di pubblicazione (Issue #914): antecedente alla data di scadenza, non oltre
+	 * it.govpay.pendenza.dataPubblicazione.giorniMassimi giorni dalla data corrente e, in aggiornamento, non futura
+	 * se la pendenza e' gia' pubblicata, perche' l'avviso non si puo' ritirare da pagoPA e dall'ACA.
+	 *
+	 * @param dataPubblicazioneSalvata la data salvata, in aggiornamento; null all'inserimento
+	 */
+	public static void validaDataPubblicazione(Versamento versamento, boolean aggiornamento, Date dataPubblicazioneSalvata, Applicazione applicazione) throws GovPayException {
+		Date dataPubblicazione = versamento.getDataPubblicazione();
+		if(dataPubblicazione == null) return;
+
+		SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd");
+
+		if(versamento.getDataScadenza() != null && !dataPubblicazione.before(versamento.getDataScadenza()))
+			throw new GovPayException(EsitoOperazione.VER_045, applicazione.getCodApplicazione(), versamento.getCodVersamentoEnte(), sdf.format(dataPubblicazione), sdf.format(versamento.getDataScadenza()));
+
+		if(isPubblicato(dataPubblicazione)) return;
+
+		if(aggiornamento && isPubblicato(dataPubblicazioneSalvata))
+			throw new GovPayException(EsitoOperazione.VER_047, applicazione.getCodApplicazione(), versamento.getCodVersamentoEnte(), sdf.format(dataPubblicazione));
+
+		int giorniMassimi = GovpayConfig.getInstance().getGiorniMassimiDataPubblicazione();
+		Calendar limite = Calendar.getInstance();
+		limite.set(Calendar.HOUR_OF_DAY, 0);
+		limite.set(Calendar.MINUTE, 0);
+		limite.set(Calendar.SECOND, 0);
+		limite.set(Calendar.MILLISECOND, 0);
+		limite.add(Calendar.DATE, giorniMassimi);
+		if(dataPubblicazione.after(limite.getTime()))
+			throw new GovPayException(EsitoOperazione.VER_046, applicazione.getCodApplicazione(), versamento.getCodVersamentoEnte(), sdf.format(dataPubblicazione), String.valueOf(giorniMassimi));
+	}
+
+	/**
+	 * Data di ultima modifica per l'ACA (Issue #914): la pendenza non ancora pubblicata viene inviata dal batch alla
+	 * data di pubblicazione, che il batch confronta con la data corrente.
+	 */
+	public static Date getDataUltimaModificaAca(Versamento versamento) {
+		Date now = new Date();
+		Date dataPubblicazione = versamento.getDataPubblicazione();
+		return dataPubblicazione != null && dataPubblicazione.after(now) ? dataPubblicazione : now;
+	}
+
+	/**
+	 * I promemoria via mail e App IO non ancora inviati non partono prima della data di pubblicazione (Issue #914).
+	 */
+	public static void applicaDataPubblicazioneAiPromemoria(Versamento versamento) {
+		Date dataPubblicazione = versamento.getDataPubblicazione();
+		if(dataPubblicazione == null) return;
+
+		if(!Boolean.TRUE.equals(versamento.getAvvisoNotificato()) && versamento.getDataNotificaAvviso() != null && versamento.getDataNotificaAvviso().before(dataPubblicazione))
+			versamento.setDataNotificaAvviso(dataPubblicazione);
+		if(!Boolean.TRUE.equals(versamento.getAvvMailPromemoriaScadenzaNotificato()) && versamento.getAvvMailDataPromemoriaScadenza() != null && versamento.getAvvMailDataPromemoriaScadenza().before(dataPubblicazione))
+			versamento.setAvvMailDataPromemoriaScadenza(dataPubblicazione);
+		if(!Boolean.TRUE.equals(versamento.getAvvAppIOPromemoriaScadenzaNotificato()) && versamento.getAvvAppIODataPromemoriaScadenza() != null && versamento.getAvvAppIODataPromemoriaScadenza().before(dataPubblicazione))
+			versamento.setAvvAppIODataPromemoriaScadenza(dataPubblicazione);
+	}
+
+	/**
+	 * Indica se la pendenza e' abilitata a SEND e ha la prima voce a importo 0, destinata alle spese di notifica (Issue #913).
+	 */
+	private static boolean isPrimaVoceSpeseNotificaSend(Versamento versamento, BDConfigWrapper configWrapper) throws ServiceException {
+		if(!versamento.isSendAbilitato()) return false;
+		List<SingoloVersamento> singoliVersamenti = versamento.getSingoliVersamenti(configWrapper);
+		return singoliVersamenti != null && !singoliVersamenti.isEmpty()
+				&& singoliVersamenti.get(0).getImportoSingoloVersamento().compareTo(BigDecimal.ZERO) == 0;
 	}
 
 	private static List<Allegato> toAllegatiModel(List<AllegatoPendenza> allegati) {
@@ -1190,7 +1464,19 @@ public class VersamentoUtils {
 		// #728 Lo iuv si deve generare sempre se non viene passato un numero avviso come input.
 		return versamento.getNumeroAvviso() == null;
 	}
-	
+
+	/**
+	 * Restituisce l'importo totale del versamento maggiorato dell'eventuale quota di spese
+	 * di notifica SEND, mantenuta internamente separata in versamenti.send_importo_totale.
+	 */
+	public static BigDecimal getImportoTotaleConSend(Versamento versamento) {
+		BigDecimal importoTotale = versamento.getImportoTotale();
+		if(versamento.getSendImportoTotale() != null) {
+			return importoTotale.add(versamento.getSendImportoTotale());
+		}
+		return importoTotale;
+	}
+
 	public static boolean isAllIBANPostali(Versamento versamento, BDConfigWrapper configWrapper) throws ServiceException {
 		for(SingoloVersamento singoloVersamento : versamento.getSingoliVersamenti(configWrapper)) {
 			// sv con tributo definito
@@ -1296,7 +1582,10 @@ public class VersamentoUtils {
 						dataScadenzaModificata = true;
 			}
 			
-			return importoModificato || pendenzaAnnullataORipristinata || dataValiditaModificata || dataScadenzaModificata;
+			// la data di pubblicazione decide quando il batch invia la pendenza (Issue #914)
+			boolean dataPubblicazioneModificata = !java.util.Objects.equals(versamento.getDataPubblicazione(), versamentoLetto.getDataPubblicazione());
+			
+			return importoModificato || pendenzaAnnullataORipristinata || dataValiditaModificata || dataScadenzaModificata || dataPubblicazioneModificata;
 		
 	}
 }

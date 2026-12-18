@@ -81,11 +81,11 @@ Then assert responseStatus == 200 || responseStatus == 201
 
 # Genero e acquisisco il flusso di rendicontazione prima della ricevuta
 
-* call sleep(60000)
+* call sleep 60000
 * call read('classpath:utils/nodo-genera-rendicontazioni.feature')
-* call sleep(60000)
+* call sleep 60000
 * call read('classpath:utils/govpay-op-acquisisci-rendicontazioni.feature')
-* call sleep(60000)
+* call sleep 60000
 
 * def queryRendicontazioni = "SELECT r.id, r.id_fr, r.stato, r.id_pagamento FROM rendicontazioni r JOIN fr f ON f.id = r.id_fr WHERE f.cod_dominio = '" + idDominio + "' AND r.iuv = '" + iuv + "' ORDER BY r.id"
 
@@ -113,7 +113,7 @@ Then assert responseStatus == 200 || responseStatus == 201
 # Recupero della ricevuta
 
 * call read('classpath:utils/govpay-op-recupero-rt.feature')
-* call sleep(60000)
+* call sleep 60000
 
 * configure retry = { count: 25, interval: 20000 }
 

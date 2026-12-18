@@ -7,7 +7,7 @@ Background:
 * callonce read('classpath:utils/nodo-genera-rendicontazioni.feature')
 * callonce read('classpath:utils/govpay-op-acquisisci-rendicontazioni.feature')
 
-* callonce sleep(10000)
+* callonce read('classpath:utils/pausa.feature') { millisecondi: 10000 }
 
 * def ragioneriaBaseurl = getGovPayApiBaseUrl({api: 'ragioneria', versione: 'v3', autenticazione: 'basic'})
 
@@ -15,9 +15,9 @@ Background:
 
 Scenario: Riconciliazioni da applicazione autorizzata per dominio_1 e dominio_2
 
-* call sleep(1000)
+* call sleep 1000
 * def dataInizio = getDateTime()
-* call sleep(1000)
+* call sleep 1000
 
 * def tipoRicevuta = "R01"
 * def riversamentoCumulativo = "true"
@@ -36,7 +36,7 @@ Scenario: Riconciliazioni da applicazione autorizzata per dominio_1 e dominio_2
 
 * call read('classpath:utils/govpay-op-acquisisci-rendicontazioni.feature')
 
-* call sleep(10000)
+* call sleep 10000
 
 * def basicAutenticationHeader = getBasicAuthenticationHeader( { username: idA2A, password: pwdA2A } )
 
@@ -53,7 +53,7 @@ Then status 202
 * def riconciliazioneLocation = responseHeaders['Location'][0]
 
 # Attesa batch elaborazione rendicontazioni
-* call sleep(5000)
+* call sleep 5000
 
 Given url ragioneriaBaseurl
 And path riconciliazioneLocation
@@ -64,9 +64,9 @@ Then status 200
 * def idRiconciliazioneCum_DOM1_A2A = response.id
 * def riconciliazioneCum_DOM1_A2A = response
 
-* call sleep(1000)
+* call sleep 1000
 * def dataFine = getDateTime()
-* call sleep(1000)
+* call sleep 1000
 
 * def applicazione = read('msg/applicazione_dominio1e2.json')
 * def backofficeBaseurl = getGovPayApiBaseUrl({api: 'backoffice', versione: 'v1', autenticazione: 'basic'})
@@ -113,6 +113,9 @@ And match response == read('msg/riconciliazione-cumulativa-idflusso-response.jso
 
 
 Scenario: Ricerca riconciliazioni con uno iuv non presente
+* def backofficeBaseurl = getGovPayApiBaseUrl({api: 'backoffice', versione: 'v1', autenticazione: 'basic'})
+* def dataFine = getDateTime()
+* def dataInizio = getDateTime()
 
 Given url backofficeBaseurl
 And path '/incassi'

@@ -1,6 +1,6 @@
 openapi: 3.0.0
 info:
-  version: "2.16.0"
+  version: "2.17.0"
   title: GovPay - API Pendenze
   contact:
     name: GitHub Project Page
@@ -1255,6 +1255,14 @@ components:
           nullable: true
           description: Data di scadenza della pendenza, decorsa la quale non è più pagabile.
           example: '2020-12-31'
+        dataPubblicazione:
+          type: string
+          format: date
+          nullable: true
+          description: |-
+            Data da cui l'avviso risulta pubblicato, a partire dalle 00:00. Prima di questa data l'avviso non e' pagabile su pagoPA, non viene inviato all'Archivio Centralizzato Avvisi e non e' visibile ad accessi di terzi, e i promemoria non vengono inviati.
+            Deve essere antecedente alla data di scadenza e non oltre il numero massimo di giorni configurato (default 7). Se non indicata in aggiornamento, resta quella salvata.
+          example: '2020-12-01'
         annoRiferimento:
           type: integer
           format: int32
@@ -1287,12 +1295,27 @@ components:
           example: '2020-12-31'
         proprieta:
           $ref: '#/components/schemas/ProprietaPendenza'
+        sendAbilitato:
+          type: boolean
+          nullable: true
+          description: Indica se per questa pendenza e' prevista l'attualizzazione dell'importo con le spese di notifica SEND
+          default: false
+          example: false
+        sendNav:
+          type: string
+          pattern: '(^[0-9]{18}$)'
+          nullable: true
+          description: |-
+            NAV dell'avviso notificato su SEND, da indicare quando quell'avviso e' stato sostituito da questa pendenza.
+            Se valorizzato, l'attualizzazione delle spese di notifica interroga SEND con questo NAV al posto del numero avviso della pendenza.
+            Ammesso solo con sendAbilitato a true. In aggiornamento, se omesso resta il valore gia' salvato.
+          example: '301000000000000123'
         voci:
           type: array
           minItems: 1
           maxItems: 5
           items:
-            $ref: '#/components/schemas/NuovaVocePendenza'     
+            $ref: '#/components/schemas/NuovaVocePendenza'
         allegati:
           type: array
           items:
@@ -1316,7 +1339,9 @@ components:
             importo:
               type: number
               format: double
-              description: Importo della voce
+              description: |-
+                Importo della voce.
+                Con sendAbilitato a true la prima voce, dell'ente creditore, puo' avere importo 0: riceve le spese di notifica SEND attualizzate.
               example: 10.01
               minimum: 0.00
               maximum: 9999999999999999.99
@@ -1527,6 +1552,14 @@ components:
           format: date
           description: Data di scadenza della pendenza, decorsa la quale non è più pagabile.
           example: '2020-12-31'
+        dataPubblicazione:
+          type: string
+          format: date
+          nullable: true
+          description: |-
+            Data da cui l'avviso risulta pubblicato, a partire dalle 00:00. Prima di questa data l'avviso non e' pagabile su pagoPA, non viene inviato all'Archivio Centralizzato Avvisi e non e' visibile ad accessi di terzi, e i promemoria non vengono inviati.
+            Deve essere antecedente alla data di scadenza e non oltre il numero massimo di giorni configurato (default 7). Se non indicata in aggiornamento, resta quella salvata.
+          example: '2020-12-01'
         annoRiferimento:
           type: integer
           format: int32
@@ -1566,6 +1599,16 @@ components:
           description: Parametro di randomizzazione delle URL di pagamento statiche
         proprieta:
           $ref: '#/components/schemas/ProprietaPendenza'
+        sendAbilitato:
+          type: boolean
+          description: Indica se per questa pendenza e' prevista l'attualizzazione dell'importo con le spese di notifica SEND
+          default: false
+          example: false
+        sendNav:
+          type: string
+          pattern: '(^[0-9]{18}$)'
+          description: NAV dell'avviso notificato su SEND usato per l'attualizzazione delle spese di notifica al posto del numero avviso della pendenza
+          example: '301000000000000123'
     PendenzaCreata:
       type: object
       required:
@@ -1676,6 +1719,15 @@ components:
           format: date
           nullable: true
           description: se valorizzata, sostituisce la data di scadenza standard.
+        nascondiDataScadenzaAvviso:
+          type: boolean
+          nullable: true
+          default: false
+          description: >-
+            se true, l'avviso di pagamento non riporta alcuna data entro cui pagare,
+            anche quando dataValidita o dataScadenza sono valorizzate. Non altera la
+            pagabilita' della pendenza ne' il suo ciclo di vita: agisce solo su cio'
+            che viene stampato.
     QuotaContabilita:
       type: object
       required:
@@ -2038,6 +2090,7 @@ components:
         - ESEGUITA_PARZIALE
         - ANNULLATA
         - SCADUTA
+        - NON_PUBBLICATA
         - ANOMALA
         - INCASSATA
     StatoVocePendenza:

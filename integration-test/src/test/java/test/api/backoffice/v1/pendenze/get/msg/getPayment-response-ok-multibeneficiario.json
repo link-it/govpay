@@ -30,6 +30,7 @@
 					    "fiscalCodePA" : "#(idDominio)",
 					    "IBAN" : "#string",
 					    "remittanceInformation" : "#string",
+					    "companyName" : "##string",
 					    "transferCategory" : "#string"
 			    	},
 			    	{
@@ -38,6 +39,7 @@
 					    "fiscalCodePA" : "#(idDominio_5)",
 					    "IBAN" : "#string",
 					    "remittanceInformation" : "#string",
+					    "companyName" : "##string",
 					    "transferCategory" : "#string"
 			    	}
 			    ]

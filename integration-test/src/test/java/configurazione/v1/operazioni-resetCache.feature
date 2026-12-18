@@ -22,14 +22,14 @@ Then assert responseStatus == 200
 
 # API Backoffice
 
-* call sleep(200)
+* call sleep 200
 
 Given url backofficeSpidBaseurl
 And path '/logout'
 And headers spidHeadersVerdi
 When method get
 
-* call sleep(200)
+* call sleep 200
 
 Given url backofficeSpidBaseurl
 And path '/logout'

@@ -90,12 +90,12 @@ Then assert responseStatus == 200 || responseStatus == 201
 
 * call read('classpath:configurazione/v1/operazioni-resetCacheConSleep.feature')
 
-* callonce read('classpath:utils/common-utils.feature')
+# callonce di common-utils.feature gia' alla riga 5: con Karate 1.x ripeterlo ripristina le variabili di quella chiamata e cancella le def successive (pendenzeBaseurl, ...)
 * callonce read('classpath:configurazione/v1/anagrafica.feature')
 * callonce read('classpath:utils/nodo-genera-rendicontazioni.feature')
 * callonce read('classpath:utils/govpay-op-acquisisci-rendicontazioni.feature')
 
-* callonce sleep(10000)
+* callonce read('classpath:utils/pausa.feature') { millisecondi: 10000 }
 
 * def tipoRicevuta = "R01"
 * def riversamentoCumulativo = "true"
@@ -199,7 +199,7 @@ Then status 200
 And match response == 
 """
 {
-	numRisultati: 1,
+	numRisultati: 1, maxRisultati: '##number',
 	numPagine: 1,
 	risultatiPerPagina: 25,
 	pagina: 1,
@@ -240,7 +240,7 @@ And match response == read('classpath:test/api/backoffice/v1/pendenze/put/msg/pe
 
 * call read('classpath:utils/govpay-op-acquisisci-rendicontazioni.feature')
 
-* call sleep(10000)
+* call sleep 10000
 
 Given url backofficeBaseurl
 And path '/incassi', idDominio

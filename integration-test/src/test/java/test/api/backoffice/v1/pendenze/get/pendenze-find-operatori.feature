@@ -63,7 +63,7 @@ And match response.risultati[19].idPendenza == '#(""+ idPendenza_Rossi_DOM1_SEGR
 And match response == 
 """
 {
-	numRisultati: 20,
+	numRisultati: 20, maxRisultati: '##number',
 	numPagine: 1,
 	risultatiPerPagina: 25,
 	pagina: 1,
@@ -131,7 +131,7 @@ And match response.risultati[15].idPendenza == '#(""+ idPendenza_Rossi_DOM1_SEGR
 And match response == 
 """
 {
-	numRisultati: 16,
+	numRisultati: 16, maxRisultati: '##number',
 	numPagine: 1,
 	risultatiPerPagina: 25,
 	pagina: 1,
@@ -199,7 +199,7 @@ And match response.risultati[3].idPendenza == '#(""+ idPendenza_Rossi_DOM1_SEGRE
 And match response == 
 """
 {
-	numRisultati: 4,
+	numRisultati: 4, maxRisultati: '##number',
 	numPagine: 1,
 	risultatiPerPagina: 25,
 	pagina: 1,
@@ -267,7 +267,7 @@ Then status 200
 And match response == 
 """
 {
-	numRisultati: 0,
+	numRisultati: 0, maxRisultati: '##number',
 	numPagine: 1,
 	risultatiPerPagina: 25,
 	pagina: 1,

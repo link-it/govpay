@@ -78,7 +78,7 @@ And match response.risultati[9].iuv == rpt_Verdi_ESEGUITO_DOM1_SEGRETERIA.credit
 And match response == 
 """
 {
-	numRisultati: 10,
+	numRisultati: 10, maxRisultati: '##number',
 	numPagine: 1,
 	risultatiPerPagina: 25,
 	pagina: 1,

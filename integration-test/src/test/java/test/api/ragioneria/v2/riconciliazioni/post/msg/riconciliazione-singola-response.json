@@ -18,12 +18,12 @@
          "importo":"#? isImportoConDueDecimali(_)",
          "data":"#regex \\d\\d\\d\\d-\\d\\d-\\d\\d",
          "commissioni":"##number",
-         "vocePendenza": {
+         "vocePendenza": { "codEntrata": "##string", "descrizione": "##string",
 			"indice":"##number",
 			"idVocePendenza":"#string",
 			"importo": "##number",
 			"datiAllegati": "##object",
-			"pendenza": {
+			"pendenza": { "tassonomia": "##string", "UUID": "##string",
 				"idA2A":"#string",
 				"idPendenza":"#string",
 				"idDominio":"#string",

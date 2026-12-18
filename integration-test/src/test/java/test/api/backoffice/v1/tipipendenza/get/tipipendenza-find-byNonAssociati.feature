@@ -65,7 +65,7 @@ Then assert responseStatus == 200
 And match response ==
 """
 {
-	numRisultati: 0,
+	numRisultati: 0, maxRisultati: '##number',
 	numPagine: 1,
 	risultatiPerPagina: '#notnull',
 	pagina: 1,

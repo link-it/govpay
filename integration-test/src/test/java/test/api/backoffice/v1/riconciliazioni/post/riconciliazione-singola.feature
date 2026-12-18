@@ -7,7 +7,7 @@ Background:
 * callonce read('classpath:utils/nodo-genera-rendicontazioni.feature')
 * callonce read('classpath:utils/govpay-op-acquisisci-rendicontazioni.feature')
 
-* callonce sleep(10000)
+* callonce read('classpath:utils/pausa.feature') { millisecondi: 10000 }
 
 * call read('classpath:configurazione/v1/operazioni-resetCacheConSleep.feature')
 
@@ -23,7 +23,7 @@ Scenario: Riconciliazione singola IUV non ISO da applicazione
 
 * call read('classpath:utils/govpay-op-acquisisci-rendicontazioni.feature')
 
-* call sleep(10000)
+* call sleep 10000
 
 Given url backofficeBaseurl
 And path '/incassi', idDominio
@@ -45,7 +45,7 @@ Scenario: Idempotenza riconciliazione singola IUV non ISO da applicazione
 
 * call read('classpath:utils/govpay-op-acquisisci-rendicontazioni.feature')
 
-* call sleep(10000)
+* call sleep 10000
 
 Given url backofficeBaseurl
 And path '/incassi', idDominio
@@ -66,6 +66,7 @@ Then status 200
 And match response == response1
 
 Scenario: Riconciliazione singola IUV ISO da applicazione
+* def riversamentoCumulativo = "false"
 
 * def tipoRicevuta = "R01"
 * def cumulativo = "0"
@@ -77,7 +78,7 @@ Scenario: Riconciliazione singola IUV ISO da applicazione
 
 * call read('classpath:utils/govpay-op-acquisisci-rendicontazioni.feature')
 
-* call sleep(10000)
+* call sleep 10000
 
 Given url backofficeBaseurl
 And path '/incassi', idDominio
@@ -88,6 +89,7 @@ Then status 201
 And match response == read('msg/riconciliazione-singola-response.json')
 
 Scenario: Idempotenza riconciliazione singola IUV ISO da applicazione
+* def riversamentoCumulativo = "false"
 
 * def tipoRicevuta = "R01"
 * def cumulativo = "0"
@@ -99,7 +101,7 @@ Scenario: Idempotenza riconciliazione singola IUV ISO da applicazione
 
 * call read('classpath:utils/govpay-op-acquisisci-rendicontazioni.feature')
 
-* call sleep(10000)
+* call sleep 10000
 
 Given url backofficeBaseurl
 And path '/incassi', idDominio
@@ -132,7 +134,7 @@ Scenario: Riconciliazione singola IUV non ISO da operatore
 
 * call read('classpath:utils/govpay-op-acquisisci-rendicontazioni.feature')
 
-* call sleep(10000)
+* call sleep 10000
 
 Given url backofficeBaseurl
 And path 'operatori', 'RSSMRA30A01H501I'
@@ -168,7 +170,7 @@ Scenario: Idempotenza riconciliazione singola IUV non ISO da operatore
 
 * call read('classpath:utils/govpay-op-acquisisci-rendicontazioni.feature')
 
-* call sleep(10000)
+* call sleep 10000
 
 Given url backofficeBaseurl
 And path 'operatori', 'RSSMRA30A01H501I'
@@ -203,6 +205,7 @@ Then status 200
 And match response == response1
 
 Scenario: Riconciliazione singola IUV ISO da operatore
+* def riversamentoCumulativo = "false"
 
 * def tipoRicevuta = "R01"
 * def cumulativo = "0"
@@ -214,7 +217,7 @@ Scenario: Riconciliazione singola IUV ISO da operatore
 
 * call read('classpath:utils/govpay-op-acquisisci-rendicontazioni.feature')
 
-* call sleep(10000)
+* call sleep 10000
 
 Given url backofficeBaseurl
 And path 'operatori', 'RSSMRA30A01H501I'
@@ -239,6 +242,7 @@ Then status 201
 And match response == read('msg/riconciliazione-singola-response.json')
 
 Scenario: Idempotenza riconciliazione singola IUV ISO da operatore
+* def riversamentoCumulativo = "false"
 
 * def tipoRicevuta = "R01"
 * def cumulativo = "0"
@@ -250,7 +254,7 @@ Scenario: Idempotenza riconciliazione singola IUV ISO da operatore
 
 * call read('classpath:utils/govpay-op-acquisisci-rendicontazioni.feature')
 
-* call sleep(10000)
+* call sleep 10000
 
 Given url backofficeBaseurl
 And path 'operatori', 'RSSMRA30A01H501I'

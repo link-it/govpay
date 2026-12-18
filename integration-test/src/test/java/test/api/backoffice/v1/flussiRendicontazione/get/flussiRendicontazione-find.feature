@@ -4,7 +4,7 @@ Background:
 
 * callonce read('classpath:utils/api/v1/ragioneria/bunch-riconciliazioni-v2.feature')
 
-* callonce sleep(10000)
+* callonce read('classpath:utils/pausa.feature') { millisecondi: 10000 }
 
 Scenario Outline: Ricerca rendicontazioni da applicazione <applicazione>.
 
@@ -30,7 +30,7 @@ Then status 200
 And match response ==
 """
 {
-	numRisultati: <numRisultati>,
+	numRisultati: <numRisultati>, maxRisultati: '##number',
 	numPagine: 1,
 	risultatiPerPagina: 25,
 	pagina: 1,
@@ -99,7 +99,7 @@ Then status 200
 And match response ==
 """
 {
-	numRisultati: <numRisultati>,
+	numRisultati: <numRisultati>, maxRisultati: '##number',
 	numPagine: 1,
 	risultatiPerPagina: 25,
 	pagina: 1,

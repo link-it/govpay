@@ -80,6 +80,8 @@ Examples:
 | soggettoPagatore.anagrafica | 'ANONIMO' | 'ANONIMO' |
 | soggettoPagatore.tipo | null | null |
 | proprieta | {"descrizioneImporto":[{"voce":"canone annuo","importo":null}]} | {"descrizioneImporto":[{"voce":"canone annuo"}]} |
+| proprieta | {"descrizioneImporto":[{"voce":"canone annuo","importo":10.01}],"nascondiDataScadenzaAvviso":null} | {"descrizioneImporto":[{"voce":"canone annuo","importo":10.01}]} |
+| sendAbilitato | null | false |
 
 
 

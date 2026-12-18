@@ -106,7 +106,7 @@ public class DominioValidator implements IValidable {
 			try {
 				LogoEnte.verifica(new String(logo, StandardCharsets.UTF_8));
 			} catch (LogoEnteNonStampabileException e) {
-				throw new UnprocessableEntityException("Il logo non e' utilizzabile nella stampa degli avvisi: " + e.getMessage() + ".");
+				throw new UnprocessableEntityException("Il logo non e' utilizzabile nella stampa degli avvisi: " + e.getMessage() + ".", e);
 			}
 		}
 	}

@@ -25,7 +25,7 @@
       	 "importo":"#? isImportoConDueDecimali(_)",
       	 "data":"#regex \\d\\d\\d\\d-\\d\\d-\\d\\d",
       	 "commissioni":"##number",
-         "vocePendenza": {
+         "vocePendenza": { "codEntrata": "##string",
          	"dominio" : "##object",
 			"idVocePendenza":"1",
 			"descrizione": "##string",
@@ -54,5 +54,7 @@
 				}
 			}
       }
-   ]
+   ],
+  "iuv": "##string",
+  "idFlussoRendicontazione": "##string"
 }

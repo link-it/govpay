@@ -74,6 +74,8 @@ public class VersamentoFetch extends AbstractJDBCFetch {
 					jdbcParameterUtilities.readParameter(rs, "data_validita", Versamento.model().DATA_VALIDITA.getFieldType()));
 				setParameter(object, "setDataScadenza", Versamento.model().DATA_SCADENZA.getFieldType(),
 					jdbcParameterUtilities.readParameter(rs, "data_scadenza", Versamento.model().DATA_SCADENZA.getFieldType()));
+				setParameter(object, "setDataPubblicazione", Versamento.model().DATA_PUBBLICAZIONE.getFieldType(),
+					jdbcParameterUtilities.readParameter(rs, "data_pubblicazione", Versamento.model().DATA_PUBBLICAZIONE.getFieldType()));
 				setParameter(object, "setDataOraUltimoAggiornamento", Versamento.model().DATA_ORA_ULTIMO_AGGIORNAMENTO.getFieldType(),
 					jdbcParameterUtilities.readParameter(rs, "data_ora_ultimo_aggiornamento", Versamento.model().DATA_ORA_ULTIMO_AGGIORNAMENTO.getFieldType()));
 				setParameter(object, "setCausaleVersamento", Versamento.model().CAUSALE_VERSAMENTO.getFieldType(),
@@ -172,6 +174,14 @@ public class VersamentoFetch extends AbstractJDBCFetch {
 					jdbcParameterUtilities.readParameter(rs, "data_ultima_modifica_aca", Versamento.model().DATA_ULTIMA_MODIFICA_ACA.getFieldType()));
 				setParameter(object, "setDataUltimaComunicazioneAca", Versamento.model().DATA_ULTIMA_COMUNICAZIONE_ACA.getFieldType(),
 					jdbcParameterUtilities.readParameter(rs, "data_ultima_comunicazione_aca", Versamento.model().DATA_ULTIMA_COMUNICAZIONE_ACA.getFieldType()));
+				setParameter(object, "setSendAbilitato", Versamento.model().SEND_ABILITATO.getFieldType(),
+					jdbcParameterUtilities.readParameter(rs, "send_abilitato", Versamento.model().SEND_ABILITATO.getFieldType()));
+				setParameter(object, "setSendImportoTotale", Versamento.model().SEND_IMPORTO_TOTALE.getFieldType(),
+					jdbcParameterUtilities.readParameter(rs, "send_importo_totale", Versamento.model().SEND_IMPORTO_TOTALE.getFieldType()));
+				setParameter(object, "setSendDataAggiornamento", Versamento.model().SEND_DATA_AGGIORNAMENTO.getFieldType(),
+					jdbcParameterUtilities.readParameter(rs, "send_data_aggiornamento", Versamento.model().SEND_DATA_AGGIORNAMENTO.getFieldType()));
+				setParameter(object, "setSendNav", Versamento.model().SEND_NAV.getFieldType(),
+					jdbcParameterUtilities.readParameter(rs, "send_nav", Versamento.model().SEND_NAV.getFieldType()));
 				return object;
 			}
 			
@@ -212,6 +222,8 @@ public class VersamentoFetch extends AbstractJDBCFetch {
 					this.getObjectFromMap(map,"dataValidita"));
 				setParameter(object, "setDataScadenza", Versamento.model().DATA_SCADENZA.getFieldType(),
 					this.getObjectFromMap(map,"dataScadenza"));
+				setParameter(object, "setDataPubblicazione", Versamento.model().DATA_PUBBLICAZIONE.getFieldType(),
+					this.getObjectFromMap(map,"dataPubblicazione"));
 				setParameter(object, "setDataOraUltimoAggiornamento", Versamento.model().DATA_ORA_ULTIMO_AGGIORNAMENTO.getFieldType(),
 					this.getObjectFromMap(map,"dataOraUltimoAggiornamento"));
 				setParameter(object, "setCausaleVersamento", Versamento.model().CAUSALE_VERSAMENTO.getFieldType(),
@@ -310,6 +322,14 @@ public class VersamentoFetch extends AbstractJDBCFetch {
 					this.getObjectFromMap(map,"dataUltimaModificaAca"));
 				setParameter(object, "setDataUltimaComunicazioneAca", Versamento.model().DATA_ULTIMA_COMUNICAZIONE_ACA.getFieldType(),
 					this.getObjectFromMap(map,"dataUltimaComunicazioneAca"));
+				setParameter(object, "setSendAbilitato", Versamento.model().SEND_ABILITATO.getFieldType(),
+					this.getObjectFromMap(map,"sendAbilitato"));
+				setParameter(object, "setSendImportoTotale", Versamento.model().SEND_IMPORTO_TOTALE.getFieldType(),
+					this.getObjectFromMap(map,"sendImportoTotale"));
+				setParameter(object, "setSendDataAggiornamento", Versamento.model().SEND_DATA_AGGIORNAMENTO.getFieldType(),
+					this.getObjectFromMap(map,"sendDataAggiornamento"));
+				setParameter(object, "setSendNav", Versamento.model().SEND_NAV.getFieldType(),
+					this.getObjectFromMap(map,"sendNav"));
 				return object;
 			}
 			

@@ -109,7 +109,7 @@ And request unita
 When method put
 Then status 422
 * match response == { categoria: 'RICHIESTA', codice: 'SEMANTICA', descrizione: 'Richiesta non valida', dettaglio: '#notnull' }
-* match response.dettaglio contains '#("La risorsa richiesta non e\' disponibile per il dominio " + idDominio + " non intermediato.")' 
+* match response.dettaglio contains ("La risorsa richiesta non e\' disponibile per il dominio " + idDominio + " non intermediato.") 
 
 
 Given url backofficeBaseurl
@@ -123,7 +123,7 @@ And match response ==
 	numRisultati: 0,
 	numPagine: 1,
 	risultatiPerPagina: 0,
-	pagina: 1,
+	pagina: 1, maxRisultati: '##number',
 	prossimiRisultati: '##null',
 	risultati: '#[0]'
 }
@@ -206,7 +206,7 @@ And request tipoPendenza
 When method put
 Then status 422
 * match response == { categoria: 'RICHIESTA', codice: 'SEMANTICA', descrizione: 'Richiesta non valida', dettaglio: '#notnull' }
-* match response.dettaglio contains '#("La risorsa richiesta non e\' disponibile per il dominio " + idDominio + " non intermediato.")' 
+* match response.dettaglio contains ("La risorsa richiesta non e\' disponibile per il dominio " + idDominio + " non intermediato.") 
 
 
 Given url backofficeBaseurl
@@ -220,7 +220,7 @@ And match response ==
 	numRisultati: 0,
 	numPagine: 1,
 	risultatiPerPagina: 0,
-	pagina: 1,
+	pagina: 1, maxRisultati: '##number',
 	prossimiRisultati: '##null',
 	risultati: '#[0]'
 }
@@ -266,7 +266,7 @@ And match response ==
 	numRisultati: '#ignore',
 	numPagine: 1,
 	risultatiPerPagina: '#ignore',
-	pagina: 1,
+	pagina: 1, maxRisultati: '##number',
 	prossimiRisultati: '#ignore',
 	risultati: '#[]'
 }

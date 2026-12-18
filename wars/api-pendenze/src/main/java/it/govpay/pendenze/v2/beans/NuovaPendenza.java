@@ -48,6 +48,7 @@ import it.govpay.core.utils.validator.ValidatoreUtils;
 "divisione",
 "dataValidita",
 "dataScadenza",
+"dataPubblicazione",
 "annoRiferimento",
 "cartellaPagamento",
 "datiAllegati",
@@ -55,6 +56,8 @@ import it.govpay.core.utils.validator.ValidatoreUtils;
 "dataNotificaAvviso",
 "dataPromemoriaScadenza",
 "proprieta",
+"sendAbilitato",
+"sendNav",
 "voci",
 "allegati",
 })
@@ -102,6 +105,9 @@ public class NuovaPendenza extends JSONSerializable implements IValidable {
   @JsonProperty("dataScadenza")
   private Date dataScadenza = null;
 
+  @JsonProperty("dataPubblicazione")
+  private Date dataPubblicazione = null;
+
   @JsonProperty("annoRiferimento")
   private BigDecimal annoRiferimento = null;
 
@@ -122,6 +128,12 @@ public class NuovaPendenza extends JSONSerializable implements IValidable {
 
   @JsonProperty("proprieta")
   private ProprietaPendenza proprieta = null;
+
+  @JsonProperty("sendAbilitato")
+  private Boolean sendAbilitato = Boolean.FALSE;
+
+  @JsonProperty("sendNav")
+  private String sendNav = null;
 
   @JsonProperty("voci")
   private List<NuovaVocePendenza> voci = new ArrayList<>();
@@ -350,6 +362,22 @@ public class NuovaPendenza extends JSONSerializable implements IValidable {
   }
 
   /**
+   * Data da cui l'avviso risulta pubblicato: prima non e' pagabile ne' visibile ad accessi anonimi o di terzi
+   **/
+  public NuovaPendenza dataPubblicazione(Date dataPubblicazione) {
+    this.dataPubblicazione = dataPubblicazione;
+    return this;
+  }
+
+  @JsonProperty("dataPubblicazione")
+  public Date getDataPubblicazione() {
+    return dataPubblicazione;
+  }
+  public void setDataPubblicazione(Date dataPubblicazione) {
+    this.dataPubblicazione = dataPubblicazione;
+  }
+
+  /**
    * Anno di riferimento della pendenza
    **/
   public NuovaPendenza annoRiferimento(BigDecimal annoRiferimento) {
@@ -460,6 +488,38 @@ public class NuovaPendenza extends JSONSerializable implements IValidable {
   }
 
   /**
+   * Indica se per questa pendenza e' prevista l'attualizzazione dell'importo con le spese di notifica SEND
+   **/
+  public NuovaPendenza sendAbilitato(Boolean sendAbilitato) {
+    this.sendAbilitato = sendAbilitato;
+    return this;
+  }
+
+  @JsonProperty("sendAbilitato")
+  public Boolean getSendAbilitato() {
+    return sendAbilitato;
+  }
+  public void setSendAbilitato(Boolean sendAbilitato) {
+    this.sendAbilitato = sendAbilitato;
+  }
+
+  /**
+   * NAV dell'avviso notificato su SEND, da usare per l'attualizzazione delle spese di notifica al posto del numero avviso della pendenza
+   **/
+  public NuovaPendenza sendNav(String sendNav) {
+    this.sendNav = sendNav;
+    return this;
+  }
+
+  @JsonProperty("sendNav")
+  public String getSendNav() {
+    return sendNav;
+  }
+  public void setSendNav(String sendNav) {
+    this.sendNav = sendNav;
+  }
+
+  /**
    **/
   public NuovaPendenza voci(List<NuovaVocePendenza> voci) {
     this.voci = voci;
@@ -511,6 +571,7 @@ public class NuovaPendenza extends JSONSerializable implements IValidable {
         Objects.equals(divisione, nuovaPendenza.divisione) &&
         Objects.equals(dataValidita, nuovaPendenza.dataValidita) &&
         Objects.equals(dataScadenza, nuovaPendenza.dataScadenza) &&
+        Objects.equals(dataPubblicazione, nuovaPendenza.dataPubblicazione) &&
         Objects.equals(annoRiferimento, nuovaPendenza.annoRiferimento) &&
         Objects.equals(cartellaPagamento, nuovaPendenza.cartellaPagamento) &&
         Objects.equals(datiAllegati, nuovaPendenza.datiAllegati) &&
@@ -518,13 +579,15 @@ public class NuovaPendenza extends JSONSerializable implements IValidable {
         Objects.equals(dataNotificaAvviso, nuovaPendenza.dataNotificaAvviso) &&
         Objects.equals(dataPromemoriaScadenza, nuovaPendenza.dataPromemoriaScadenza) &&
         Objects.equals(proprieta, nuovaPendenza.proprieta) &&
+        Objects.equals(sendAbilitato, nuovaPendenza.sendAbilitato) &&
+        Objects.equals(sendNav, nuovaPendenza.sendNav) &&
         Objects.equals(voci, nuovaPendenza.voci) &&
         Objects.equals(allegati, nuovaPendenza.allegati);
   }
 
   @Override
   public int hashCode() {
-    return Objects.hash(idTipoPendenza, idDominio, idUnitaOperativa, causale, soggettoPagatore, importo, numeroAvviso, tassonomia, tassonomiaAvviso, direzione, divisione, dataValidita, dataScadenza, annoRiferimento, cartellaPagamento, datiAllegati, documento, dataNotificaAvviso, dataPromemoriaScadenza, proprieta, voci, allegati);
+    return Objects.hash(idTipoPendenza, idDominio, idUnitaOperativa, causale, soggettoPagatore, importo, numeroAvviso, tassonomia, tassonomiaAvviso, direzione, divisione, dataValidita, dataScadenza, dataPubblicazione, annoRiferimento, cartellaPagamento, datiAllegati, documento, dataNotificaAvviso, dataPromemoriaScadenza, proprieta, sendAbilitato, sendNav, voci, allegati);
   }
 
   public static NuovaPendenza parse(String json) throws it.govpay.core.exceptions.IOException {
@@ -541,28 +604,31 @@ public class NuovaPendenza extends JSONSerializable implements IValidable {
     StringBuilder sb = new StringBuilder();
     sb.append("class NuovaPendenza {\n");
 
-    sb.append("    idTipoPendenza: ").append(toIndentedString(idTipoPendenza)).append("\n");
-    sb.append("    idDominio: ").append(toIndentedString(idDominio)).append("\n");
-    sb.append("    idUnitaOperativa: ").append(toIndentedString(idUnitaOperativa)).append("\n");
-    sb.append("    causale: ").append(toIndentedString(causale)).append("\n");
-    sb.append("    soggettoPagatore: ").append(toIndentedString(soggettoPagatore)).append("\n");
-    sb.append("    importo: ").append(toIndentedString(importo)).append("\n");
-    sb.append("    numeroAvviso: ").append(toIndentedString(numeroAvviso)).append("\n");
-    sb.append("    tassonomia: ").append(toIndentedString(tassonomia)).append("\n");
-    sb.append("    tassonomiaAvviso: ").append(toIndentedString(tassonomiaAvviso)).append("\n");
-    sb.append("    direzione: ").append(toIndentedString(direzione)).append("\n");
-    sb.append("    divisione: ").append(toIndentedString(divisione)).append("\n");
-    sb.append("    dataValidita: ").append(toIndentedString(dataValidita)).append("\n");
-    sb.append("    dataScadenza: ").append(toIndentedString(dataScadenza)).append("\n");
-    sb.append("    annoRiferimento: ").append(toIndentedString(annoRiferimento)).append("\n");
-    sb.append("    cartellaPagamento: ").append(toIndentedString(cartellaPagamento)).append("\n");
-    sb.append("    datiAllegati: ").append(toIndentedString(datiAllegati)).append("\n");
-    sb.append("    documento: ").append(toIndentedString(documento)).append("\n");
-    sb.append("    dataNotificaAvviso: ").append(toIndentedString(dataNotificaAvviso)).append("\n");
-    sb.append("    dataPromemoriaScadenza: ").append(toIndentedString(dataPromemoriaScadenza)).append("\n");
-    sb.append("    proprieta: ").append(toIndentedString(proprieta)).append("\n");
-    sb.append("    voci: ").append(toIndentedString(voci)).append("\n");
-    sb.append("    allegati: ").append(toIndentedString(allegati)).append("\n");
+    sb.append("    idTipoPendenza: ").append(toIndentedString(idTipoPendenza)).append('\n');
+    sb.append("    idDominio: ").append(toIndentedString(idDominio)).append('\n');
+    sb.append("    idUnitaOperativa: ").append(toIndentedString(idUnitaOperativa)).append('\n');
+    sb.append("    causale: ").append(toIndentedString(causale)).append('\n');
+    sb.append("    soggettoPagatore: ").append(toIndentedString(soggettoPagatore)).append('\n');
+    sb.append("    importo: ").append(toIndentedString(importo)).append('\n');
+    sb.append("    numeroAvviso: ").append(toIndentedString(numeroAvviso)).append('\n');
+    sb.append("    tassonomia: ").append(toIndentedString(tassonomia)).append('\n');
+    sb.append("    tassonomiaAvviso: ").append(toIndentedString(tassonomiaAvviso)).append('\n');
+    sb.append("    direzione: ").append(toIndentedString(direzione)).append('\n');
+    sb.append("    divisione: ").append(toIndentedString(divisione)).append('\n');
+    sb.append("    dataValidita: ").append(toIndentedString(dataValidita)).append('\n');
+    sb.append("    dataScadenza: ").append(toIndentedString(dataScadenza)).append('\n');
+    sb.append("    dataPubblicazione: ").append(toIndentedString(dataPubblicazione)).append('\n');
+    sb.append("    annoRiferimento: ").append(toIndentedString(annoRiferimento)).append('\n');
+    sb.append("    cartellaPagamento: ").append(toIndentedString(cartellaPagamento)).append('\n');
+    sb.append("    datiAllegati: ").append(toIndentedString(datiAllegati)).append('\n');
+    sb.append("    documento: ").append(toIndentedString(documento)).append('\n');
+    sb.append("    dataNotificaAvviso: ").append(toIndentedString(dataNotificaAvviso)).append('\n');
+    sb.append("    dataPromemoriaScadenza: ").append(toIndentedString(dataPromemoriaScadenza)).append('\n');
+    sb.append("    proprieta: ").append(toIndentedString(proprieta)).append('\n');
+    sb.append("    sendAbilitato: ").append(toIndentedString(sendAbilitato)).append('\n');
+    sb.append("    sendNav: ").append(toIndentedString(sendNav)).append('\n');
+    sb.append("    voci: ").append(toIndentedString(voci)).append('\n');
+    sb.append("    allegati: ").append(toIndentedString(allegati)).append('\n');
     sb.append("}");
     return sb.toString();
   }
@@ -595,12 +661,25 @@ public class NuovaPendenza extends JSONSerializable implements IValidable {
 
 		ValidatoreUtils.validaImporto(vf, "importo", importo);
 		ValidatoreUtils.validaNumeroAvviso(vf, "numeroAvviso", numeroAvviso);
+		ValidatoreUtils.validaNumeroAvviso(vf, "sendNav", sendNav);
+		// il NAV notificato serve solo all'attualizzazione SEND, quindi ha senso solo se questa e' abilitata
+		if(this.sendNav != null && !Boolean.TRUE.equals(this.sendAbilitato)) {
+			throw new ValidationException("Il campo sendNav puo' essere indicato solo se sendAbilitato e' true.");
+		}
 		ValidatoreUtils.validaData(vf, "dataValidita", this.dataValidita);
 		ValidatoreUtils.validaData(vf, "dataScadenza", this.dataScadenza);
+		ValidatoreUtils.validaData(vf, "dataPubblicazione", this.dataPubblicazione);
 		ValidatoreUtils.validaAnnoRiferimento(vf, "annoRiferimento", annoRiferimento);
 		ValidatoreUtils.validaCartellaPagamento(vf, "cartellaPagamento", cartellaPagamento);
 		ValidatoreUtils.validaTassonomia(vf, "tassonomia", tassonomia);
 
+		// con SEND abilitato una voce puo' avere importo 0: riceve le spese di notifica, e il core ne controlla la posizione
+		if(Boolean.TRUE.equals(this.sendAbilitato) && this.voci != null) {
+			for (NuovaVocePendenza voce : this.voci) {
+				if(voce != null)
+					voce.setImportoZeroAmmesso(true);
+			}
+		}
 		vf.getValidator("voci", this.voci).notNull().minItems(1).maxItems(5).validateObjects();
 
 		validatoreId.validaIdDirezione("direzione",this.direzione, false);

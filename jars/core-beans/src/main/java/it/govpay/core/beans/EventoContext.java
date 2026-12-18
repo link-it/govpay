@@ -53,6 +53,8 @@ public class EventoContext implements Serializable {
 	public static final String APIPAGOPA_TIPOEVENTO_GPD_PUBLISHPOSITION = "publishPosition";
 	public static final String APIPAGOPA_TIPOEVENTO_GPD_INVALIDATEPOSITION = "invalidatePosition";
 	public static final String APIPAGOPA_TIPOEVENTO_GPD_HEALTHCHECK = "healthCheck";
+	
+	public static final String APIPAGOPA_TIPOEVENTO_SEND_NOTIFICATION_PRICE = "notificationPriceV23";
 
 	public static final String APIMYPIVOT_TIPOEVENTO_MYPIVOTINVIATRACCIATOEMAIL = "pivotInviaTracciatoEmail";
 	public static final String APIMYPIVOT_TIPOEVENTO_MYPIVOTINVIATRACCIATOFILESYSTEM = "pivotInviaTracciatoFileSystem";
@@ -86,9 +88,7 @@ public class EventoContext implements Serializable {
 		NODOCHIEDICOPIART("nodoChiediCopiaRT"), 
 		NODOCHIEDILISTAPENDENTIRPT("nodoChiediListaPendentiRPT"), 
 		NODOINVIARICHIESTASTORNO("nodoInviaRichiestaStorno"), 
-		NODOINVIARISPOSTAREVOCA("nodoInviaRispostaRevoca"), 
-		NODOCHIEDIELENCOFLUSSIRENDICONTAZIONE("nodoChiediElencoFlussiRendicontazione"), 
-		NODOCHIEDIFLUSSORENDICONTAZIONE("nodoChiediFlussoRendicontazione");
+		NODOINVIARISPOSTAREVOCA("nodoInviaRispostaRevoca");
 
 		private String value;
 
@@ -168,6 +168,7 @@ public class EventoContext implements Serializable {
 	private String ccp;
 	private String idA2A;
 	private String idPendenza;
+	private String codDocumento;
 	private String idPagamento;
 
 
@@ -358,6 +359,14 @@ public class EventoContext implements Serializable {
 
 	public void setIdPendenza(String idPendenza) {
 		this.idPendenza = idPendenza;
+	}
+
+	public String getCodDocumento() {
+		return codDocumento;
+	}
+
+	public void setCodDocumento(String codDocumento) {
+		this.codDocumento = codDocumento;
 	}
 
 	public DatiPagoPA getDatiPagoPA() {

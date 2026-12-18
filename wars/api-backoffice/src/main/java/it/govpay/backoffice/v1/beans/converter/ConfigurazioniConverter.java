@@ -50,6 +50,7 @@ import it.govpay.core.beans.Costanti;
 import it.govpay.core.dao.anagrafica.utils.UtenzaPatchUtils;
 import it.govpay.core.dao.configurazione.ConfigurazioneDAO;
 import it.govpay.core.dao.configurazione.dto.PutConfigurazioneDTO;
+import it.govpay.core.exceptions.ConfigurazioneNonValidaException;
 import it.govpay.core.exceptions.IOException;
 import it.govpay.core.exceptions.ValidationException;
 import it.govpay.core.utils.rawutils.ConverterUtils;
@@ -95,7 +96,7 @@ public class ConfigurazioniConverter {
 
 		return putConfigurazioneDTO;
 	}
-	public static Configurazione toRsModel(it.govpay.bd.model.Configurazione configurazione) throws IOException {
+	public static Configurazione toRsModel(it.govpay.bd.model.Configurazione configurazione) throws IOException, ConfigurazioneNonValidaException {
 		Configurazione rsModel = new Configurazione();
 
 		if(configurazione.getGiornale() != null) {

@@ -42,7 +42,7 @@ And match response.risultati[9].rpt.creditorReferenceId == idMessaggioRichiesta_
 And match response ==
 """
 {
-	numRisultati: 10,
+	numRisultati: 10, maxRisultati: '##number',
 	numPagine: 1,
 	risultatiPerPagina: 25,
 	pagina: 1,

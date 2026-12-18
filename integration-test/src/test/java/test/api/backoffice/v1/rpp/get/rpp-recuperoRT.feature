@@ -109,14 +109,14 @@ And match response == read('classpath:test/api/backoffice/v1/pendenze/put/msg/pe
 # Il simulatore non manda la ricevuta. Genero FR
 
 * print '[RecuperoRT-V2] Attesa prima di generare le rendicontazioni...'
-* call sleep(60000)
+* call sleep 60000
 
 * print '[RecuperoRT-V2] Inizio generazione rendicontazioni sul simulatore NdP'
 * call read('classpath:utils/nodo-genera-rendicontazioni.feature')
 * print '[RecuperoRT-V2] Fine generazione rendicontazioni sul simulatore NdP'
 
 * print '[RecuperoRT-V2] Attesa prima di acquisire le rendicontazioni...'
-* call sleep(60000)
+* call sleep 60000
 
 * print '[RecuperoRT-V2] Inizio acquisizione rendicontazioni'
 * call read('classpath:utils/govpay-op-acquisisci-rendicontazioni.feature')
@@ -125,7 +125,7 @@ And match response == read('classpath:test/api/backoffice/v1/pendenze/put/msg/pe
 # Sleep per attendere acquisizione FR
 
 * print '[RecuperoRT-V2] Attesa completamento acquisizione FR...'
-* call sleep(60000)
+* call sleep 60000
 
 # Esecuzione del batch di recupero RT
 
@@ -136,12 +136,12 @@ And match response == read('classpath:test/api/backoffice/v1/pendenze/put/msg/pe
 # Sleep per attendere esecuzione batch
 
 * print '[RecuperoRT-V2] Attesa completamento batch recupero RT...'
-* call sleep(60000)
+* call sleep 60000
 
 * def dataRptEnd2 = getDateTime()
 
 * print '[RecuperoRT-V2] Inizio verifica RPP con retry'
-* configure retry = { count: 25, interval: 20000 }
+* configure retry = { count: 30, interval: 20000 }
 
 Given url backofficeBaseurl
 And path '/rpp'
@@ -154,7 +154,7 @@ Then status 200
 And match response ==
 """
 {
-	numRisultati: 1,
+	numRisultati: 1, maxRisultati: '##number',
 	numPagine: 1,
 	risultatiPerPagina: 25,
 	pagina: 1,
@@ -205,7 +205,7 @@ Then status 200
 And match response == 
 """
 {
-	numRisultati: '#number',
+	numRisultati: '#number', maxRisultati: '##number',
 	numPagine: '#number',
 	risultatiPerPagina: 25,
 	pagina: 1,
@@ -213,6 +213,11 @@ And match response ==
 	risultati: '#array'
 }
 """
+# idA2A e idPendenza sono valorizzati dal batch RT su tutti gli eventi del
+# recupero da ottobre 2026 (govpay-rt-batch, "GDE: valorizzati idPendenza e
+# idA2A negli eventi del recupero RT"): prima non lo erano mai, e questo blocco
+# li attendeva nulli. Sono cod_applicazione e cod_versamento_ente, quindi qui
+# si verificano con i valori veri invece di ignorarli.
 And match response.risultati[0] ==
 """
 {  
@@ -220,8 +225,8 @@ And match response.risultati[0] ==
 	"idDominio":"#(idDominio)",
 	"iuv":"#ignore",
 	"ccp":"#ignore",
-	"idA2A": "##null",
-	"idPendenza": "##null",
+	"idA2A": "#(idA2A)",
+	"idPendenza": "#(idPendenza + '')",
 	"componente": "API_PAGOPA",
 	"categoriaEvento": "INTERFACCIA",
 	"ruolo": "CLIENT",
@@ -328,14 +333,14 @@ And match response == read('classpath:test/api/backoffice/v1/pendenze/put/msg/pe
 # Il simulatore non manda la ricevuta. Genero FR
 
 * print '[RecuperoRT-MU] Attesa prima di generare le rendicontazioni...'
-* call sleep(60000)
+* call sleep 60000
 
 * print '[RecuperoRT-MU] Inizio generazione rendicontazioni sul simulatore NdP'
 * call read('classpath:utils/nodo-genera-rendicontazioni.feature')
 * print '[RecuperoRT-MU] Fine generazione rendicontazioni sul simulatore NdP'
 
 * print '[RecuperoRT-MU] Attesa prima di acquisire le rendicontazioni...'
-* call sleep(60000)
+* call sleep 60000
 
 * print '[RecuperoRT-MU] Inizio acquisizione rendicontazioni'
 * call read('classpath:utils/govpay-op-acquisisci-rendicontazioni.feature')
@@ -344,7 +349,7 @@ And match response == read('classpath:test/api/backoffice/v1/pendenze/put/msg/pe
 # Sleep per attendere acquisizione FR
 
 * print '[RecuperoRT-MU] Attesa completamento acquisizione FR...'
-* call sleep(60000)
+* call sleep 60000
 
 # Esecuzione del batch di recupero RT
 
@@ -355,12 +360,12 @@ And match response == read('classpath:test/api/backoffice/v1/pendenze/put/msg/pe
 # Sleep per attendere esecuzione batch
 
 * print '[RecuperoRT-MU] Attesa completamento batch recupero RT...'
-* call sleep(60000)
+* call sleep 60000
 
 * def dataRptEnd2 = getDateTime()
 
 * print '[RecuperoRT-MU] Inizio verifica RPP con retry'
-* configure retry = { count: 25, interval: 20000 }
+* configure retry = { count: 30, interval: 20000 }
 
 Given url backofficeBaseurl
 And path '/rpp'
@@ -373,7 +378,7 @@ Then status 200
 And match response ==
 """
 {
-	numRisultati: 1,
+	numRisultati: 1, maxRisultati: '##number',
 	numPagine: 1,
 	risultatiPerPagina: 25,
 	pagina: 1,
@@ -424,7 +429,7 @@ Then status 200
 And match response == 
 """
 {
-	numRisultati: '#number',
+	numRisultati: '#number', maxRisultati: '##number',
 	numPagine: '#number',
 	risultatiPerPagina: 25,
 	pagina: 1,
@@ -432,6 +437,11 @@ And match response ==
 	risultati: '#array'
 }
 """
+# idA2A e idPendenza sono valorizzati dal batch RT su tutti gli eventi del
+# recupero da ottobre 2026 (govpay-rt-batch, "GDE: valorizzati idPendenza e
+# idA2A negli eventi del recupero RT"): prima non lo erano mai, e questo blocco
+# li attendeva nulli. Sono cod_applicazione e cod_versamento_ente, quindi qui
+# si verificano con i valori veri invece di ignorarli.
 And match response.risultati[0] ==
 """
 {  
@@ -439,8 +449,8 @@ And match response.risultati[0] ==
 	"idDominio":"#(idDominio)",
 	"iuv":"#ignore",
 	"ccp":"#ignore",
-	"idA2A": "##null",
-	"idPendenza": "##null",
+	"idA2A": "#(idA2A)",
+	"idPendenza": "#(idPendenza + '')",
 	"componente": "API_PAGOPA",
 	"categoriaEvento": "INTERFACCIA",
 	"ruolo": "CLIENT",

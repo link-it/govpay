@@ -81,5 +81,6 @@ Examples:
 | dataCaricamento | null | '#notnull' |
 | voci[0].indice | null | 1 |
 | proprieta | {"descrizioneImporto":[{"voce":"canone annuo","importo":null}]} | {"descrizioneImporto":[{"voce":"canone annuo"}]} |
+| proprieta | {"descrizioneImporto":[{"voce":"canone annuo","importo":10.01}],"nascondiDataScadenzaAvviso":null} | {"descrizioneImporto":[{"voce":"canone annuo","importo":10.01}]} |
 
 

@@ -34,6 +34,7 @@ Scenario: Numero avviso su multivoce
 * match response.faultBean.description contains 'La pendenza contiene una marca da bollo telematica, non ammessa per pagamenti con la primitiva paGetPayment.'
 
 Scenario Outline: <field> non valida
+* def pendenzaVerificataV2 = { stato: null, pendenza: null }
 
 * def pendenzaPut = read('classpath:test/api/pendenza/v3/pendenze/put/msg/pendenza-put_monovoce_definito.json')
 
@@ -80,6 +81,9 @@ Scenario: Caricamento pendenza con contabilita errore validazione importi
 * def numeroAvviso = buildNumeroAvviso(dominio, applicazione)
 * def iuv = getIuvFromNumeroAvviso(numeroAvviso)	
 * call read('classpath:utils/pa-prepara-avviso.feature')
+* def pendenza = pendenzaPut
+* def pendenzaV2 = pendenzaPut
+* set pendenzaVerificataV2.pendenza = pendenzaPut
 * def ccp = numeroAvviso
 * def importo = 100.99
 

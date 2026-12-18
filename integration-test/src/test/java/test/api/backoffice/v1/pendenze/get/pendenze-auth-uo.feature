@@ -31,7 +31,7 @@ And match response.risultati[4].idPendenza == '#(""+ idpendenza_dom1)'
 And match response == 
 """
 {
-	numRisultati: 5,
+	numRisultati: 5, maxRisultati: '##number',
 	numPagine: 1,
 	risultatiPerPagina: 25,
 	pagina: 1,
@@ -65,7 +65,7 @@ And match response.risultati[2].idPendenza == '#(""+ idpendenza_dom1)'
 And match response == 
 """
 {
-	numRisultati: 3,
+	numRisultati: 3, maxRisultati: '##number',
 	numPagine: 1,
 	risultatiPerPagina: 25,
 	pagina: 1,
@@ -97,7 +97,7 @@ And match response.risultati[0].idPendenza == '#(""+ idpendenza_dom1)'
 And match response == 
 """
 {
-	numRisultati: 1,
+	numRisultati: 1, maxRisultati: '##number',
 	numPagine: 1,
 	risultatiPerPagina: 25,
 	pagina: 1,
@@ -129,7 +129,7 @@ And match response.risultati[0].idPendenza == '#(""+ idpendenza_dom1_uo)'
 And match response == 
 """
 {
-	numRisultati: 1,
+	numRisultati: 1, maxRisultati: '##number',
 	numPagine: 1,
 	risultatiPerPagina: 25,
 	pagina: 1,
@@ -162,7 +162,7 @@ And match response.risultati[1].idPendenza == '#(""+ idpendenza_dom1_uo)'
 And match response == 
 """
 {
-	numRisultati: 2,
+	numRisultati: 2, maxRisultati: '##number',
 	numPagine: 1,
 	risultatiPerPagina: 25,
 	pagina: 1,
@@ -205,7 +205,7 @@ And match response.risultati[4].idPendenza == '#(""+ idpendenza_dom1)'
 And match response == 
 """
 {
-	numRisultati: 5,
+	numRisultati: 5, maxRisultati: '##number',
 	numPagine: 1,
 	risultatiPerPagina: 25,
 	pagina: 1,
@@ -245,7 +245,7 @@ And match response.risultati[2].idPendenza == '#(""+ idpendenza_dom1)'
 And match response == 
 """
 {
-	numRisultati: 3,
+	numRisultati: 3, maxRisultati: '##number',
 	numPagine: 1,
 	risultatiPerPagina: 25,
 	pagina: 1,
@@ -283,7 +283,7 @@ And match response.risultati[0].idPendenza == '#(""+ idpendenza_dom1)'
 And match response == 
 """
 {
-	numRisultati: 1,
+	numRisultati: 1, maxRisultati: '##number',
 	numPagine: 1,
 	risultatiPerPagina: 25,
 	pagina: 1,
@@ -321,7 +321,7 @@ And match response.risultati[0].idPendenza == '#(""+ idpendenza_dom1_uo)'
 And match response == 
 """
 {
-	numRisultati: 1,
+	numRisultati: 1, maxRisultati: '##number',
 	numPagine: 1,
 	risultatiPerPagina: 25,
 	pagina: 1,
@@ -360,7 +360,7 @@ And match response.risultati[1].idPendenza == '#(""+ idpendenza_dom1_uo)'
 And match response == 
 """
 {
-	numRisultati: 2,
+	numRisultati: 2, maxRisultati: '##number',
 	numPagine: 1,
 	risultatiPerPagina: 25,
 	pagina: 1,

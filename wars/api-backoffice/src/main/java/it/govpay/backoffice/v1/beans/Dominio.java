@@ -53,6 +53,7 @@ import it.govpay.core.exceptions.IOException;
 "servizioGovPay",
 "servizioHyperSicAPKappa",
 "servizioMaggioliJPPA",
+"servizioSend",
 "intermediato",
 "tassonomiaPagoPA",
 "scaricaFr",
@@ -144,6 +145,9 @@ public class Dominio extends it.govpay.core.beans.JSONSerializable {
 
   @JsonProperty("servizioMaggioliJPPA")
   private ConnettoreNotificaPagamentiMaggioliJPPA servizioMaggioliJPPA = null;
+
+  @JsonProperty("servizioSend")
+  private ConnettoreSend servizioSend = null;
 
   @JsonProperty("intermediato")
   private Boolean intermediato = null;
@@ -597,6 +601,21 @@ public class Dominio extends it.govpay.core.beans.JSONSerializable {
   }
 
   /**
+   **/
+  public Dominio servizioSend(ConnettoreSend servizioSend) {
+    this.servizioSend = servizioSend;
+    return this;
+  }
+
+  @JsonProperty("servizioSend")
+  public ConnettoreSend getServizioSend() {
+    return servizioSend;
+  }
+  public void setServizioSend(ConnettoreSend servizioSend) {
+    this.servizioSend = servizioSend;
+  }
+
+  /**
    * Indica se il creditore viene configurato per utilizzare una  stazione di intermediazione
    **/
   public Dominio intermediato(Boolean intermediato) {
@@ -755,6 +774,7 @@ public class Dominio extends it.govpay.core.beans.JSONSerializable {
         Objects.equals(servizioGovPay, dominio.servizioGovPay) &&
         Objects.equals(servizioHyperSicAPKappa, dominio.servizioHyperSicAPKappa) &&
         Objects.equals(servizioMaggioliJPPA, dominio.servizioMaggioliJPPA) &&
+        Objects.equals(servizioSend, dominio.servizioSend) &&
         Objects.equals(intermediato, dominio.intermediato) &&
         Objects.equals(tassonomiaPagoPA, dominio.tassonomiaPagoPA) &&
         Objects.equals(scaricaFr, dominio.scaricaFr) &&
@@ -767,7 +787,7 @@ public class Dominio extends it.govpay.core.beans.JSONSerializable {
 
   @Override
   public int hashCode() {
-    return Objects.hash(ragioneSociale, indirizzo, civico, cap, localita, provincia, nazione, email, pec, tel, fax, web, gln, cbill, iuvPrefix, stazione, auxDigit, segregationCode, logo, abilitato, autStampaPosteItaliane, area, servizioMyPivot, servizioSecim, servizioGovPay, servizioHyperSicAPKappa, servizioMaggioliJPPA, intermediato, tassonomiaPagoPA, idDominio, unitaOperative, contiAccredito, entrate, tipiPendenza);
+    return Objects.hash(ragioneSociale, indirizzo, civico, cap, localita, provincia, nazione, email, pec, tel, fax, web, gln, cbill, iuvPrefix, stazione, auxDigit, segregationCode, logo, abilitato, autStampaPosteItaliane, area, servizioMyPivot, servizioSecim, servizioGovPay, servizioHyperSicAPKappa, servizioMaggioliJPPA, servizioSend, intermediato, tassonomiaPagoPA, idDominio, unitaOperative, contiAccredito, entrate, tipiPendenza);
   }
 
   public static Dominio parse(String json) throws IOException {
@@ -784,41 +804,42 @@ public class Dominio extends it.govpay.core.beans.JSONSerializable {
     StringBuilder sb = new StringBuilder();
     sb.append("class Dominio {\n");
 
-    sb.append("    ragioneSociale: ").append(this.toIndentedString(this.ragioneSociale)).append("\n");
-    sb.append("    indirizzo: ").append(this.toIndentedString(this.indirizzo)).append("\n");
-    sb.append("    civico: ").append(this.toIndentedString(this.civico)).append("\n");
-    sb.append("    cap: ").append(this.toIndentedString(this.cap)).append("\n");
-    sb.append("    localita: ").append(this.toIndentedString(this.localita)).append("\n");
-    sb.append("    provincia: ").append(this.toIndentedString(this.provincia)).append("\n");
-    sb.append("    nazione: ").append(this.toIndentedString(this.nazione)).append("\n");
-    sb.append("    email: ").append(this.toIndentedString(this.email)).append("\n");
-    sb.append("    pec: ").append(this.toIndentedString(this.pec)).append("\n");
-    sb.append("    tel: ").append(this.toIndentedString(this.tel)).append("\n");
-    sb.append("    fax: ").append(this.toIndentedString(this.fax)).append("\n");
-    sb.append("    web: ").append(this.toIndentedString(this.web)).append("\n");
-    sb.append("    gln: ").append(this.toIndentedString(this.gln)).append("\n");
-    sb.append("    cbill: ").append(this.toIndentedString(this.cbill)).append("\n");
-    sb.append("    iuvPrefix: ").append(this.toIndentedString(this.iuvPrefix)).append("\n");
-    sb.append("    stazione: ").append(this.toIndentedString(this.stazione)).append("\n");
-    sb.append("    auxDigit: ").append(this.toIndentedString(this.auxDigit)).append("\n");
-    sb.append("    segregationCode: ").append(this.toIndentedString(this.segregationCode)).append("\n");
-    sb.append("    logo: ").append(this.toIndentedString(this.logo)).append("\n");
-    sb.append("    abilitato: ").append(this.toIndentedString(this.abilitato)).append("\n");
-    sb.append("    autStampaPosteItaliane: ").append(this.toIndentedString(this.autStampaPosteItaliane)).append("\n");
-    sb.append("    area: ").append(toIndentedString(area)).append("\n");
-    sb.append("    servizioMyPivot: ").append(toIndentedString(servizioMyPivot)).append("\n");
-    sb.append("    servizioSecim: ").append(toIndentedString(servizioSecim)).append("\n");
-    sb.append("    servizioGovPay: ").append(toIndentedString(servizioGovPay)).append("\n");
-    sb.append("    servizioHyperSicAPKappa: ").append(toIndentedString(servizioHyperSicAPKappa)).append("\n");
-    sb.append("    servizioMaggioliJPPA: ").append(toIndentedString(servizioMaggioliJPPA)).append("\n");
-    sb.append("    intermediato: ").append(toIndentedString(intermediato)).append("\n");
-    sb.append("    tassonomiaPagoPA: ").append(toIndentedString(tassonomiaPagoPA)).append("\n");
-    sb.append("    scaricaFr: ").append(toIndentedString(scaricaFr)).append("\n");
-    sb.append("    idDominio: ").append(toIndentedString(idDominio)).append("\n");
-    sb.append("    unitaOperative: ").append(toIndentedString(unitaOperative)).append("\n");
-    sb.append("    contiAccredito: ").append(toIndentedString(contiAccredito)).append("\n");
-    sb.append("    entrate: ").append(toIndentedString(entrate)).append("\n");
-    sb.append("    tipiPendenza: ").append(toIndentedString(tipiPendenza)).append("\n");
+    sb.append("    ragioneSociale: ").append(this.toIndentedString(this.ragioneSociale)).append('\n');
+    sb.append("    indirizzo: ").append(this.toIndentedString(this.indirizzo)).append('\n');
+    sb.append("    civico: ").append(this.toIndentedString(this.civico)).append('\n');
+    sb.append("    cap: ").append(this.toIndentedString(this.cap)).append('\n');
+    sb.append("    localita: ").append(this.toIndentedString(this.localita)).append('\n');
+    sb.append("    provincia: ").append(this.toIndentedString(this.provincia)).append('\n');
+    sb.append("    nazione: ").append(this.toIndentedString(this.nazione)).append('\n');
+    sb.append("    email: ").append(this.toIndentedString(this.email)).append('\n');
+    sb.append("    pec: ").append(this.toIndentedString(this.pec)).append('\n');
+    sb.append("    tel: ").append(this.toIndentedString(this.tel)).append('\n');
+    sb.append("    fax: ").append(this.toIndentedString(this.fax)).append('\n');
+    sb.append("    web: ").append(this.toIndentedString(this.web)).append('\n');
+    sb.append("    gln: ").append(this.toIndentedString(this.gln)).append('\n');
+    sb.append("    cbill: ").append(this.toIndentedString(this.cbill)).append('\n');
+    sb.append("    iuvPrefix: ").append(this.toIndentedString(this.iuvPrefix)).append('\n');
+    sb.append("    stazione: ").append(this.toIndentedString(this.stazione)).append('\n');
+    sb.append("    auxDigit: ").append(this.toIndentedString(this.auxDigit)).append('\n');
+    sb.append("    segregationCode: ").append(this.toIndentedString(this.segregationCode)).append('\n');
+    sb.append("    logo: ").append(this.toIndentedString(this.logo)).append('\n');
+    sb.append("    abilitato: ").append(this.toIndentedString(this.abilitato)).append('\n');
+    sb.append("    autStampaPosteItaliane: ").append(this.toIndentedString(this.autStampaPosteItaliane)).append('\n');
+    sb.append("    area: ").append(toIndentedString(area)).append('\n');
+    sb.append("    servizioMyPivot: ").append(toIndentedString(servizioMyPivot)).append('\n');
+    sb.append("    servizioSecim: ").append(toIndentedString(servizioSecim)).append('\n');
+    sb.append("    servizioGovPay: ").append(toIndentedString(servizioGovPay)).append('\n');
+    sb.append("    servizioHyperSicAPKappa: ").append(toIndentedString(servizioHyperSicAPKappa)).append('\n');
+    sb.append("    servizioMaggioliJPPA: ").append(toIndentedString(servizioMaggioliJPPA)).append('\n');
+    sb.append("    servizioSend: ").append(toIndentedString(servizioSend)).append('\n');
+    sb.append("    intermediato: ").append(toIndentedString(intermediato)).append('\n');
+    sb.append("    tassonomiaPagoPA: ").append(toIndentedString(tassonomiaPagoPA)).append('\n');
+    sb.append("    scaricaFr: ").append(toIndentedString(scaricaFr)).append('\n');
+    sb.append("    idDominio: ").append(toIndentedString(idDominio)).append('\n');
+    sb.append("    unitaOperative: ").append(toIndentedString(unitaOperative)).append('\n');
+    sb.append("    contiAccredito: ").append(toIndentedString(contiAccredito)).append('\n');
+    sb.append("    entrate: ").append(toIndentedString(entrate)).append('\n');
+    sb.append("    tipiPendenza: ").append(toIndentedString(tipiPendenza)).append('\n');
     sb.append("}");
     return sb.toString();
   }

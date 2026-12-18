@@ -242,22 +242,22 @@ And match response == read('classpath:test/api/pendenza/v2/pendenze/get/msg/pend
 
 # aspetto spedizione notifica 
 
-* call sleep(1000)
+* call sleep 1000
 
 * call read('classpath:utils/govpay-op-gestione-promemoria.feature')
 
-* call sleep(20000)
+* call sleep 20000
 
 * call read('classpath:utils/govpay-op-spedizione-notifiche-appIO.feature')
 
 # Controllo Eventi salvati nel Giornale
 
-* call sleep(20000)
+* call sleep 20000
 
 * def codiceFiscaleDebitore = pendenzaPut.soggettoPagatore.identificativo
 * call read('classpath:utils/appio-verifica-getprofile.feature')
 
-* call sleep(3000)
+* call sleep 3000
 
 Given url backofficeBaseurl
 And path '/eventi'
@@ -271,7 +271,7 @@ Then status 200
 And match response == 
 """
 {
-	numRisultati: '#number',
+	numRisultati: '#number', maxRisultati: '##number',
 	numPagine: '#number',
 	risultatiPerPagina: 25,
 	pagina: 1,
@@ -413,22 +413,22 @@ And match response == read('classpath:test/api/pendenza/v2/pendenze/get/msg/pend
 
 # aspetto spedizione notifica 
 
-* call sleep(1000)
+* call sleep 1000
 
 * call read('classpath:utils/govpay-op-gestione-promemoria.feature')
 
-* call sleep(20000)
+* call sleep 20000
 
 * call read('classpath:utils/govpay-op-spedizione-notifiche-appIO.feature')
 
 # Controllo Eventi salvati nel Giornale
 
-* call sleep(20000)
+* call sleep 20000
 
 * def codiceFiscaleDebitore = pendenzaPut.soggettoPagatore.identificativo
 * call read('classpath:utils/appio-verifica-getprofile.feature')
 
-* call sleep(3000)
+* call sleep 3000
 
 Given url backofficeBaseurl
 And path '/eventi'
@@ -442,7 +442,7 @@ Then status 200
 And match response == 
 """
 {
-	numRisultati: '#number',
+	numRisultati: '#number', maxRisultati: '##number',
 	numPagine: '#number',
 	risultatiPerPagina: 25,
 	pagina: 1,
@@ -584,22 +584,22 @@ And match response == read('classpath:test/api/pendenza/v2/pendenze/get/msg/pend
 
 # aspetto spedizione notifica 
 
-* call sleep(1000)
+* call sleep 1000
 
 * call read('classpath:utils/govpay-op-gestione-promemoria.feature')
 
-* call sleep(20000)
+* call sleep 20000
 
 * call read('classpath:utils/govpay-op-spedizione-notifiche-appIO.feature')
 
 # Controllo Eventi salvati nel Giornale
 
-* call sleep(20000)
+* call sleep 20000
 
 * def codiceFiscaleDebitore = pendenzaPut.soggettoPagatore.identificativo
 * call read('classpath:utils/appio-verifica-getprofile.feature')
 
-* call sleep(3000)
+* call sleep 3000
 
 Given url backofficeBaseurl
 And path '/eventi'
@@ -613,7 +613,7 @@ Then status 200
 And match response == 
 """
 {
-	numRisultati: '#number',
+	numRisultati: '#number', maxRisultati: '##number',
 	numPagine: '#number',
 	risultatiPerPagina: 25,
 	pagina: 1,
@@ -755,22 +755,22 @@ And match response == read('classpath:test/api/pendenza/v2/pendenze/get/msg/pend
 
 # aspetto spedizione notifica 
 
-* call sleep(1000)
+* call sleep 1000
 
 * call read('classpath:utils/govpay-op-gestione-promemoria.feature')
 
-* call sleep(20000)
+* call sleep 20000
 
 * call read('classpath:utils/govpay-op-spedizione-notifiche-appIO.feature')
 
 # Controllo Eventi salvati nel Giornale
 
-* call sleep(20000)
+* call sleep 20000
 
 * def codiceFiscaleDebitore = pendenzaPut.soggettoPagatore.identificativo
 * call read('classpath:utils/appio-verifica-getprofile.feature')
 
-* call sleep(3000)
+* call sleep 3000
 
 Given url backofficeBaseurl
 And path '/eventi'
@@ -784,7 +784,7 @@ Then status 200
 And match response == 
 """
 {
-	numRisultati: '#number',
+	numRisultati: '#number', maxRisultati: '##number',
 	numPagine: '#number',
 	risultatiPerPagina: 25,
 	pagina: 1,
@@ -844,7 +844,7 @@ Then status 200
 And match response == 
 """
 {
-	numRisultati: '#number',
+	numRisultati: '#number', maxRisultati: '##number',
 	numPagine: '#number',
 	risultatiPerPagina: 25,
 	pagina: 1,
@@ -987,22 +987,22 @@ And match response == read('classpath:test/api/pendenza/v2/pendenze/get/msg/pend
 
 # aspetto spedizione notifica 
 
-* call sleep(1000)
+* call sleep 1000
 
 * call read('classpath:utils/govpay-op-gestione-promemoria.feature')
 
-* call sleep(20000)
+* call sleep 20000
 
 * call read('classpath:utils/govpay-op-spedizione-notifiche-appIO.feature')
 
 # Controllo Eventi salvati nel Giornale
 
-* call sleep(20000)
+* call sleep 20000
 
 * def codiceFiscaleDebitore = pendenzaPut.soggettoPagatore.identificativo
 * call read('classpath:utils/appio-verifica-getprofile.feature')
 
-* call sleep(3000)
+* call sleep 3000
 
 Given url backofficeBaseurl
 And path '/eventi'
@@ -1016,7 +1016,7 @@ Then status 200
 And match response == 
 """
 {
-	numRisultati: '#number',
+	numRisultati: '#number', maxRisultati: '##number',
 	numPagine: '#number',
 	risultatiPerPagina: 25,
 	pagina: 1,
@@ -1076,7 +1076,7 @@ Then status 200
 And match response == 
 """
 {
-	numRisultati: '#number',
+	numRisultati: '#number', maxRisultati: '##number',
 	numPagine: '#number',
 	risultatiPerPagina: 25,
 	pagina: 1,
@@ -1218,22 +1218,22 @@ And match response == read('classpath:test/api/pendenza/v2/pendenze/get/msg/pend
 
 # aspetto spedizione notifica 
 
-* call sleep(1000)
+* call sleep 1000
 
 * call read('classpath:utils/govpay-op-gestione-promemoria.feature')
 
-* call sleep(20000)
+* call sleep 20000
 
 * call read('classpath:utils/govpay-op-spedizione-notifiche-appIO.feature')
 
 # Controllo Eventi salvati nel Giornale
 
-* call sleep(20000)
+* call sleep 20000
 
 * def codiceFiscaleDebitore = pendenzaPut.soggettoPagatore.identificativo
 * call read('classpath:utils/appio-verifica-getprofile.feature')
 
-* call sleep(3000)
+* call sleep 3000
 
 Given url backofficeBaseurl
 And path '/eventi'
@@ -1247,7 +1247,7 @@ Then status 200
 And match response == 
 """
 {
-	numRisultati: '#number',
+	numRisultati: '#number', maxRisultati: '##number',
 	numPagine: '#number',
 	risultatiPerPagina: 25,
 	pagina: 1,
@@ -1307,7 +1307,7 @@ Then status 200
 And match response == 
 """
 {
-	numRisultati: '#number',
+	numRisultati: '#number', maxRisultati: '##number',
 	numPagine: '#number',
 	risultatiPerPagina: 25,
 	pagina: 1,
@@ -1450,17 +1450,17 @@ And match response == read('classpath:test/api/pendenza/v2/pendenze/get/msg/pend
 
 # aspetto spedizione notifica 
 
-* call sleep(1000)
+* call sleep 1000
 
 * call read('classpath:utils/govpay-op-gestione-promemoria.feature')
 
-* call sleep(10000)
+* call sleep 10000
 
 * call read('classpath:utils/govpay-op-spedizione-notifiche-appIO.feature')
 
 # Controllo Eventi salvati nel Giornale
 
-* call sleep(10000)
+* call sleep 10000
 
 # * def codiceFiscaleDebitore = pendenzaPut.soggettoPagatore.identificativo
 # * call read('classpath:utils/appio-verifica-getprofile.feature')
@@ -1478,7 +1478,7 @@ Then status 200
 And match response == 
 """
 {
-	numRisultati: 0,
+	numRisultati: 0, maxRisultati: '##number',
 	numPagine: '#number',
 	risultatiPerPagina: 25,
 	pagina: 1,
@@ -1583,22 +1583,22 @@ And match response == read('classpath:test/api/pendenza/v2/pendenze/get/msg/pend
 
 # aspetto spedizione notifica 
 
-* call sleep(1000)
+* call sleep 1000
 
 * call read('classpath:utils/govpay-op-gestione-promemoria.feature')
 
-* call sleep(20000)
+* call sleep 20000
 
 * call read('classpath:utils/govpay-op-spedizione-notifiche-appIO.feature')
 
 # Controllo Eventi salvati nel Giornale
 
-* call sleep(20000)
+* call sleep 20000
 
 * def codiceFiscaleDebitore = toUpperCase(pendenzaPut.soggettoPagatore.identificativo)
 * call read('classpath:utils/appio-verifica-getprofile.feature')
 
-* call sleep(3000)
+* call sleep 3000
 
 Given url backofficeBaseurl
 And path '/eventi'
@@ -1612,7 +1612,7 @@ Then status 200
 And match response == 
 """
 {
-	numRisultati: '#number',
+	numRisultati: '#number', maxRisultati: '##number',
 	numPagine: '#number',
 	risultatiPerPagina: 25,
 	pagina: 1,
@@ -1672,7 +1672,7 @@ Then status 200
 And match response == 
 """
 {
-	numRisultati: '#number',
+	numRisultati: '#number', maxRisultati: '##number',
 	numPagine: '#number',
 	risultatiPerPagina: 25,
 	pagina: 1,

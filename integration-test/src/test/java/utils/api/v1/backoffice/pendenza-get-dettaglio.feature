@@ -26,6 +26,7 @@ And match response ==
    "tipoPendenza":"#ignore",
    "idA2A":"#notnull",
    "idPendenza":"#notnull",
+   "tipoPendenza":"#ignore",
    "dominio":"#notnull",
    "stato":"#notnull",
    "descrizioneStato":"#ignore",
@@ -41,6 +42,9 @@ And match response ==
    "UUID":"#notnull",
    "dataUltimaModificaAca":"#regex \\d\\d\\d\\d-\\d\\d-\\d\\dT\\d\\d:\\d\\d:\\d\\d.\\d\\d\\d\\+\\d\\d\\d\\d",
    "dataUltimaComunicazioneAca":"#ignore",
+   "sendAbilitato":"#boolean",
+   "sendImportoTotale":"#ignore",
+   "sendDataAggiornamento":"#ignore",
    "voci":"#notnull",
    "rpp":"#ignore",
    "pagamenti":"#ignore",
@@ -58,7 +62,7 @@ And match response.soggettoPagatore contains
 And match each response.rpp ==
 """
 {
-   "stato":"#notnull",
+   "stato":"#notnull", "dettaglioStato":"##string",
    "bloccante":"#notnull",
    "rpt": "#notnull",
    "rt":"#ignore",

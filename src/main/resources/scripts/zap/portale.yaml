@@ -1,0 +1,121 @@
+# Piano ZAP (Automation Framework) per il portale di pagamento (container).
+#
+# Perche' un piano e non "zap-baseline.py -t <url>": il baseline costruisce il
+# contesto dal solo host, mentre il piano dichiara l'ambito (includePaths) e le
+# fasi della scansione.
+#
+# Si scansiona la parte pubblica, senza login: le due rotte autenticate
+# (/riepilogo, /archivio) richiedono il login interattivo sull'IdP, che
+# l'ambiente di prova non ha. Il checkout pagoPA e gli altri host esterni sono
+# fuori dal contesto, quindi ZAP non li attacca.
+#
+# Restano fuori gli URL di logout: seguirli chiuderebbe la sessione a meta'
+# scansione.
+env:
+  contexts:
+    - name: portale
+      urls:
+        - "http://localhost:10011"
+      includePaths:
+        - "http://localhost:10011.*"
+      excludePaths:
+        - ".*logout.*"
+  parameters:
+    failOnError: false
+    failOnWarning: false
+    progressToStdout: true
+
+jobs:
+  # Le segnalazioni verificate e accettate si dichiarano qui, una per volta e
+  # con il motivo nel commento: servono a tenere il report leggibile, non a
+  # nascondere i problemi. Il job va prima delle scansioni, perche' agisce
+  # sugli alert man mano che vengono sollevati.
+  # Gli alert marcati "False Positive" restano nei report, con la confidenza
+  # "False Positive". Il portale si scansiona senza credenziali, quindi non
+  # serve spegnere la regola 10105 come nel piano della console.
+  #
+  # Information in Browser localStorage (120000, gia' Informational): accettato.
+  # "govpay_cart" e' il carrello, che deve sopravvivere al ritorno dal checkout
+  # pagoPA; contiene solo i campi di CART_ITEM_FIELDS (pay.service.ts: avviso,
+  # causale, importo, scadenze, ente), senza i dati del debitore.
+  - type: alertFilter
+    alertFilters:
+      # Timestamp Disclosure: 1831565813 e' 0x6D2B79F5, la costante del generatore
+      # pseudo-casuale Mulberry32 di SurveyJS (survey-core), non una data. Filtro sul valore
+      # perche' il nome del chunk cambia a ogni build.
+      - ruleId: 10096
+        newRisk: "False Positive"
+        evidence: "1831565813"
+      # Cookie No HttpOnly Flag su XSRF-TOKEN: accettato. Il cookie deve essere
+      # leggibile da JavaScript, perche' Angular ne rimanda il valore nell'header
+      # X-XSRF-TOKEN (protezione CSRF double submit di govpay-portal-api).
+      - ruleId: 10010
+        newRisk: "Info"
+        parameter: "XSRF-TOKEN"
+
+  - type: passiveScan-config
+    parameters:
+      maxAlertsPerRule: 10
+
+  # Specifica OpenAPI del portal-api, generata da springdoc e pubblica: da'
+  # all'active scan tutte le operazioni, compresa la POST della pendenza
+  # spontanea. targetUrl sostituisce il server interno della specifica
+  # (http://govpay-portal-api:8080) con il percorso esposto da nginx.
+  - type: openapi
+    parameters:
+      apiUrl: "http://localhost:10011/govpay-portal-api/api-docs"
+      targetUrl: "http://localhost:10011/govpay-portal-api"
+      context: portale
+
+  # Spider classico: la struttura statica (asset, pagine servite dal server).
+  - type: spider
+    parameters:
+      context: portale
+      maxDuration: 3
+
+  # Spider client: indispensabile su una SPA Angular, dove la navigazione
+  # avviene in JavaScript e lo spider classico vedrebbe una pagina sola.
+  # Percorre enti, tipologie e servizi con identificativi veri, che
+  # l'importazione OpenAPI non conosce.
+  - type: spiderClient
+    parameters:
+      context: portale
+      maxDuration: 5
+
+  - type: passiveScan-wait
+    parameters:
+      maxDuration: 5
+
+  # Scansione attiva: ZAP attacca le richieste raccolte sopra (injection, XSS,
+  # path traversal, ...). Gira dopo i test e l'accessibilita', su un ambiente
+  # che la pipeline smonta subito dopo: le pendenze spontanee che crea non
+  # servono a nessuno. Una regola che supera maxRuleDurationInMins viene
+  # saltata, e lo dice il report.
+  - type: activeScan
+    parameters:
+      context: portale
+      maxRuleDurationInMins: 3
+      maxScanDurationInMins: 15
+      threadPerHost: 4
+
+  # Anche le risposte dell'active scan passano dalla scansione passiva.
+  - type: passiveScan-wait
+    parameters:
+      maxDuration: 3
+
+  - type: report
+    parameters:
+      template: traditional-html
+      reportDir: /zap/wrk
+      reportFile: portale.html
+      reportTitle: "ZAP - il portale di pagamento (container)"
+  - type: report
+    parameters:
+      template: traditional-json
+      reportDir: /zap/wrk
+      reportFile: portale.json
+  - type: report
+    parameters:
+      template: traditional-xml
+      reportDir: /zap/wrk
+      reportFile: portale.xml

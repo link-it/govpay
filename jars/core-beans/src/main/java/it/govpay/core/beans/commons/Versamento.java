@@ -123,6 +123,34 @@ public class Versamento {
 		this.aggiornabile = aggiornabile;
 	}
 
+	public Boolean getSendAbilitato() {
+		return this.sendAbilitato;
+	}
+
+	public Boolean isSendAbilitato() {
+		return this.sendAbilitato;
+	}
+
+	public void setSendAbilitato(Boolean sendAbilitato) {
+		this.sendAbilitato = sendAbilitato;
+	}
+
+	public String getSendNav() {
+		return this.sendNav;
+	}
+
+	public void setSendNav(String sendNav) {
+		this.sendNav = sendNav;
+	}
+
+	public Date getDataPubblicazione() {
+		return this.dataPubblicazione;
+	}
+
+	public void setDataPubblicazione(Date dataPubblicazione) {
+		this.dataPubblicazione = dataPubblicazione;
+	}
+
 	public Integer getAnnoTributario() {
 		return this.annoTributario;
 	}
@@ -363,6 +391,9 @@ public class Versamento {
     private Date dataValidita;
     private Date dataCaricamento;
     private Boolean aggiornabile;
+    private Boolean sendAbilitato;
+    private String sendNav;
+    private Date dataPubblicazione;
     private Integer annoTributario;
     private String bundlekey;
     private String causale;

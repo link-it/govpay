@@ -25,6 +25,7 @@
 -- DROP INDEX idx_evt_fk_fr ON eventi ;
 -- DROP INDEX idx_evt_iuv ON eventi ;
 -- DROP INDEX idx_evt_id_sessione ON eventi ;
+-- DROP INDEX idx_evt_documento ON eventi ;
 -- DROP INDEX idx_evt_fk_vrs ON eventi ;
 -- DROP INDEX idx_evt_data ON eventi ;
 -- DROP INDEX idx_rnd_data ON rendicontazioni ;
@@ -60,14 +61,10 @@
 -- DROP INDEX idx_domini_scarica_fr ON domini ;
 DROP VIEW v_vrs_non_rnd;
 DROP VIEW v_eventi_vers;
-DROP VIEW v_eventi_vers_base;
-DROP VIEW v_eventi_vers_pagamenti;       
 DROP VIEW v_eventi_vers_rendicontazioni; 
 DROP VIEW v_eventi_vers_riconciliazioni;
 DROP VIEW v_eventi_vers_tracciati;
 DROP VIEW v_riscossioni;
-DROP VIEW v_riscossioni_con_rpt;
-DROP VIEW v_riscossioni_senza_rpt;
 DROP VIEW v_rendicontazioni_ext;
 DROP VIEW v_rpt_versamenti;
 DROP VIEW v_pagamenti;

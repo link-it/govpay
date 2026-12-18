@@ -4998,8 +4998,6 @@ components:
           description: Principal autenticato le richieste ricevute da PagoPA
         servizioPagoPa:
           $ref: '#/components/schemas/connettorePagopa'
-        servizioFtp:
-          $ref: '#/components/schemas/servizioFtp'
         servizioPagoPaRecuperoRT:
           $ref: '#/components/schemas/connettorePagopaRecuperoRT'
         servizioPagoPaACA:
@@ -5014,40 +5012,6 @@ components:
           type: boolean
           description: Indica lo stato di abilitazione
           example: true
-    servizioFtp:
-      type: object
-      required:
-        - ftp_lettura
-        - ftp_scrittura
-      properties:
-        ftp_lettura:
-          $ref: '#/components/schemas/connettoreFtp'
-        ftp_scrittura:
-          $ref: '#/components/schemas/connettoreFtp'
-    connettoreFtp:
-      type: object
-      required:
-        - host
-        - porta
-        - username
-        - password
-      properties:
-        host:
-          type: string
-          description: host del server sftp
-          example: ftp.pagopa.it
-        porta:
-          type: string
-          description: porta del server sftp
-          example: "22"
-        username:
-          type: string
-          description: nome dell'utenza ftp
-          example: intermediario.userftp
-        password:
-          type: string
-          description: password dell'utenza ftp
-          example: password.ftp
     intermediario:
       type: object
       allOf:
@@ -5238,6 +5202,8 @@ components:
           $ref: '#/components/schemas/connettoreNotificaPagamentiHyperSicAPKappa'
         servizioMaggioliJPPA:
           $ref: '#/components/schemas/connettoreNotificaPagamentiMaggioliJPPA'
+        servizioSend:
+          $ref: '#/components/schemas/connettoreSend'
         intermediato:
           type: boolean
           nullable: true
@@ -6513,6 +6479,14 @@ components:
           nullable: true
           description: Data di scadenza della pendenza, decorsa la quale non è più pagabile.
           example: '2020-12-31'
+        dataPubblicazione:
+          type: string
+          format: date
+          nullable: true
+          description: |-
+            Data da cui l'avviso risulta pubblicato, a partire dalle 00:00. Prima di questa data l'avviso non e' pagabile su pagoPA, non viene inviato all'Archivio Centralizzato Avvisi e non e' visibile ad accessi di terzi, e i promemoria non vengono inviati.
+            Deve essere antecedente alla data di scadenza e non oltre il numero massimo di giorni configurato (default 7). Se non indicata in aggiornamento, resta quella salvata.
+          example: '2020-12-01'
         annoRiferimento:
           type: integer
           format: int32
@@ -6683,6 +6657,25 @@ components:
               format: date-time
               description: Data ultima comunicazione verso il servizio ACA
               example: '2018-12-31 12:00:00Z'
+            sendAbilitato:
+              type: boolean
+              description: Indica se per questa pendenza e' prevista l'attualizzazione dell'importo con le spese di notifica SEND
+              example: false
+            sendImportoTotale:
+              type: number
+              format: double
+              description: Importo complessivo delle spese di notifica acquisite da SEND e sommate all'importo della pendenza
+              example: 2.00
+            sendDataAggiornamento:
+              type: string
+              format: date-time
+              description: Data dell'ultima acquisizione delle spese di notifica da SEND
+              example: '2018-12-31 12:00:00Z'
+            sendNav:
+              type: string
+              pattern: '(^[0-9]{18}$)'
+              description: NAV dell'avviso notificato su SEND usato per l'attualizzazione delle spese di notifica al posto del numero avviso della pendenza
+              example: '301000000000000123'
         - $ref: '#/components/schemas/pendenzaBase'
         - type: object
           required:
@@ -6777,6 +6770,25 @@ components:
               format: date-time
               description: Data ultima comunicazione verso il servizio ACA
               example: '2018-12-31 12:00:00Z'
+            sendAbilitato:
+              type: boolean
+              description: Indica se per questa pendenza e' prevista l'attualizzazione dell'importo con le spese di notifica SEND
+              example: false
+            sendImportoTotale:
+              type: number
+              format: double
+              description: Importo complessivo delle spese di notifica acquisite da SEND e sommate all'importo della pendenza
+              example: 2.00
+            sendDataAggiornamento:
+              type: string
+              format: date-time
+              description: Data dell'ultima acquisizione delle spese di notifica da SEND
+              example: '2018-12-31 12:00:00Z'
+            sendNav:
+              type: string
+              pattern: '(^[0-9]{18}$)'
+              description: NAV dell'avviso notificato su SEND usato per l'attualizzazione delle spese di notifica al posto del numero avviso della pendenza
+              example: '301000000000000123'
         - $ref: '#/components/schemas/pendenzaBase'
         - type: object
           required:
@@ -8010,6 +8022,25 @@ components:
           type: boolean
           description: Indica se abilitare l'invio degli eventi al Giornale Degli Eventi (GDE)
           example: false
+    connettoreSend:
+      type: object
+      required:
+        - url
+        - abilitaGDE
+      properties:
+        url:
+          type: string
+          description: Dati di integrazione al servizio SEND per l'attualizzazione dell'importo con le spese di notifica
+          example: https://api.platform.pagopa.it/send/api/v1
+        auth:
+          $ref: '#/components/schemas/tipoAutenticazione'
+        subscriptionKey:
+          type: string
+          example: 'c8ber49b-2feb-4ffa-8f98-704463t7b7jd'
+        abilitaGDE:
+          type: boolean
+          description: Indica se abilitare l'invio degli eventi al Giornale Degli Eventi (GDE)
+          example: false
     connettorePagopaFR:
       type: object
       required:
@@ -8399,6 +8430,7 @@ components:
         - ESEGUITA_PARZIALE
         - ANNULLATA
         - SCADUTA
+        - NON_PUBBLICATA
         - INCASSATA
         - ANOMALA
       description: >-
@@ -8408,6 +8440,7 @@ components:
          * ESEGUITA_PARZIALE: Pagata parzialmente
          * ANNULLATA: Annullata
          * SCADUTA: Scaduta
+         * NON_PUBBLICATA: Non ancora pubblicata (data di pubblicazione futura)
          * INCASSATA: Riconciliata
          * ANOMALA: Anomala
     statoVocePendenza:
@@ -9710,6 +9743,15 @@ components:
           format: date
           nullable: true
           description: se valorizzata, sostituisce la data di scadenza standard.
+        nascondiDataScadenzaAvviso:
+          type: boolean
+          nullable: true
+          default: false
+          description: >-
+            se true, l'avviso di pagamento non riporta alcuna data entro cui pagare,
+            anche quando dataValidita o dataScadenza sono valorizzate. Non altera la
+            pagabilita' della pendenza ne' il suo ciclo di vita: agisce solo su cio'
+            che viene stampato.
     RisultatiPerPagina:
       type: integer
       format: int32

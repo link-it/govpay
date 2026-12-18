@@ -7,7 +7,7 @@ Background:
 * callonce read('classpath:utils/nodo-genera-rendicontazioni.feature')
 * callonce read('classpath:utils/govpay-op-acquisisci-rendicontazioni.feature')
 
-* callonce sleep(10000)
+* callonce read('classpath:utils/pausa.feature') { millisecondi: 10000 }
 
 Scenario: Riconciliazione cumulativa da applicazione
 
@@ -28,7 +28,7 @@ Scenario: Riconciliazione cumulativa da applicazione
 
 * call read('classpath:utils/govpay-op-acquisisci-rendicontazioni.feature')
 
-* call sleep(10000)
+* call sleep 10000
 
 Given url backofficeBaseurl
 And path '/incassi', idDominio
@@ -57,7 +57,7 @@ Scenario: Idempotenza riconciliazione cumulativa da applicazione
 
 * call read('classpath:utils/govpay-op-acquisisci-rendicontazioni.feature')
 
-* call sleep(10000)
+* call sleep 10000
 
 Given url backofficeBaseurl
 And path '/incassi', idDominio
@@ -96,7 +96,7 @@ Scenario: Riconciliazione cumulativa da operatore
 
 * call read('classpath:utils/govpay-op-acquisisci-rendicontazioni.feature')
 
-* call sleep(10000)
+* call sleep 10000
 
 Given url backofficeBaseurl
 And path 'operatori', 'RSSMRA30A01H501I'
@@ -139,7 +139,7 @@ Scenario: Idempotenza riconciliazione cumulativa da operatore
 
 * call read('classpath:utils/govpay-op-acquisisci-rendicontazioni.feature')
 
-* call sleep(10000)
+* call sleep 10000
 
 Given url backofficeBaseurl
 And path 'operatori', 'RSSMRA30A01H501I'

@@ -7,4 +7,4 @@ Background:
 Scenario:
 
 # Il reset della cache e' istantaneo solo per il backoffice, aspettiamo che tutti i war recepiscano la notifica di reset
-* call sleep(15000)
+* call sleep 15000

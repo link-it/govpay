@@ -47,7 +47,7 @@
 		<hidden property="antinstaller_cod_univoco" value="00000000000ADMIN" />
 	</page>
 
-	<page name="informazionidibasexml" type="input" displayText="Il Database" ifProperty="${antinstaller_tipo_database}!=postgresql">
+	<page name="informazionidibasexmlaltridb" type="input" displayText="Il Database" ifProperty="${antinstaller_tipo_database}!=postgresql">
 		<validated defaultValue="127.0.0.1" property="antinstaller_dbhost" displayText="Hostname" regex=".+" />
 		<conditional ifProperty="${antinstaller_tipo_database}=mysql">
 			<hidden property="antinstaller_modulo_postgres" value="" />
@@ -84,7 +84,7 @@
 		<validated defaultValue="govpay" property="antinstaller_dbpassword" displayText="Password" regex=".+" />
 	</page>
 
-	<page name="informazionidibasexml" type="input" displayText="Il Database" ifProperty="(${antinstaller_tipo_database}==postgresql) AND (${antinstaller_as}==wildfly28)">
+	<page name="informazionidibasexmlpostgresqlwildfly" type="input" displayText="Il Database" ifProperty="(${antinstaller_tipo_database}==postgresql) AND (${antinstaller_as}==wildfly28)">
 		<validated defaultValue="127.0.0.1" property="antinstaller_dbhost" displayText="Hostname" regex=".+" />
 		<conditional ifProperty="${antinstaller_tipo_database}=postgresql">
 			<hidden property="porta-db" value="5432" />
@@ -101,7 +101,7 @@
 		<comment explanatoryText="Indicare il nome del modulo wildfly con cui è stato deployato il driver JDBC PostgreSQL" />
 	</page>
 
-	<page name="informazionidibasexml" type="input" displayText="Il Database" ifProperty="(${antinstaller_tipo_database}==postgresql) AND (${antinstaller_as}!=wildfly28)">
+	<page name="informazionidibasexmlpostgresqlstandard" type="input" displayText="Il Database" ifProperty="(${antinstaller_tipo_database}==postgresql) AND (${antinstaller_as}!=wildfly28)">
 		<validated defaultValue="127.0.0.1" property="antinstaller_dbhost" displayText="Hostname" regex=".+" />
 		<conditional ifProperty="${antinstaller_tipo_database}=postgresql">
 			<hidden property="porta-db" value="5432" />
@@ -147,6 +147,7 @@
 		<checkbox property="antinstaller_batch_fdr" displayText="Batch FdR" defaultValue="false" />
 		<checkbox property="antinstaller_batch_iban" displayText="Batch Verifica IBAN" defaultValue="false" />
 		<checkbox property="antinstaller_batch_notifica" displayText="Batch Notifica Rendicontazioni" defaultValue="false" />
+		<checkbox property="antinstaller_batch_maggioli" displayText="Batch Maggioli JPPA" defaultValue="false" />
 	</page>
 
 	<page name="batchAcaConfig" type="input" displayText="Configurazione Batch ACA" ifProperty="${antinstaller_batch_aca}=true">
@@ -171,6 +172,11 @@
 
 	<page name="batchNotificaConfig" type="input" displayText="Configurazione Batch Notifica" ifProperty="${antinstaller_batch_notifica}=true">
 		<validated defaultValue="http://localhost:10009/api/batch" property="antinstaller_batch_notifica_url" displayText="Base URL" regex=".+" />
+		<comment explanatoryText="Indicare la Base URL dell'endpoint esposto dal batch." />
+	</page>
+
+	<page name="batchMaggioliConfig" type="input" displayText="Configurazione Batch Maggioli JPPA" ifProperty="${antinstaller_batch_maggioli}=true">
+		<validated defaultValue="http://localhost:10007/api/batch" property="antinstaller_batch_maggioli_url" displayText="Base URL" regex=".+" />
 		<comment explanatoryText="Indicare la Base URL dell'endpoint esposto dal batch." />
 	</page>
 

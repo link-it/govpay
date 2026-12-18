@@ -12,7 +12,8 @@ sudo su -c "mkdir -p ${DIR_VERSIONE_GOVPAY_VERIFICATA}"
 
 echo "Copia risultati testsuite..."
 sudo su -c "mkdir -p ${DIR_VERSIONE_GOVPAY_VERIFICATA}/test_karate"
-sudo su -c "cp integration-test/target/surefire-reports/*.html ${DIR_VERSIONE_GOVPAY_VERIFICATA}/test_karate/"
+# Karate 1.x: report HTML in karate-reports (una pagina per feature, riepilogo e risorse) (Issue #928)
+sudo su -c "cp -r integration-test/target/karate-reports/. ${DIR_VERSIONE_GOVPAY_VERIFICATA}/test_karate/"
 
 echo "Copia risultati spotbugs..."
 sudo su -c "mkdir -p ${DIR_VERSIONE_GOVPAY_VERIFICATA}/static_analysis"
@@ -32,7 +33,6 @@ sudo su -c "cp wars/api-backoffice/target/site/spotbugs.html ${DIR_VERSIONE_GOVP
 sudo su -c "cp wars/api-pagopa/target/site/spotbugs.html ${DIR_VERSIONE_GOVPAY_VERIFICATA}/static_analysis/spotbugs_report_api-pagopa.html"
 sudo su -c "cp wars/api-pendenze/target/site/spotbugs.html ${DIR_VERSIONE_GOVPAY_VERIFICATA}/static_analysis/spotbugs_report_api-pendenze.html"
 sudo su -c "cp wars/api-ragioneria/target/site/spotbugs.html ${DIR_VERSIONE_GOVPAY_VERIFICATA}/static_analysis/spotbugs_report_api-ragioneria.html"
-sudo su -c "cp wars/api-user/target/site/spotbugs.html ${DIR_VERSIONE_GOVPAY_VERIFICATA}/static_analysis/spotbugs_report_api-user.html"
 sudo su -c "cp wars/web-console/target/site/spotbugs.html ${DIR_VERSIONE_GOVPAY_VERIFICATA}/static_analysis/spotbugs_report_web-console.html"
 
 echo "Copia risultati dependency-check..."
@@ -49,6 +49,24 @@ sudo su -c "cp target/jacoco.csv ${DIR_VERSIONE_GOVPAY_VERIFICATA}/coverage/csv/
 
 sudo su -c "mkdir -p ${DIR_VERSIONE_GOVPAY_VERIFICATA}/coverage/html"
 sudo su -c "cp -r target/jacoco-html/* ${DIR_VERSIONE_GOVPAY_VERIFICATA}/coverage/html/"
+
+# Gli stage zap e accessibilita possono chiudersi senza report (allowEmptyArchive
+# nel Jenkinsfile): la copia avviene solo se la directory ha contenuto.
+echo "Copia risultati zap..."
+if [ -n "$(ls -A target/zap 2>/dev/null)" ]; then
+    sudo su -c "mkdir -p ${DIR_VERSIONE_GOVPAY_VERIFICATA}/zap"
+    sudo su -c "cp -r target/zap/* ${DIR_VERSIONE_GOVPAY_VERIFICATA}/zap/"
+else
+    echo "Nessun report zap in target/zap"
+fi
+
+echo "Copia risultati accessibilita..."
+if [ -n "$(ls -A target/a11y 2>/dev/null)" ]; then
+    sudo su -c "mkdir -p ${DIR_VERSIONE_GOVPAY_VERIFICATA}/accessibilita"
+    sudo su -c "cp -r target/a11y/* ${DIR_VERSIONE_GOVPAY_VERIFICATA}/accessibilita/"
+else
+    echo "Nessun report di accessibilita in target/a11y"
+fi
 
 echo "Leggo commit message..."
 COMMIT_MSG="$(git log -1 --pretty=%B)"

@@ -172,4 +172,4 @@ Then assert responseStatus == 200 || responseStatus == 201
 * call read('classpath:utils/govpay-op-spedizione-tracciati-notifica-pagamenti.feature')
 
 # Attesa per il completamento dell'elaborazione asincrona
-* call sleep(60000)
+* call sleep 60000

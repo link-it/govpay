@@ -36,6 +36,12 @@ Then assert responseStatus == 200 || responseStatus == 201
 * def tipoRicevuta = "R00"
 * def riversamentoCumulativo = "true"
 
+* callonce read('classpath:configurazione/v1/operazioni-resetCacheConSleep.feature')
+
+# reset rendicontazioni sul simulatore
+* callonce read('classpath:utils/nodo-genera-rendicontazioni.feature')
+* callonce read('classpath:utils/govpay-op-acquisisci-rendicontazioni.feature')
+
 Scenario: Pendenza caricata con invio Notifica di quietanza di pagamento
 
 Given url backofficeBaseurl
@@ -98,7 +104,7 @@ Then assert responseStatus == 200
 * def causale = response.response.rh[0].causale
 * call read('classpath:utils/govpay-op-acquisisci-rendicontazioni.feature')
 
-* call sleep(10000)
+* call sleep 10000
 
 Given url backofficeBaseurl
 And path '/incassi', idDominio
@@ -120,11 +126,11 @@ Then status 200
 
 # aspetto spedizione notifica 
 
-* call sleep(1000)
+* call sleep 1000
 
 * call read('classpath:utils/govpay-op-gestione-promemoria.feature')
 
-* call sleep(20000)
+* call sleep 20000
 
 * call read('classpath:utils/govpay-op-spedizione-notifiche.feature')
 
@@ -141,7 +147,7 @@ Then status 200
 And match response == 
 """
 {
-	numRisultati: '#number',
+	numRisultati: '#number', maxRisultati: '##number',
 	numPagine: '#number',
 	risultatiPerPagina: 25,
 	pagina: 1,
@@ -243,7 +249,7 @@ Then assert responseStatus == 200
 * def causale = response.response.rh[0].causale
 * call read('classpath:utils/govpay-op-acquisisci-rendicontazioni.feature')
 
-* call sleep(10000)
+* call sleep 10000
 
 Given url backofficeBaseurl
 And path '/incassi', idDominio
@@ -265,11 +271,11 @@ Then status 200
 
 # aspetto spedizione notifica 
 
-* call sleep(1000)
+* call sleep 1000
 
 * call read('classpath:utils/govpay-op-gestione-promemoria.feature')
 
-* call sleep(20000)
+* call sleep 20000
 
 * call read('classpath:utils/govpay-op-spedizione-notifiche.feature')
 
@@ -285,7 +291,7 @@ Then status 200
 And match response == 
 """
 {
-	numRisultati: '#number',
+	numRisultati: '#number', maxRisultati: '##number',
 	numPagine: '#number',
 	risultatiPerPagina: 25,
 	pagina: 1,

@@ -1,6 +1,10 @@
 export JAVA_HOME=/usr/lib/jvm/java-21-openjdk
 GOVPAY_VERSION=$(mvn -q -Dexec.executable=echo -Dexec.args='${project.version}' --non-recursive exec:exec)
 
+# Radice del progetto: piu' sotto si entra nella directory dell'installer e non
+# si torna indietro, quindi i percorsi relativi non valgono piu'.
+GOVPAY_ROOT=$(pwd)
+
 
 #####
 ## ESECUZIONE INSTALLER
@@ -46,17 +50,65 @@ TABLESPACE=openspcoop2
 sh install.sh text-auto
 
 #####
+## RACCOLTA SQL DEI COMPONENTI
+#####
+
+# Compone in un unico script lo SQL dei componenti del rilascio, scaricando
+# l'asset sql.zip dalle loro GitHub Release. Sostituisce i file che erano
+# copiati a mano in /etc/govpay/docker/<versione>/sql/ (batch-aca.sql,
+# batch-fdr.sql, tabelle_batch-create.sql): le versioni ora stanno in
+# src/main/resources/db/release-components.env, versionato.
+#
+# Modalita' componenti: il core NON e' incluso, perche' lo applica l'installer
+# qui sotto con dist/sql/gov_pay.sql, che e' il file dell'artefatto in prova.
+# Includerlo anche qui duplicherebbe lo schema.
+#
+# Richiede solo curl e unzip: i repository GovPay sono pubblici e gli asset si
+# scaricano in anonimo, senza gh e senza token. Le tabelle di Spring Batch sono
+# deduplicate dallo script, perche' ripetute in ogni batch.
+
+echo "Composizione dello SQL dei componenti..."
+
+SQL_COMPONENTI_DIR=${GOVPAY_ROOT}/target/release-sql
+
+# Su questo agent l'utente jenkins non e' nel gruppo docker: tutte le
+# invocazioni del Jenkinsfile passano da sudo. Il raccoglitore legge lo SQL
+# dalle immagini dei componenti, quindi gli va detto con quale comando.
+export DOCKER_BIN="sudo docker"
+
+# L'esito va controllato: senza, un fallimento della composizione non fermerebbe
+# lo script, che proseguirebbe a creare il database e si arenerebbe molto piu'
+# tardi sul file inesistente, con un messaggio che non dice la causa.
+bash ${GOVPAY_ROOT}/src/main/resources/db/collect-release-sql.sh \
+  --core "${GOVPAY_VERSION}" \
+  --mode componenti \
+  --dialects postgresql \
+  --out ${SQL_COMPONENTI_DIR} \
+  || { echo "ERRORE: composizione dello SQL dei componenti fallita" >&2; exit 1; }
+SQL_COMPONENTI=${SQL_COMPONENTI_DIR}/govpay-${GOVPAY_VERSION}-componenti-postgresql.sql
+
+#####
 ## SETUP DB
 #####
 
 echo "Creazione del database..."
 sudo -u postgres createdb govpay -O govpay
-psql govpay govpay < dist/sql/gov_pay.sql
 
-echo "Creazione tabelle BATCH"
-psql govpay govpay < /etc/govpay/docker/${GOVPAY_VERSION}/sql/batch-aca.sql
-psql govpay govpay < /etc/govpay/docker/${GOVPAY_VERSION}/sql/batch-fdr.sql
-psql govpay govpay < /etc/govpay/docker/${GOVPAY_VERSION}/sql/tabelle_batch-create.sql
+# ON_ERROR_STOP e' necessario: senza, psql esce 0 anche dopo un errore, quindi un
+# CREATE TABLE in conflitto o un componente con SQL rotto lascerebbe lo stage verde
+# e il database incompleto, e il guasto emergerebbe piu' tardi nella testsuite su
+# qualcosa di apparentemente scollegato. Lo script non ha set -e, per cui il codice
+# di uscita va controllato qui.
+psql -v ON_ERROR_STOP=1 govpay govpay < dist/sql/gov_pay.sql \
+  || { echo "ERRORE: applicazione dello schema del core fallita" >&2; exit 1; }
+
+echo "Creazione tabelle dei componenti e di Spring Batch"
+psql -v ON_ERROR_STOP=1 govpay govpay < ${SQL_COMPONENTI} \
+  || { echo "ERRORE: applicazione dello SQL dei componenti fallita" >&2; exit 1; }
+  
+echo "Creazione utenza per batch rt"
+psql -v ON_ERROR_STOP=1 govpay govpay < /etc/govpay/docker/${GOVPAY_VERSION}/sql/utenza-batch-rt.sql \
+  || { echo "ERRORE: applicazione dello SQL creazione utenza batch rt fallita" >&2; exit 1; }
 
 #####
 ## SETUP API SECURITY SETTINGS

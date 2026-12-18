@@ -805,6 +805,54 @@ public enum EsitoOperazione {
     VER_039,
     
     /**
+     * Il NAV notificato su SEND e' indicato per una pendenza non abilitata all'attualizzazione SEND.  
+     * 
+     */
+    VER_040,
+    
+    /**
+     * Il NAV notificato su SEND coincide con il numero avviso della pendenza stessa.  
+     * 
+     */
+    VER_041,
+    
+    /**
+     * La voce a importo 0 di una pendenza abilitata a SEND non e' la prima voce.  
+     * 
+     */
+    VER_042,
+    
+    /**
+     * La prima voce a importo 0 di una pendenza abilitata a SEND non e' di competenza dell'ente creditore.  
+     * 
+     */
+    VER_043,
+    
+    /**
+     * Nuova pendenza abilitata a SEND su un dominio senza connettore SEND abilitato.  
+     * 
+     */
+    VER_044,
+    
+    /**
+     * La data di pubblicazione della pendenza non e' antecedente alla data di scadenza.  
+     * 
+     */
+    VER_045,
+    
+    /**
+     * La data di pubblicazione della pendenza supera il numero massimo di giorni consentito.  
+     * 
+     */
+    VER_046,
+    
+    /**
+     * Data di pubblicazione futura indicata per una pendenza gia' pubblicata.  
+     * 
+     */
+    VER_047,
+    
+    /**
      * Errore durante la richiesta di schedulazione del batch.  
      * 
      */

@@ -37,9 +37,9 @@ Then assert responseStatus == 200 || responseStatus == 201
 
 * callonce read('classpath:configurazione/v1/operazioni-resetCacheConSleep.feature')
 
-* call sleep(1000)
+* call sleep 1000
 * def dataInizio = getDateTime()
-* call sleep(1000)
+* call sleep 1000
 
 # idPagamentoVerdi_ESEGUITO_DOM1_SEGRETERIA_A2A2
 
@@ -122,9 +122,9 @@ And match response == read('classpath:test/api/backoffice/v1/pendenze/put/msg/pe
 * def notificaTerminazione_Verdi_ESEGUITO_DOM1_SEGRETERIA_A2A2 = notificaTerminazione
 * def idMessaggioRichiesta_Verdi_ESEGUITO_DOM1_SEGRETERIA_A2A2 = rptNotificaTerminazione.creditorReferenceId
 
-* call sleep(1000)
+* call sleep 1000
 * def dataFine = getDateTime()
-* call sleep(1000)
+* call sleep 1000
 
 * def ragioneriaBaseurl = getGovPayApiBaseUrl({api: 'ragioneria', versione: 'v3', autenticazione: 'basic'})
 * def basicAutenticationHeader = getBasicAuthenticationHeader( { username: idA2A, password: pwdA2A } )
@@ -140,7 +140,7 @@ And match response.risultati[0].iuv == rpt_Verdi_ESEGUITO_DOM1_SEGRETERIA_A2A2.c
 And match response == 
 """
 {
-	numRisultati: 1,
+	numRisultati: 1, maxRisultati: '##number',
 	numPagine: 1,
 	risultatiPerPagina: 25,
 	pagina: 1,

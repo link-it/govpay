@@ -20,6 +20,21 @@ pipeline {
 
     // Cron expression per il check di reset della cache anagrafica (default: ogni 10 secondi per la testsuite)
     CACHE_CHECK_CRON = "0/10 * * * * ?"
+
+    // Bersagli delle analisi che girano ad ambiente vivo (ZAP, accessibilita')
+    URL_CONSOLE_LEGACY = "http://localhost:8080/govpay-console"
+    URL_CONSOLE_NUOVA   = "http://localhost:10012"
+    URL_PORTALE         = "http://localhost:10011"
+
+    // Immagine ufficiale di ZAP: le vecchie owasp/zap2docker-* sono ritirate
+    ZAP_IMAGE     = "ghcr.io/zaproxy/zaproxy:stable"
+    // gov-a11y installato una volta sulla macchina: clonarlo a ogni build
+    // significherebbe riscaricare Chromium ogni volta
+    GOV_A11Y_HOME = "/opt/gov-a11y"
+    // Screen reader e Lighthouse costano cinque volte il resto: spenti di
+    // default, si riaccendono qui quando serve la misura completa.
+    A11Y_LIVELLI_COMPLETI = "false"
+    NODE_BIN      = "/opt/nodejs/22.14.0/bin/node"
   }
   stages {
     stage('info') {
@@ -34,6 +49,16 @@ pipeline {
           echo "Job Name: ${env.JOB_NAME}"
           echo "Workspace: ${env.WORKSPACE}"
           echo "================================"
+          // Marcatore di provenienza: serve a capire, leggendo il log, QUALE
+          // script sta girando. Nel repository esistono anche Jenkinsfile.new e
+          // Jenkinsfile.simple, e un job puntato su un altro file - o su un
+          // ramo diverso - produce stage che non esistono, che la Stage View
+          // mostra come riquadri vuoti perche' li ricorda dalle build
+          // precedenti. Se queste righe non compaiono, non e' questo il file in
+          // esecuzione.
+          echo "SCRIPT: Jenkinsfile con stage accessibilita' e zap (revisione 2026-12-01)"
+          sh 'git log -1 --format="COMMIT: %h %ad %s" --date=short -- Jenkinsfile || true'
+          sh 'echo "SHA DEL FILE: $(sha256sum Jenkinsfile | cut -c1-16)"'
         }
       }
     }
@@ -68,26 +93,147 @@ pipeline {
     stage('install') {
       steps {
         sh 'sh ./src/main/resources/scripts/jenkins.install.sh'
-        sh 'sudo systemctl start wildfly-28.0.1.Final@ndpsym tomcat_govpay'
+        sh 'sudo systemctl start tomcat_ndpsym_jdk25 tomcat_govpay_jdk25'
         sh 'sudo docker start mailhog'
+        sh 'sh ./src/main/resources/scripts/jenkins.checkimages.sh "prima della pull"'
+        sh 'cd ${DOCKER_COMPOSE_DIR}/${PROJECT_VERSION} && sudo docker compose pull && cd -'
+        sh 'sh ./src/main/resources/scripts/jenkins.checkimages.sh "dopo la pull"'
         sh 'cd ${DOCKER_COMPOSE_DIR}/${PROJECT_VERSION} && sudo docker compose up -d && cd -'
 	    sh 'sh ./src/main/resources/scripts/jenkins.checkgp.sh'
       }
     }
     stage('test') {
       steps {
-        sh 'cd ./integration-test; JAVA_HOME=/etc/alternatives/jre_1.8.0 /opt/apache-maven-3.6.3/bin/mvn clean test'
+        // Karate 1.x richiede almeno Java 17 (Issue #928)
+        sh 'cd ./integration-test; JAVA_HOME=/usr/lib/jvm/java-21-openjdk /opt/apache-maven-3.6.3/bin/mvn clean test'
       }
       post {
+        // Lo smontaggio non sta piu' qui: ZAP e l'analisi di accessibilita'
+        // hanno bisogno delle applicazioni vive. Lo fa lo stage 'teardown',
+        // con il post della pipeline a garantire che avvenga comunque.
         always {
-			sh 'cd ${DOCKER_COMPOSE_DIR}/${PROJECT_VERSION} && sudo docker compose down -v && cd -'
-			sh 'sudo systemctl stop wildfly@govpay wildfly-26.1.3.Final@standalone wildfly-26.1.3.Final@ndpsym wildfly-28.0.1.Final@ndpsym tomcat_govpay'
-			sh 'sudo docker stop mailhog'
             junit 'integration-test/target/surefire-reports/*.xml'
             sh 'tar -cvf ./integration-test/target/surefire-reports.tar ./integration-test/target/surefire-reports/ --transform s#./integration-test/target/##'
             sh 'gzip ./integration-test/target/surefire-reports.tar'
-            archiveArtifacts 'integration-test/target/surefire-reports.tar.gz'
+            // Karate 1.x scrive i report HTML in karate-reports, non piu' in surefire-reports (Issue #928)
+            sh 'tar -czf ./integration-test/target/karate-reports.tar.gz -C ./integration-test/target karate-reports'
+            archiveArtifacts 'integration-test/target/surefire-reports.tar.gz, integration-test/target/karate-reports.tar.gz'
         }
+      }
+    }
+    // Le due analisi girano sull'ambiente ancora in piedi, dopo i test e prima
+    // dello smontaggio. In sequenza e non in parallelo: la Stage View classica
+    // non disegna i log degli stage annidati in un 'parallel', e due riquadri
+    // vuoti rendono impossibile capire cosa sia successo. Il parallelo faceva
+    // risparmiare la durata della piu' breve delle due; la leggibilita' vale
+    // quei minuti.
+    //
+    // Entrambe marcano la build UNSTABLE invece di farla fallire: al primo giro
+    // le segnalazioni sono molte, e una pipeline rossa per cose note smette di
+    // essere letta. Si stringe a FAILURE quando il rumore e' sotto controllo.
+    // Per lo stesso motivo anche i publisher stanno sotto catchError: un plugin
+    // mancante deve far perdere il report, non la build.
+    stage('accessibilita') {
+      options { timeout(time: 30, unit: 'MINUTES') }
+      environment {
+        // Credenziale Jenkins di tipo "Username with password": espone
+        // GOVPAY_CONSOLE_USR e GOVPAY_CONSOLE_PSW. La mappatura sui nomi che
+        // gov-a11y si aspetta (A11Y_<TARGET>_USER/_PASS) la fa lo script:
+        // dentro questo blocco le variabili appena definite non sono ancora
+        // espandibili in modo affidabile.
+        GOVPAY_CONSOLE = credentials('govpay-console')
+      }
+      steps {
+        script {
+          echo "INIZIO stage accessibilita'"
+          echo "gov-a11y da ${env.GOV_A11Y_HOME}, node da ${env.NODE_BIN}, livelli completi: ${env.A11Y_LIVELLI_COMPLETI}"
+        }
+        sh 'echo "gov-a11y presente: $([ -f ${GOV_A11Y_HOME}/a11y-scan.mjs ] && echo si || echo NO)"'
+        sh 'echo "node eseguibile:   $([ -x ${NODE_BIN} ] && ${NODE_BIN} --version || echo ASSENTE)"'
+        sh 'echo "credenziale letta: $([ -n "${GOVPAY_CONSOLE_USR}" ] && echo si || echo NO)"'
+        catchError(buildResult: 'UNSTABLE', stageResult: 'FAILURE') {
+          script {
+            sh 'mkdir -p target/diagnostica'
+            def esito = sh(script: 'sh -x ./src/main/resources/scripts/jenkins.a11y.sh > target/diagnostica/a11y.log 2>&1', returnStatus: true)
+            sh 'cat target/diagnostica/a11y.log'
+            if (esito != 0) {
+              error "jenkins.a11y.sh terminato con codice ${esito}"
+            }
+          }
+        }
+        script {
+          echo "FINE stage accessibilita'"
+        }
+      }
+      post {
+        always {
+          archiveArtifacts artifacts: 'target/a11y/**, target/diagnostica/a11y.log', allowEmptyArchive: true
+          catchError(buildResult: 'UNSTABLE', stageResult: 'UNSTABLE') {
+            junit allowEmptyResults: true, testResults: 'target/a11y/*/a11y-junit.xml'
+          }
+          catchError(buildResult: 'UNSTABLE', stageResult: 'UNSTABLE') {
+            recordIssues sourceCodeRetention: 'LAST_BUILD', tools: [sarif(id: 'a11y', name: 'Accessibilita', pattern: 'target/a11y/*/a11y.sarif')]
+          }
+          catchError(buildResult: 'UNSTABLE', stageResult: 'UNSTABLE') {
+            publishHTML(target: [reportDir: 'target/a11y', reportFiles: 'console-legacy/report.html, console-nuova/report.html, portale/report.html',
+                                 reportName: 'Accessibilita', keepAll: true, alwaysLinkToLastBuild: true,
+                                 allowMissing: true])
+          }
+        }
+      }
+    }
+    // ZAP gira per ultimo, subito prima dello smontaggio: la scansione attiva
+    // attacca le applicazioni e ne altera i dati (pendenze spontanee,
+    // anagrafiche create o modificate dalla console), e nessuno stage dopo di
+    // lei deve dipendere da quei dati. Il cruscotto attuale non e' piu' fra i
+    // bersagli: e' in dismissione.
+    stage('zap') {
+      // Scansione attiva sui due bersagli: fino a 45 + 35 minuti nel caso
+      // peggiore (vedi i limiti in jenkins.zap.sh), di solito meno.
+      options { timeout(time: 90, unit: 'MINUTES') }
+      environment {
+        // Stessa credenziale dello stage di accessibilita': espone
+        // GOVPAY_CONSOLE_USR e GOVPAY_CONSOLE_PSW, che jenkins.zap.sh passa a
+        // ZAP come header Basic senza scriverle nel log.
+        GOVPAY_CONSOLE = credentials('govpay-console')
+      }
+      steps {
+        script {
+          echo "INIZIO stage zap"
+          echo "bersagli: ${env.URL_CONSOLE_NUOVA} | ${env.URL_PORTALE}"
+        }
+        sh 'echo "credenziale letta: $([ -n "${GOVPAY_CONSOLE_USR}" ] && echo si || echo NO)"'
+        // L'output va anche su file, archiviato sotto: se la console resta
+        // vuota per ragioni di presentazione, la traccia dell'esecuzione resta
+        // comunque fra gli artefatti. 'sh -x' stampa ogni comando eseguito.
+        catchError(buildResult: 'UNSTABLE', stageResult: 'FAILURE') {
+          script {
+            sh 'mkdir -p target/diagnostica'
+            def esito = sh(script: 'sh -x ./src/main/resources/scripts/jenkins.zap.sh > target/diagnostica/zap.log 2>&1', returnStatus: true)
+            sh 'cat target/diagnostica/zap.log'
+            if (esito != 0) {
+              error "jenkins.zap.sh terminato con codice ${esito}"
+            }
+          }
+        }
+        script {
+          echo "FINE stage zap"
+        }
+      }
+      post {
+        always {
+          archiveArtifacts artifacts: 'target/zap/*, target/diagnostica/zap.log', allowEmptyArchive: true
+          catchError(buildResult: 'UNSTABLE', stageResult: 'UNSTABLE') {
+            publishHTML(target: [reportDir: 'target/zap', reportFiles: 'index.html',
+                                 reportName: 'ZAP', keepAll: true, alwaysLinkToLastBuild: true,
+                                 allowMissing: true])
+          }
+        }
+      }
+    }
+    stage('teardown') {
+      steps {
+        sh 'sh ./src/main/resources/scripts/jenkins.teardown.sh'
       }
     }
     stage('sonarqube-analysis') {
@@ -126,5 +272,15 @@ pipeline {
         sh 'sh ./src/main/resources/scripts/jenkins.vulnerabilities-collector.sh'
       }
 	}
+  }
+  post {
+    // Rete di sicurezza: finche' lo smontaggio stava nel post 'always' dello
+    // stage test, un fallimento dei test lasciava comunque l'ambiente pulito.
+    // Spostandolo in uno stage quella garanzia va ricreata qui, altrimenti un
+    // errore nelle analisi lascerebbe acceso tutto fino alla build successiva.
+    // Lo script e' idempotente: sul percorso felice gira due volte.
+    always {
+      sh 'sh ./src/main/resources/scripts/jenkins.teardown.sh'
+    }
   }
 }

@@ -3,7 +3,7 @@
 	<modelVersion>4.0.0</modelVersion>
 	<groupId>it.govpay</groupId>
 	<artifactId>bom</artifactId>
-	<version>3.9.3.p9</version>
+	<version>3.10.0</version>
 	<packaging>pom</packaging>
 	<name>GovPay</name>
 
@@ -59,7 +59,6 @@
 				<api-pagopa-tomcat-war-name>govpay-api-pagopa</api-pagopa-tomcat-war-name>
 				<api-pendenze-tomcat-war-name>govpay-api-pendenze</api-pendenze-tomcat-war-name>
 				<api-ragioneria-tomcat-war-name>govpay-api-ragioneria</api-ragioneria-tomcat-war-name>
-				<api-user-tomcat-war-name>govpay-api-user</api-user-tomcat-war-name>
 				<web-console-tomcat-war-name>govpay-console</web-console-tomcat-war-name>
 
 				<!-- versioni jar -->
@@ -95,7 +94,7 @@
 
 		<!-- log -->
 		<slf4j.version>2.0.19</slf4j.version>
-		<logger.version>2.26.1</logger.version>
+		<logger.version>2.26.1</logger.version><!-- CVE-2026-49844 -->
 
 		<!-- swagger -->
 		<swagger-codegen-maven-plugin.version>3.0.82</swagger-codegen-maven-plugin.version>
@@ -106,17 +105,19 @@
 		<guava.version>33.7.2-jre</guava.version>
 
 		<!-- cxf -->
-		<cxf.version>4.2.4</cxf.version>
+		<cxf.version>4.2.4</cxf.version><!-- CVE-2026-71575, CVE-2026-100227, CVE-2026-107937, CVE-2026-107938, CVE-2026-108039; in precedenza CVE-2026-54225, CVE-2026-57817, CVE-2026-57818, CVE-2026-57819, CVE-2026-61466, CVE-2026-63687, CVE-2026-64958, CVE-2026-65432, CVE-2026-65583, CVE-2026-66909, CVE-2026-68079, CVE-2026-68481. La 4.2.4 pinna nativamente neethi 3.2.4 e xmlschema-core 2.3.3: gli override che li forzavano sono stati rimossi -->
 		<cxf.xjc.runtime.version>4.2.0</cxf.xjc.runtime.version>
 
 		<!-- jackson -->
-		<jackson.version>2.22.4</jackson.version>
+		<jackson.version>2.22.4</jackson.version><!-- CVE-2026-89407, CVE-2026-89425, CVE-2026-91776, CVE-2026-91777; in precedenza CVE-2026-54515 -->
 		<jackson-annotations.version>2.22</jackson-annotations.version>
 
 		<!-- Jersey -->
 		<jersey.version>3.1.12</jersey.version>
 
 		<!-- Spring -->
+		<!-- NB: le tre versioni Spring vanno aggiornate come blocco: spring-security 7.1.1 e
+		     spring-ldap 4.1.1 sono allineate a spring-framework 7.0.9 -->
 		<spring.version>7.0.9</spring.version>
 
 		<!-- Spring Security -->
@@ -148,10 +149,10 @@
 		<xmlsec.version>4.0.4</xmlsec.version>
 
 		<!-- freemarker -->
-		<freemarker.version>2.3.35</freemarker.version>
+		<freemarker.version>2.3.35</freemarker.version><!-- CVE-2026-84939 -->
 
 		<!-- http client -->
-		<httpclient.version>5.6.4</httpclient.version>
+		<httpclient.version>5.6.4</httpclient.version><!-- CVE-2026-71290 (verifica hostname TLS), CVE-2026-64607. Allinea anche httpcore5 a 5.4.3: CVE-2026-54399, CVE-2026-54428 -->
 
 		<!-- concurrent -->
 		<concurrent.version>1.3.4</concurrent.version>
@@ -207,7 +208,7 @@
         <migbase64.version>2.2</migbase64.version>
 
         <!-- Postgres driver -->
-        <postgresql.driver.version>42.7.13</postgresql.driver.version>
+        <postgresql.driver.version>42.7.13</postgresql.driver.version><!-- CVE-2026-54291 -->
 
         <!-- Stampe -->
         <!-- xalan -->
@@ -232,9 +233,11 @@
         <barcode4j.version>2.1</barcode4j.version>
         <!-- junit, test dei moduli jars -->
         <junit-jupiter.version>5.12.2</junit-jupiter.version>
+        <!-- pdfbox, lettura dei PDF nei test di jars/stampe -->
+        <pdfbox.version>3.0.8</pdfbox.version>
         <maven-surefire-plugin.version>3.5.4</maven-surefire-plugin.version>
         <!-- ant version -->
-        <ant.version>1.10.18</ant.version>
+        <ant.version>1.10.18</ant.version><!-- CVE-2026-78254 -->
 
 		<jaxb.api.version>3.0.1</jaxb.api.version>
 		<jaxb.core.version>3.0.2</jaxb.core.version>
@@ -252,8 +255,16 @@
         <!-- javassist -->
         <javassist.version>3.33.0-GA</javassist.version>
 
+        <!-- Esclusione dall'analisi di sonar dei testi di licenza delle dipendenze: non sono codice e alcuni sono
+        	in ISO-8859-1, cosa che produce il warning "There are problems with file encoding in the source code".
+        	Sono esclusi anche gli script della pipeline (.github), come nei progetti govpay-* che analizzano solo src/main/java. -->
+        <sonar.exclusions>**/third-party-licenses/**,**/.github/**</sonar.exclusions>
+
+        <!-- Versione Python degli script del repository (docs): ubuntu-latest usa Python 3.12 -->
+        <sonar.python.version>3.12</sonar.python.version>
+
         <!-- Esclusione dei falsi positivi dall'analisi di sonar -->
-        <sonar.issue.ignore.multicriteria>coreFP1,coreFP2,coreFP3,coreFP4,coreFP5,coreFP6</sonar.issue.ignore.multicriteria>
+        <sonar.issue.ignore.multicriteria>coreFP1,coreFP2,coreFP3,coreFP4,coreFP5,coreFP6,coreFP7,coreFP8,coreFP9</sonar.issue.ignore.multicriteria>
 
         <!-- Esclusione dal controllo della regola java:S2647 la classe BasicClientCORE.java, la regola consiglia di non usare credenziali basic per l'autenticazione,
         	che sono invece necessarie perche' previste di protocolli di connessione verso l'esterno. -->
@@ -283,6 +294,19 @@
         <sonar.issue.ignore.multicriteria.coreFP5.resourceKey>**/src/main/java/it/govpay/core/utils/CSVUtils.java</sonar.issue.ignore.multicriteria.coreFP5.resourceKey>
         <sonar.issue.ignore.multicriteria.coreFP6.ruleKey>java:S9437</sonar.issue.ignore.multicriteria.coreFP6.ruleKey>
         <sonar.issue.ignore.multicriteria.coreFP6.resourceKey>**/src/main/java/it/govpay/core/utils/SimpleDateFormatUtils.java</sonar.issue.ignore.multicriteria.coreFP6.resourceKey>
+
+        <!-- Esclusione dal controllo della regola findbugs:AT_STALE_THREAD_WRITE_OF_PRIMITIVE le classi orm Versamento.java e VistaVersamento.java, la regola segnala la scrittura
+        	del campo primitivo sendAbilitato senza sincronizzazione. I bean orm sono creati e usati all'interno di una sola richiesta o di un solo thread e non sono condivisi. -->
+        <sonar.issue.ignore.multicriteria.coreFP7.ruleKey>findbugs:AT_STALE_THREAD_WRITE_OF_PRIMITIVE</sonar.issue.ignore.multicriteria.coreFP7.ruleKey>
+        <sonar.issue.ignore.multicriteria.coreFP7.resourceKey>**/src/main/java/it/govpay/orm/Versamento.java</sonar.issue.ignore.multicriteria.coreFP7.resourceKey>
+        <sonar.issue.ignore.multicriteria.coreFP8.ruleKey>findbugs:AT_STALE_THREAD_WRITE_OF_PRIMITIVE</sonar.issue.ignore.multicriteria.coreFP8.ruleKey>
+        <sonar.issue.ignore.multicriteria.coreFP8.resourceKey>**/src/main/java/it/govpay/orm/VistaVersamento.java</sonar.issue.ignore.multicriteria.coreFP8.resourceKey>
+
+        <!-- Esclusione dal controllo della regola findbugs:CT_CONSTRUCTOR_THROW la classe BasicClientCORE.java, la regola consiglia di rendere final le classi i cui costruttori
+        	lanciano eccezioni (attacco tramite finalizer). BasicClientCORE e' la classe astratta estesa da tutti i client verso le applicazioni, il Nodo e i servizi esterni:
+        	non puo' essere final e i suoi costruttori devono segnalare gli errori di configurazione dei connettori. -->
+        <sonar.issue.ignore.multicriteria.coreFP9.ruleKey>findbugs:CT_CONSTRUCTOR_THROW</sonar.issue.ignore.multicriteria.coreFP9.ruleKey>
+        <sonar.issue.ignore.multicriteria.coreFP9.resourceKey>**/src/main/java/it/govpay/core/utils/client/BasicClientCORE.java</sonar.issue.ignore.multicriteria.coreFP9.resourceKey>
 
         <!-- owasp config -->
 		<owasp>verify</owasp> <!-- owasp phase, use 'none' for disable -->
@@ -424,14 +448,6 @@
 			<dependency>
 				<groupId>it.govpay</groupId>
 				<artifactId>web-console</artifactId>
-				<version>${project.version}</version>
-				<type>war</type>
-				<scope>compile</scope>
-			</dependency>
-
-			<dependency>
-				<groupId>it.govpay</groupId>
-				<artifactId>api-user</artifactId>
 				<version>${project.version}</version>
 				<type>war</type>
 				<scope>compile</scope>

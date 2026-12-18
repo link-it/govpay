@@ -135,6 +135,7 @@ import it.govpay.model.eventi.DettaglioRisposta;
 public abstract class BasicClientCORE {
 
 	private static final String SOAP_ACTION = "SOAPAction";
+	private static final String MITTENTE_GOVPAY = "GovPay";
 	private static Logger log = LoggerWrapperFactory.getLogger(BasicClientCORE.class);
 
 	protected boolean debug = true;
@@ -204,7 +205,7 @@ public abstract class BasicClientCORE {
 	protected BasicClientCORE(Applicazione applicazione, TipoConnettore tipoConnettore, EventoContext eventoCtx) throws ClientInitializeException {
 		this("A_" + tipoConnettore + "_" + applicazione.getCodApplicazione()+ "_V_" + (applicazione.getConnettoreIntegrazione() != null ? applicazione.getConnettoreIntegrazione().getVersione() : "NON_CONFIGURATO"), applicazione.getConnettoreIntegrazione(), eventoCtx, TipoDestinatario.APPLICAZIONE);
 		errMsg = tipoConnettore.toString() + " dell'applicazione (" + applicazione.getCodApplicazione() + ")";
-		mittente = "GovPay";
+		mittente = MITTENTE_GOVPAY;
 		destinatario = applicazione.getCodApplicazione();
 		integrationCtx = new IntegrationContext();
 		integrationCtx.setApplicazione(applicazione);
@@ -216,7 +217,7 @@ public abstract class BasicClientCORE {
 	protected BasicClientCORE(String operazioneSwagger, TipoDestinatario tipoDestinatario, Connettore connettore, EventoContext eventoCtx) throws ClientInitializeException {
 		this(tipoDestinatario +"_" + operazioneSwagger, connettore, eventoCtx, tipoDestinatario);
 		errMsg = operazioneSwagger + " per invocazione APP_IO";
-		mittente = "GovPay";
+		mittente = MITTENTE_GOVPAY;
 		destinatario = tipoDestinatario.toString();
 		integrationCtx = new IntegrationContext();
 		integrationCtx.setApplicazione(null);
@@ -228,7 +229,19 @@ public abstract class BasicClientCORE {
 	protected BasicClientCORE(Dominio dominio, TipoConnettore tipoConnettore,  TipoDestinatario tipoDestinatario, ConnettoreNotificaPagamenti connettore, EventoContext eventoCtx) throws ClientInitializeException {
 		this("D_" + tipoConnettore + "_" + dominio.getCodDominio(), connettore, eventoCtx, tipoDestinatario);
 		errMsg = tipoConnettore.toString() + " del dominio (" + dominio.getCodDominio() + ")";
-		mittente = "GovPay";
+		mittente = MITTENTE_GOVPAY;
+		destinatario = "Servizio" + tipoDestinatario.toString();
+		integrationCtx = new IntegrationContext();
+		integrationCtx.setApplicazione(null);
+		integrationCtx.setIntermediario(null);
+		integrationCtx.setTipoConnettore(tipoConnettore);
+		integrationCtx.setTipoDestinatario(tipoDestinatario);
+	}
+
+	protected BasicClientCORE(Dominio dominio, TipoConnettore tipoConnettore,  TipoDestinatario tipoDestinatario, Connettore connettore, EventoContext eventoCtx) throws ClientInitializeException {
+		this("D_" + tipoConnettore + "_" + dominio.getCodDominio(), connettore, eventoCtx, tipoDestinatario);
+		errMsg = tipoConnettore.toString() + " del dominio (" + dominio.getCodDominio() + ")";
+		mittente = MITTENTE_GOVPAY;
 		destinatario = "Servizio" + tipoDestinatario.toString();
 		integrationCtx = new IntegrationContext();
 		integrationCtx.setApplicazione(null);
@@ -371,7 +384,7 @@ public abstract class BasicClientCORE {
 
 	private void impostaTimeoutConnessione(TipoDestinatario tipoDestinatario) {
 		switch (tipoDestinatario) {
-		case INTERMEDIARIO, CHECKOUT_PAGOPA:
+		case INTERMEDIARIO, CHECKOUT_PAGOPA, SEND:
 			this.readTimeout = GovpayConfig.getInstance().getReadTimeoutPagoPA();
 			this.connectionTimeout = GovpayConfig.getInstance().getConnectionTimeoutPagoPA();
 			this.connectionRequestTimeout = GovpayConfig.getInstance().getConnectionRequestTimeoutPagoPA();

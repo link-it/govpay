@@ -27,7 +27,6 @@ CREATE TABLE intermediari
 	cod_connettore_gpd VARCHAR(35),
 	cod_connettore_fr VARCHAR(35),
 	cod_connettore_backoffice_ec VARCHAR(35),
-	cod_connettore_ftp VARCHAR(35),
 	denominazione VARCHAR(255) NOT NULL,
 	principal VARCHAR(4000) NOT NULL,
 	principal_originale VARCHAR(4000) NOT NULL,
@@ -131,6 +130,7 @@ CREATE TABLE domini
 	cod_connettore_secim VARCHAR(255),
 	cod_connettore_gov_pay VARCHAR(255),
 	cod_connettore_hyper_sic_apk VARCHAR(255),
+	cod_connettore_send VARCHAR(255),
 	intermediato BIT NOT NULL,
 	tassonomia_pago_pa VARCHAR(35),
 	scarica_fr BIT NOT NULL,
@@ -295,6 +295,7 @@ CREATE TABLE utenze_domini
 CREATE TABLE operatori
 (
 	nome VARCHAR(35) NOT NULL,
+	preferenze VARCHAR(max),
 	-- fk/pk columns
 	id BIGINT IDENTITY,
 	id_utenza BIGINT NOT NULL,
@@ -609,6 +610,11 @@ CREATE TABLE versamenti
 	proprieta VARCHAR(max),
 	data_ultima_modifica_aca DATETIME2,
 	data_ultima_comunicazione_aca DATETIME2,
+	send_abilitato BIT NOT NULL,
+	send_importo_totale DECIMAL(15,2),
+	send_data_aggiornamento DATETIME2,
+	send_nav VARCHAR(18),
+	data_pubblicazione DATETIME2,
 	-- fk/pk columns
 	id BIGINT IDENTITY,
 	id_tipo_versamento_dominio BIGINT NOT NULL,
@@ -641,6 +647,7 @@ CREATE INDEX idx_vrs_avv_mail_prom_scad ON versamenti (avv_mail_prom_scad_notifi
 CREATE INDEX idx_vrs_avv_io_prom_scad ON versamenti (avv_app_io_prom_scad_notificat,avv_app_io_data_prom_scadenza DESC);
 CREATE INDEX idx_vrs_iuv_dominio ON versamenti (iuv_versamento,id_dominio);
 CREATE INDEX idx_vrs_sped_aca ON versamenti (data_ultima_modifica_aca DESC,data_ultima_comunicazione_aca DESC);
+CREATE INDEX idx_versamenti_data_ult_agg_id ON versamenti (data_ora_ultimo_aggiornamento DESC,id DESC);
 
 
 
@@ -770,6 +777,7 @@ CREATE INDEX idx_rpt_fk_vrs ON rpt (id_versamento);
 CREATE INDEX idx_rpt_data_msg_richiesta ON rpt (data_msg_richiesta);
 CREATE INDEX idx_rpt_ric_pend_scad ON rpt (cod_dominio,versione,data_msg_richiesta);
 CREATE INDEX idx_rpt_data_msg_ricevuta ON rpt (data_msg_ricevuta);
+CREATE INDEX idx_rpt_data_msg_ricevuta_id ON rpt (data_msg_ricevuta DESC,id DESC);
 CREATE UNIQUE INDEX idx_rpt_id_transazione ON rpt (iuv, ccp, cod_dominio);
 -- ALTER TABLE rpt ADD CONSTRAINT unique_rpt_id_transazione UNIQUE USING INDEX idx_rpt_id_transazione;
 -- ALTER TABLE rpt ADD CONSTRAINT unique_rpt_id_transazione UNIQUE INDEX idx_rpt_id_transazione (iuv, ccp, cod_dominio);
@@ -1035,6 +1043,7 @@ CREATE TABLE eventi
 	dati_pago_pa VARCHAR(max),
 	cod_versamento_ente VARCHAR(35),
 	cod_applicazione VARCHAR(35),
+	cod_documento VARCHAR(35),
 	iuv VARCHAR(35),
 	ccp VARCHAR(35),
 	cod_dominio VARCHAR(35),
@@ -1057,6 +1066,7 @@ CREATE TABLE eventi
 -- index
 CREATE INDEX idx_evt_data ON eventi (data);
 CREATE INDEX idx_evt_fk_vrs ON eventi (cod_applicazione,cod_versamento_ente);
+CREATE INDEX idx_evt_documento ON eventi (cod_applicazione,cod_documento);
 CREATE INDEX idx_evt_id_sessione ON eventi (id_sessione);
 CREATE INDEX idx_evt_iuv ON eventi (iuv);
 CREATE INDEX idx_evt_fk_fr ON eventi (id_fr);
@@ -1141,6 +1151,7 @@ CREATE TABLE gp_audit
 	id_oggetto BIGINT NOT NULL,
 	tipo_oggetto VARCHAR(255) NOT NULL,
 	oggetto VARCHAR(max) NOT NULL,
+	ip_richiedente VARCHAR(45),
 	-- fk/pk columns
 	id BIGINT IDENTITY,
 	id_operatore BIGINT NOT NULL,
@@ -1730,7 +1741,12 @@ SELECT versamenti.id,
     versamenti.data_ultima_modifica_aca,
     versamenti.data_ultima_comunicazione_aca,
     documenti.cod_documento,
-    documenti.descrizione AS doc_descrizione
+    documenti.descrizione AS doc_descrizione,
+    versamenti.data_pubblicazione,
+    versamenti.send_abilitato,
+    versamenti.send_importo_totale,
+    versamenti.send_data_aggiornamento,
+    versamenti.send_nav
     FROM versamenti LEFT JOIN documenti ON versamenti.id_documento = documenti.id;
 
 

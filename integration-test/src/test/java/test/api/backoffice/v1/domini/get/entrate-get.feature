@@ -17,7 +17,7 @@ And headers gpAdminBasicAutenticationHeader
 When method get
 Then status 404
 * match response == { categoria: 'OPERAZIONE', codice: '404000', descrizione: 'Risorsa non trovata', dettaglio: '#notnull' }
-* match response.dettaglio contains '#("Dominio "+idDominioNonCensito+" non censito in Anagrafica")' 
+* match response.dettaglio contains ("Dominio "+idDominioNonCensito+" non censito in Anagrafica") 
 
 
 Scenario: Lettura di una Entrata associata ad un dominio non esistente
@@ -31,7 +31,7 @@ And headers gpAdminBasicAutenticationHeader
 When method get
 Then status 404
 * match response == { categoria: 'OPERAZIONE', codice: '404000', descrizione: 'Risorsa non trovata', dettaglio: '#notnull' }
-* match response.dettaglio contains '#("Dominio "+idDominioNonCensito+" non censito in Anagrafica")' 
+* match response.dettaglio contains ("Dominio "+idDominioNonCensito+" non censito in Anagrafica") 
 
 Scenario: Lettura di una Entrata inesistente associato ad un dominio
 
@@ -43,6 +43,6 @@ And headers gpAdminBasicAutenticationHeader
 When method get
 Then status 404
 * match response == { categoria: 'OPERAZIONE', codice: '404000', descrizione: 'Risorsa non trovata', dettaglio: '#notnull' }
-* match response.dettaglio contains '#("Entrata "+idEntrataNonCensita+" non censita in Anagrafica per il Dominio "+idDominio+"")' 
+* match response.dettaglio contains ("Entrata "+idEntrataNonCensita+" non censita in Anagrafica per il Dominio "+idDominio+"") 
 
 

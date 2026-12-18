@@ -7,6 +7,44 @@ Per consentire l'integrazione con i sistemi di monitoraggio, GovPay
 mette a disposizione servizi interrogabili per verificare il
 funzionamento del sistema.
 
+Sonda di liveness e readiness
+-----------------------------
+
+Per le sonde di liveness e readiness del core (healthcheck di Docker,
+probe di Kubernetes, bilanciatori) si usa il servizio:
+
+.. code-block:: text
+
+   GET /govpay-api-backoffice/rs/basic/v1/info
+
+Il servizio non richiede autenticazione e, quando il core è avviato,
+risponde ``200`` con un messaggio di questo formato:
+
+.. code-block:: json
+
+   {
+     "appName": "GovPay",
+     "versione": "3.10.0",
+     "build": "eb5dc58"
+   }
+
+Se l'applicazione non è avviata o la sua inizializzazione non è andata a buon
+fine, ad esempio per un errore nella configurazione, il servizio non risponde
+``200``. La sonda non verifica il database e le code di elaborazione: per
+questi controlli si usano i servizi descritti nella sezione successiva (ad
+esempio ``check-db``).
+
+Esempio di healthcheck in Docker Compose:
+
+.. code-block:: yaml
+
+   healthcheck:
+     test: ["CMD", "curl", "-f", "http://localhost:8080/govpay-api-backoffice/rs/basic/v1/info"]
+     interval: 15s
+     timeout: 5s
+     retries: 20
+     start_period: 120s
+
 Monitoraggio GovPay
 -------------------
 
@@ -14,13 +52,17 @@ Sono implementati dei check sui servizi gestiti da GovPay per
 verificarne il corretto funzionamento. Lo stato dei check è consultabile
 tramite servizi REST.
 
- GET /govpay-api-backoffice/rs/basic/v1/sonde
+.. code-block:: text
+
+   GET /govpay-api-backoffice/rs/basic/v1/sonde
 
 Il servizio restituisce una panoramica dei check attivi sul sistema e
 del loro stato attuale. Per ciascuno è possibile acquisirne il
 dettaglio:
 
- GET /govpay-api-backoffice/rs/basic/v1/sonde/{id}
+.. code-block:: text
+
+   GET /govpay-api-backoffice/rs/basic/v1/sonde/{id}
 
 dove *id* può assumere i seguenti valori:
 
@@ -47,7 +89,7 @@ dove *id* può assumere i seguenti valori:
 +---------------------------------+-------------------------------------------------+
 | check-rpt-scadute               | Numero RPT SANP 2.4 scadute da chiudere         |
 +---------------------------------+-------------------------------------------------+
-| check-recupero-rt               | Numero RT mancanti                              |
+| check-recupero-rt               | Non più alimentata dalla 3.10 (vedi sotto)      |
 +---------------------------------+-------------------------------------------------+
 | spedizione-trac-notif-pag       | Stato spedizione tracciati notifica pagamenti   |
 +---------------------------------+-------------------------------------------------+
@@ -57,8 +99,6 @@ dove *id* può assumere i seguenti valori:
 +---------------------------------+-------------------------------------------------+
 | caricamento-tracciati           | Stato caricamento tracciati pendenze            |
 +---------------------------------+-------------------------------------------------+
-| update-rnd                      | Acquisizione rendicontazioni                    |
-+---------------------------------+-------------------------------------------------+
 | gestione-promemoria             | Stato elaborazione promemoria                   |
 +---------------------------------+-------------------------------------------------+
 | update-ntfy-appio               | Stato spedizione notifiche AppIO                |
@@ -67,36 +107,32 @@ dove *id* può assumere i seguenti valori:
 +---------------------------------+-------------------------------------------------+
 | rpt-scadute                     | Stato chiusura RPT SANP 2.4 scadute             |
 +---------------------------------+-------------------------------------------------+
-| recupero-rt                     | Recupero RT mancanti                            |
+| recupero-rt                     | Non più alimentata dalla 3.10 (vedi sotto)      |
 +---------------------------------+-------------------------------------------------+
 
-in ritorno si ha un messaggio con questo formato:
+Le sonde ``check-recupero-rt`` e ``recupero-rt`` restano nell'elenco per
+compatibilità, ma dalla versione 3.10 il recupero delle ricevute è svolto dal
+componente esterno govpay-rt-batch e nessun processo del core le aggiorna: lo
+stato del recupero si controlla sul batch (vedi più avanti).
 
-{
+Il dettaglio di una sonda, ad esempio ``GET /govpay-api-backoffice/rs/basic/v1/sonde/check-ntfy``,
+restituisce un messaggio con questo formato:
 
- "id":"check-ntfy",
+.. code-block:: json
 
- "nome":"Coda notifiche",
-
- "stato":"ok",
-
- "descrizioneStato":null,
-
- "durataStato":null,
-
- "sogliaWarn":"Numero di elementi accodati: 10",
-
- "sogliaError":"Numero di elementi accodati: 100",
-
- "sogliaWarnValue":10,
-
- "sogliaErrorValue":100,
-
- "dataUltimoCheck":"2025-05-21T11:46:33.104+0200",
-
- "tipo":"Coda"
-
-}
+   {
+     "id": "check-ntfy",
+     "nome": "Coda notifiche",
+     "stato": "ok",
+     "descrizioneStato": null,
+     "durataStato": null,
+     "sogliaWarn": "Numero di elementi accodati: 10",
+     "sogliaError": "Numero di elementi accodati: 100",
+     "sogliaWarnValue": 10,
+     "sogliaErrorValue": 100,
+     "dataUltimoCheck": "2025-05-21T11:46:33.104+0200",
+     "tipo": "Coda"
+   }
 
 con la seguente semantica:
 
@@ -127,9 +163,13 @@ con la seguente semantica:
 +-----------------------------------+-----------------------------------+
 | sogliaWarnValue                   | Valore di soglia per lo stato di  |
 |                                   | warning. La semantica del valore  |
-|                                   | dipende dal tipo di check:        |
+|                                   | dipende dal tipo di check: per il |
+|                                   | tipo Coda è il numero di elementi |
+|                                   | in coda, per il tipo Batch sono i |
+|                                   | millisecondi trascorsi            |
+|                                   | dall'ultima esecuzione            |
 +-----------------------------------+-----------------------------------+
-| sogliaError                       | Come *sogliaWarnValue* ma per lo  |
+| sogliaErrorValue                  | Come *sogliaWarnValue* ma per lo  |
 |                                   | stato di error                    |
 +-----------------------------------+-----------------------------------+
 | dataUltimoCheck                   | Data dell'ultima verifica del     |
@@ -142,4 +182,20 @@ con la seguente semantica:
 |                                   | Coda: numero degli elementi       |
 |                                   | attualmente in coda               |
 |                                   |                                   |
+|                                   | Sistema: verifica del sistema     |
+|                                   | (es. check-db)                    |
+|                                   |                                   |
+|                                   | Sconosciuto: tipo non riconosciuto|
 +-----------------------------------+-----------------------------------+
+
+Monitoraggio dei componenti esterni
+-----------------------------------
+
+I componenti esterni (batch, govpay-gde-api, govpay-stampe-api)
+espongono lo stato tramite Spring Boot Actuator, all'indirizzo
+``/actuator/health``, sulla porta di servizio indicata nel README di
+ciascun componente. È l'endpoint usato anche dagli healthcheck
+dell'esempio Docker Compose (:ref:`inst_container`).
+Per i batch, inoltre, l'esito delle esecuzioni è consultabile dalla sezione
+Manutenzione della console e tramite l'API REST di ciascun batch, descritta
+nel README del componente.

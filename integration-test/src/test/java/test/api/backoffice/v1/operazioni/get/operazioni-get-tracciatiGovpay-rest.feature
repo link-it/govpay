@@ -127,7 +127,7 @@ function() {
 
 * call read('classpath:utils/govpay-op-spedizione-tracciati-notifica-pagamenti.feature')
 
-* call sleep(60000)
+* call sleep 60000
 
 Examples:
 | versioneZip | versioneZipLetta |

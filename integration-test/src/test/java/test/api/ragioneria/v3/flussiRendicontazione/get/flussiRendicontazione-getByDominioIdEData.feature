@@ -4,7 +4,7 @@ Background:
 
 * callonce read('classpath:utils/api/v2/ragioneria/bunch-riconciliazioni-idFlussoNonUnivoco-v2.feature')
 
-* callonce sleep(10000)
+* callonce read('classpath:utils/pausa.feature') { millisecondi: 10000 }
 
 Scenario: Ricerca rendicontazioni da applicazione applicazione_dominio1.
 
@@ -31,7 +31,7 @@ Then status 200
 And match response ==
 """
 {
-	numRisultati: 2,
+	numRisultati: 2, maxRisultati: '##number',
 	numPagine: 1,
 	risultatiPerPagina: 25,
 	pagina: 1,
@@ -90,6 +90,7 @@ And match response.dataFlusso == dataFlusso
 And match response.rendicontazioni == '#[6]'
 
 Scenario: Test per bug conteggio risultati backoffice
+* def backofficeBaseurl = getGovPayApiBaseUrl({api: 'backoffice', versione: 'v1', autenticazione: 'basic'})
 
 Given url backofficeBaseurl
 And path 'flussiRendicontazione'
@@ -101,7 +102,7 @@ Then status 200
 And match response ==
 """
 {
-	numRisultati: 2,
+	numRisultati: 2, maxRisultati: '##number',
 	numPagine: 1,
 	risultatiPerPagina: 25,
 	pagina: 1,

@@ -5,8 +5,10 @@ on:
     branches: [ "**" ]
     tags:
       - '*'
+  # Le pull request verso master e le linee x.y.x costruiscono e scansionano
+  # l'immagine di sviluppo senza pubblicarla (job docker_dev).
   pull_request:
-    branches: [ "main" ]
+    branches: [ "master", "*.x" ]
 
 jobs:
 
@@ -94,16 +96,17 @@ jobs:
 
     # L'installer serve ai job che costruiscono le immagini docker. Viene
     # prodotto e caricato solo quando quei job gireranno davvero: e' un archivio
-    # da centinaia di MB e non ha senso pagarlo su ogni branch di lavoro.
+    # da centinaia di MB e non ha senso pagarlo su ogni branch di lavoro. Sulle
+    # pull request serve a docker_dev, che scansiona l'immagine senza pubblicarla.
     - name: Generate Tomcat installer
-      if: startsWith(github.ref, 'refs/tags/') || github.ref == 'refs/heads/master' || endsWith(github.ref, '.x')
+      if: startsWith(github.ref, 'refs/tags/') || github.ref == 'refs/heads/master' || endsWith(github.ref, '.x') || github.event_name == 'pull_request'
       run: |
         pushd src/main/resources/setup/
         bash prepareSetup.sh tomcat
         popd
 
     - name: Upload installer
-      if: startsWith(github.ref, 'refs/tags/') || github.ref == 'refs/heads/master' || endsWith(github.ref, '.x')
+      if: startsWith(github.ref, 'refs/tags/') || github.ref == 'refs/heads/master' || endsWith(github.ref, '.x') || github.event_name == 'pull_request'
       uses: actions/upload-artifact@v7
       with:
         name: govpay-installer
@@ -207,7 +210,8 @@ jobs:
             -DoutputFormat=all \
             -DschemaVersion=${SBOM_CYCLONEDX_SCHEMA_VERSION} \
             -DskipNotDeployed=false \
-            -DincludeTestScope=false
+            -DincludeTestScope=false \
+            -DprojectType=application
           ls -la sbom/cyclonedx/
 
       - name: Upload SBOM artifact
@@ -217,6 +221,96 @@ jobs:
           name: sbom-report
           path: sbom/
           retention-days: 30
+
+  # ── Upload SBOM su Dependency-Track ──────────────────────────────────
+  # Traduzione del job GitLab dependency-track-upload.
+  # Esecuzione: sui tag, su master e sulle linee di manutenzione x.y.x
+  # (quindi anche 3.10.x), con la stessa condizione usata da docker_dev.
+  # Forzabile con FORCE_DTRACK_UPLOAD_JOB, disattivabile del tutto con
+  # DISABLE_DTRACK_UPLOAD_JOB, che ha la precedenza su tutto il resto.
+  dependency-track-upload:
+    needs: [ sbom ]
+    if: >-
+      vars.DISABLE_DTRACK_UPLOAD_JOB != 'true' &&
+      (github.ref_type == 'tag' ||
+       github.ref == 'refs/heads/master' || endsWith(github.ref, '.x') ||
+       vars.FORCE_DTRACK_UPLOAD_JOB == 'true')
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+    # Come su GitLab, il fallimento blocca solo tag, master e linee x.y.x;
+    # le esecuzioni forzate su altri branch sono tolleranti.
+    continue-on-error: ${{ github.ref_type != 'tag' && github.ref != 'refs/heads/master' && !endsWith(github.ref, '.x') }}
+
+    steps:
+      - uses: actions/checkout@v6
+
+      - name: Download SBOM
+        uses: actions/download-artifact@v7
+        with:
+          name: sbom-report
+          path: sbom/
+
+      - name: Verifica prerequisiti
+        env:
+          DTRACK_API_KEY: ${{ secrets.GOVPAY_DTRACK_API_KEY }}
+        run: |
+          set -euo pipefail
+          if [ -z "${DTRACK_API_KEY}" ]; then
+            echo "ERRORE: secret GOVPAY_DTRACK_API_KEY non configurato."
+            exit 1
+          fi
+          if [ ! -f script/sbom/upload-sbom-parent-required.sh ]; then
+            echo "ERRORE: script script/sbom/upload-sbom-parent-required.sh non presente nel repository."
+            exit 1
+          fi
+          if [ ! -f "sbom/cyclonedx/bom.cdx.json" ]; then
+            echo "ERRORE: SBOM non trovato in sbom/cyclonedx/bom.cdx.json"
+            ls -R sbom/ || true
+            exit 1
+          fi
+          echo "SBOM: $(wc -c < sbom/cyclonedx/bom.cdx.json) byte"
+
+      # Su tag la versione e' il tag ed e' marcata latest; su master e sulle
+      # linee x.y.x la versione e' il nome del branch, cosi' master e 3.10.x
+      # convivono come versioni distinte dello stesso progetto.
+      - name: Determina versione Dependency-Track
+        id: dtrack
+        env:
+          REF_NAME: ${{ github.ref_name }}
+          REF_TYPE: ${{ github.ref_type }}
+        run: |
+          set -euo pipefail
+          if [ "$REF_TYPE" = "tag" ]; then
+            VERSION="$REF_NAME"; LATEST="true"
+          else
+            case "$REF_NAME" in
+              master|*.x) VERSION="$REF_NAME"; LATEST="false" ;;
+              *)          VERSION="dev";       LATEST="false" ;;
+            esac
+          fi
+          echo "Versione Dependency-Track: $VERSION (latest=$LATEST)"
+          echo "version=$VERSION" >> "$GITHUB_OUTPUT"
+          echo "latest=$LATEST" >> "$GITHUB_OUTPUT"
+
+      # L'artifactId dell'aggregatore e' "bom": senza override il progetto
+      # comparirebbe su Dependency-Track con quel nome. DTRACK_PROJECT_NAME
+      # lo forza a "govpay".
+      - name: Upload SBOM su Dependency-Track
+        env:
+          DTRACK_API_KEY: ${{ secrets.GOVPAY_DTRACK_API_KEY }}
+          WORKSPACE: ${{ github.workspace }}
+          DTRACK_PROJECT_NAME: govpay
+          DTRACK_VERSION: ${{ steps.dtrack.outputs.version }}
+          DTRACK_LATEST: ${{ steps.dtrack.outputs.latest }}
+        run: |
+          set -euo pipefail
+          chmod +x script/sbom/upload-sbom-parent-required.sh
+          ./script/sbom/upload-sbom-parent-required.sh \
+            "${DTRACK_API_KEY}" \
+            "${WORKSPACE}/sbom/cyclonedx/bom.cdx.json" \
+            "GovPay-Legacy"
 
   # ── GitHub Release (solo tag) ────────────────────────────────────────
   release:
@@ -287,6 +381,28 @@ jobs:
         cp src/main/resources/setup/target/*.tgz release-artifacts/
         ls -lh release-artifacts/
 
+    # SQL complessivo del rilascio: lo script scarica l'asset sql.zip dalle
+    # release dei componenti elencati in db/release-components.env e lo
+    # concatena con lo SQL del core, uno script per dialetto. Gli asset si
+    # scaricano in anonimo con curl, perche' i repository sono pubblici: il
+    # token e' passato solo per alzare il limite di richieste dell'API GitHub,
+    # che in anonimo e' di 60 all'ora per indirizzo IP e su un runner condiviso
+    # potrebbe non bastare.
+    - name: Collect release SQL
+      env:
+        GH_TOKEN: ${{ github.token }}
+      run: |
+        bash src/main/resources/db/collect-release-sql.sh \
+          --core "${{ github.ref_name }}" \
+          --mode both \
+          --out target/release-sql
+
+    - name: Assemble SQL ZIP
+      run: |
+        cd target/release-sql
+        zip -r "${GITHUB_WORKSPACE}/release-artifacts/govpay-sql-${{ github.ref_name }}.zip" .
+        ls -lh "${GITHUB_WORKSPACE}/release-artifacts/govpay-sql-${{ github.ref_name }}.zip"
+
     - name: Assemble reports ZIP
       run: |
         mkdir -p reports/owasp reports/osv reports/spotbugs reports/third-party-licenses reports/sbom
@@ -304,18 +420,23 @@ jobs:
         files: |
           release-artifacts/*
       env:
-        GITHUB_TOKEN: ${{ secrets.GH_TOKEN }}
+        GITHUB_TOKEN: ${{ github.token }}
 
   # ── Immagine docker di sviluppo (push su master e sulle linee x.y.x) ──
   # Un push ordinario, anche su master, produce un'immagine di sviluppo: solo un
   # tag produce le immagini stabili. Le due destinazioni sono repository distinti,
   # quindi i tag non possono collidere.
+  # Sulle pull request l'immagine viene costruita e scansionata, non pubblicata.
   docker_dev:
     runs-on: ubuntu-latest
     needs: [ build ]
-    if: github.event_name == 'push' && !startsWith(github.ref, 'refs/tags/') && (github.ref == 'refs/heads/master' || endsWith(github.ref, '.x'))
+    if: >-
+      (github.event_name == 'push' && !startsWith(github.ref, 'refs/tags/') &&
+       (github.ref == 'refs/heads/master' || endsWith(github.ref, '.x'))) ||
+      github.event_name == 'pull_request'
     permissions:
       contents: read
+      security-events: write
 
     steps:
     - uses: actions/checkout@v6
@@ -337,19 +458,42 @@ jobs:
         echo "Versione: ${VER}"
 
     - name: Docker Hub login
+      if: github.event_name == 'push'
       run: echo "${{ secrets.DOCKERHUB_TOKEN }}" | docker login -u "${{ vars.DOCKERHUB_USERNAME }}" --password-stdin
 
-    - name: Build and push dev image
+    # L'immagine viene costruita senza pubblicarla, scansionata, e pubblicata
+    # solo se supera il gate (vedi .github/actions/image-scan). Sulle linee di
+    # sviluppo la scansione fa da preavviso: un problema emerge qui, giorni
+    # prima del tag.
+    - name: Build dev image
+      id: images
       run: |
+        set -euo pipefail
         ./docker/build-images.sh \
           --version "${{ steps.ver.outputs.version }}" \
           --installer "${{ steps.ver.outputs.installer }}" \
           --set dev \
           --image-base "${{ vars.DOCKER_IMAGE_BASE_DEV || 'linkitaly/govpay-dev' }}" \
-          --push
+          --images-file images.txt
+        echo "image=$(head -n 1 images.txt)" >> "$GITHUB_OUTPUT"
+
+    - name: Scan dev image
+      uses: ./.github/actions/image-scan
+      with:
+        image: ${{ steps.images.outputs.image }}
+        gate: ${{ vars.IMAGE_SCAN_GATE || 'block' }}
+        report-name: image-scan-report-dev
+
+    - name: Push dev image
+      if: github.event_name == 'push'
+      run: |
+        set -euo pipefail
+        while read -r img; do
+          docker push "${img}"
+        done < images.txt
 
     - name: Docker Hub logout
-      if: always()
+      if: always() && github.event_name == 'push'
       run: docker logout
 
   # ── Immagini docker stabili (solo tag) ────────────────────────────────
@@ -360,8 +504,10 @@ jobs:
     runs-on: ubuntu-latest
     needs: [ release ]
     if: startsWith(github.ref, 'refs/tags/')
+    # contents: write per allegare i report della scansione alla release.
     permissions:
-      contents: read
+      contents: write
+      security-events: write
     strategy:
       fail-fast: false
       matrix:
@@ -413,8 +559,14 @@ jobs:
         fi
         echo "flag=${FLAG}" >> "$GITHUB_OUTPUT"
 
-    - name: Build and push release image
+    # L'immagine viene costruita senza pubblicarla, scansionata, e pubblicata
+    # solo se supera il gate (vedi .github/actions/image-scan): un'immagine di
+    # release, una volta pubblicata, non viene piu' toccata. Ogni voce della
+    # matrice scansiona l'immagine che costruisce.
+    - name: Build release image
+      id: images
       run: |
+        set -euo pipefail
         ./docker/build-images.sh \
           --version "${{ steps.ver.outputs.version }}" \
           --installer "${{ steps.ver.outputs.installer }}" \
@@ -422,7 +574,59 @@ jobs:
           --only "${{ matrix.db }}" \
           --image-base "${{ vars.DOCKER_IMAGE_BASE || 'linkitaly/govpay' }}" \
           ${{ steps.latest.outputs.flag }} \
-          --push
+          --images-file images.txt
+        echo "image=$(head -n 1 images.txt)" >> "$GITHUB_OUTPUT"
+
+    - name: Scan release image
+      uses: ./.github/actions/image-scan
+      with:
+        image: ${{ steps.images.outputs.image }}
+        gate: ${{ vars.IMAGE_SCAN_GATE || 'block' }}
+        report-name: image-scan-report-${{ matrix.db }}
+        category-suffix: -${{ matrix.db }}
+
+    # Anche con il gate fallito: i report spiegano perche' l'immagine non c'e'.
+    - name: Allega i report della scansione alla release
+      if: ${{ always() && hashFiles('image-scan-report/riepilogo.md') != '' }}
+      env:
+        GH_TOKEN: ${{ github.token }}
+      run: |
+        set -euo pipefail
+        ZIP="image-scan-report-${GITHUB_REF_NAME}-${{ matrix.db }}.zip"
+        zip -r "${ZIP}" image-scan-report/
+        gh release upload "${GITHUB_REF_NAME}" "${ZIP}" --clobber
+
+    - name: Push release image
+      run: |
+        set -euo pipefail
+        while read -r img; do
+          docker push "${img}"
+        done < images.txt
+
+    # SBOM dell'immagine (sistema operativo, JRE e librerie) su
+    # Dependency-Track, accanto a quello Maven caricato dal job
+    # dependency-track-upload. Solo per l'immagine postgres: le altre
+    # differiscono soltanto per il driver JDBC. Non blocca: l'immagine e' gia'
+    # pubblicata.
+    - name: Upload SBOM dell'immagine su Dependency-Track
+      if: ${{ matrix.db == 'postgresql' && vars.DISABLE_DTRACK_UPLOAD_JOB != 'true' }}
+      continue-on-error: true
+      env:
+        DTRACK_API_KEY: ${{ secrets.GOVPAY_DTRACK_API_KEY }}
+        DTRACK_PROJECT_NAME: govpay-image
+        DTRACK_VERSION: ${{ github.ref_name }}
+        DTRACK_LATEST: 'true'
+      run: |
+        set -euo pipefail
+        if [ -z "${DTRACK_API_KEY}" ]; then
+          echo "::warning::secret GOVPAY_DTRACK_API_KEY non configurato: SBOM dell'immagine non caricato."
+          exit 0
+        fi
+        chmod +x script/sbom/upload-sbom-parent-required.sh
+        ./script/sbom/upload-sbom-parent-required.sh \
+          "${DTRACK_API_KEY}" \
+          image-scan-report/sbom-image.cdx.json \
+          "GovPay-Legacy"
 
     - name: Docker Hub logout
       if: always()

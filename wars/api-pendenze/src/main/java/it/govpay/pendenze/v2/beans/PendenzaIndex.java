@@ -46,6 +46,7 @@ import it.govpay.core.beans.JSONSerializable;
 "dataCaricamento",
 "dataValidita",
 "dataScadenza",
+"dataPubblicazione",
 "annoRiferimento",
 "cartellaPagamento",
 "datiAllegati",
@@ -57,6 +58,8 @@ import it.govpay.core.beans.JSONSerializable;
 "tipo",
 "UUID",
 "proprieta",
+"sendAbilitato",
+"sendNav",
 "rpp",
 "pagamenti",
 })
@@ -116,6 +119,9 @@ public class PendenzaIndex extends JSONSerializable {
   @JsonProperty("dataScadenza")
   private Date dataScadenza = null;
 
+  @JsonProperty("dataPubblicazione")
+  private Date dataPubblicazione = null;
+
   @JsonProperty("annoRiferimento")
   private BigDecimal annoRiferimento = null;
 
@@ -148,6 +154,12 @@ public class PendenzaIndex extends JSONSerializable {
 
   @JsonProperty("proprieta")
   private ProprietaPendenza proprieta = null;
+
+  @JsonProperty("sendAbilitato")
+  private Boolean sendAbilitato = Boolean.FALSE;
+
+  @JsonProperty("sendNav")
+  private String sendNav = null;
 
   @JsonProperty("rpp")
   private String rpp = null;
@@ -439,6 +451,22 @@ public class PendenzaIndex extends JSONSerializable {
   }
 
   /**
+   * Data da cui l'avviso risulta pubblicato: prima non e' pagabile ne' visibile ad accessi anonimi o di terzi
+   **/
+  public PendenzaIndex dataPubblicazione(Date dataPubblicazione) {
+    this.dataPubblicazione = dataPubblicazione;
+    return this;
+  }
+
+  @JsonProperty("dataPubblicazione")
+  public Date getDataPubblicazione() {
+    return dataPubblicazione;
+  }
+  public void setDataPubblicazione(Date dataPubblicazione) {
+    this.dataPubblicazione = dataPubblicazione;
+  }
+
+  /**
    * Anno di riferimento della pendenza
    **/
   public PendenzaIndex annoRiferimento(BigDecimal annoRiferimento) {
@@ -611,6 +639,38 @@ public class PendenzaIndex extends JSONSerializable {
   }
 
   /**
+   * Indica se per questa pendenza e' prevista l'attualizzazione dell'importo con le spese di notifica SEND
+   **/
+  public PendenzaIndex sendAbilitato(Boolean sendAbilitato) {
+    this.sendAbilitato = sendAbilitato;
+    return this;
+  }
+
+  @JsonProperty("sendAbilitato")
+  public Boolean getSendAbilitato() {
+    return sendAbilitato;
+  }
+  public void setSendAbilitato(Boolean sendAbilitato) {
+    this.sendAbilitato = sendAbilitato;
+  }
+
+  /**
+   * NAV dell'avviso notificato su SEND, da usare per l'attualizzazione delle spese di notifica al posto del numero avviso della pendenza
+   **/
+  public PendenzaIndex sendNav(String sendNav) {
+    this.sendNav = sendNav;
+    return this;
+  }
+
+  @JsonProperty("sendNav")
+  public String getSendNav() {
+    return sendNav;
+  }
+  public void setSendNav(String sendNav) {
+    this.sendNav = sendNav;
+  }
+
+  /**
    * Url per l'elenco delle rpp emesse per la pendenza
    **/
   public PendenzaIndex rpp(String rpp) {
@@ -669,6 +729,7 @@ public class PendenzaIndex extends JSONSerializable {
         Objects.equals(dataCaricamento, pendenzaIndex.dataCaricamento) &&
         Objects.equals(dataValidita, pendenzaIndex.dataValidita) &&
         Objects.equals(dataScadenza, pendenzaIndex.dataScadenza) &&
+        Objects.equals(dataPubblicazione, pendenzaIndex.dataPubblicazione) &&
         Objects.equals(annoRiferimento, pendenzaIndex.annoRiferimento) &&
         Objects.equals(cartellaPagamento, pendenzaIndex.cartellaPagamento) &&
         Objects.equals(datiAllegati, pendenzaIndex.datiAllegati) &&
@@ -680,13 +741,15 @@ public class PendenzaIndex extends JSONSerializable {
         Objects.equals(tipo, pendenzaIndex.tipo) &&
         Objects.equals(UUID, pendenzaIndex.UUID) &&
         Objects.equals(proprieta, pendenzaIndex.proprieta) &&
+        Objects.equals(sendAbilitato, pendenzaIndex.sendAbilitato) &&
+        Objects.equals(sendNav, pendenzaIndex.sendNav) &&
         Objects.equals(rpp, pendenzaIndex.rpp) &&
         Objects.equals(pagamenti, pendenzaIndex.pagamenti);
   }
 
   @Override
   public int hashCode() {
-    return Objects.hash(idA2A, idPendenza, idTipoPendenza, dominio, unitaOperativa, stato, descrizioneStato, segnalazioni, iuvAvviso, iuvPagamento, dataPagamento, causale, soggettoPagatore, importo, numeroAvviso, dataCaricamento, dataValidita, dataScadenza, annoRiferimento, cartellaPagamento, datiAllegati, tassonomia, tassonomiaAvviso, direzione, divisione, documento, tipo, UUID, proprieta, rpp, pagamenti);
+    return Objects.hash(idA2A, idPendenza, idTipoPendenza, dominio, unitaOperativa, stato, descrizioneStato, segnalazioni, iuvAvviso, iuvPagamento, dataPagamento, causale, soggettoPagatore, importo, numeroAvviso, dataCaricamento, dataValidita, dataScadenza, dataPubblicazione, annoRiferimento, cartellaPagamento, datiAllegati, tassonomia, tassonomiaAvviso, direzione, divisione, documento, tipo, UUID, proprieta, sendAbilitato, sendNav, rpp, pagamenti);
   }
 
   public static PendenzaIndex parse(String json) throws it.govpay.core.exceptions.IOException {
@@ -702,38 +765,41 @@ public class PendenzaIndex extends JSONSerializable {
   public String toString() {
     StringBuilder sb = new StringBuilder();
     sb.append("class PendenzaIndex {\n");
-    sb.append("    ").append(toIndentedString(super.toString())).append("\n");
-    sb.append("    idA2A: ").append(toIndentedString(idA2A)).append("\n");
-    sb.append("    idPendenza: ").append(toIndentedString(idPendenza)).append("\n");
-    sb.append("    idTipoPendenza: ").append(toIndentedString(idTipoPendenza)).append("\n");
-    sb.append("    dominio: ").append(toIndentedString(dominio)).append("\n");
-    sb.append("    unitaOperativa: ").append(toIndentedString(unitaOperativa)).append("\n");
-    sb.append("    stato: ").append(toIndentedString(stato)).append("\n");
-    sb.append("    descrizioneStato: ").append(toIndentedString(descrizioneStato)).append("\n");
-    sb.append("    segnalazioni: ").append(toIndentedString(segnalazioni)).append("\n");
-    sb.append("    iuvAvviso: ").append(toIndentedString(iuvAvviso)).append("\n");
-    sb.append("    iuvPagamento: ").append(toIndentedString(iuvPagamento)).append("\n");
-    sb.append("    dataPagamento: ").append(toIndentedString(dataPagamento)).append("\n");
-    sb.append("    causale: ").append(toIndentedString(causale)).append("\n");
-    sb.append("    soggettoPagatore: ").append(toIndentedString(soggettoPagatore)).append("\n");
-    sb.append("    importo: ").append(toIndentedString(importo)).append("\n");
-    sb.append("    numeroAvviso: ").append(toIndentedString(numeroAvviso)).append("\n");
-    sb.append("    dataCaricamento: ").append(toIndentedString(dataCaricamento)).append("\n");
-    sb.append("    dataValidita: ").append(toIndentedString(dataValidita)).append("\n");
-    sb.append("    dataScadenza: ").append(toIndentedString(dataScadenza)).append("\n");
-    sb.append("    annoRiferimento: ").append(toIndentedString(annoRiferimento)).append("\n");
-    sb.append("    cartellaPagamento: ").append(toIndentedString(cartellaPagamento)).append("\n");
-    sb.append("    datiAllegati: ").append(toIndentedString(datiAllegati)).append("\n");
-    sb.append("    tassonomia: ").append(toIndentedString(tassonomia)).append("\n");
-    sb.append("    tassonomiaAvviso: ").append(toIndentedString(tassonomiaAvviso)).append("\n");
-    sb.append("    direzione: ").append(toIndentedString(direzione)).append("\n");
-    sb.append("    divisione: ").append(toIndentedString(divisione)).append("\n");
-    sb.append("    documento: ").append(toIndentedString(documento)).append("\n");
-    sb.append("    tipo: ").append(toIndentedString(tipo)).append("\n");
-    sb.append("    UUID: ").append(toIndentedString(UUID)).append("\n");
-    sb.append("    proprieta: ").append(toIndentedString(proprieta)).append("\n");
-    sb.append("    rpp: ").append(toIndentedString(rpp)).append("\n");
-    sb.append("    pagamenti: ").append(toIndentedString(pagamenti)).append("\n");
+    sb.append("    ").append(toIndentedString(super.toString())).append('\n');
+    sb.append("    idA2A: ").append(toIndentedString(idA2A)).append('\n');
+    sb.append("    idPendenza: ").append(toIndentedString(idPendenza)).append('\n');
+    sb.append("    idTipoPendenza: ").append(toIndentedString(idTipoPendenza)).append('\n');
+    sb.append("    dominio: ").append(toIndentedString(dominio)).append('\n');
+    sb.append("    unitaOperativa: ").append(toIndentedString(unitaOperativa)).append('\n');
+    sb.append("    stato: ").append(toIndentedString(stato)).append('\n');
+    sb.append("    descrizioneStato: ").append(toIndentedString(descrizioneStato)).append('\n');
+    sb.append("    segnalazioni: ").append(toIndentedString(segnalazioni)).append('\n');
+    sb.append("    iuvAvviso: ").append(toIndentedString(iuvAvviso)).append('\n');
+    sb.append("    iuvPagamento: ").append(toIndentedString(iuvPagamento)).append('\n');
+    sb.append("    dataPagamento: ").append(toIndentedString(dataPagamento)).append('\n');
+    sb.append("    causale: ").append(toIndentedString(causale)).append('\n');
+    sb.append("    soggettoPagatore: ").append(toIndentedString(soggettoPagatore)).append('\n');
+    sb.append("    importo: ").append(toIndentedString(importo)).append('\n');
+    sb.append("    numeroAvviso: ").append(toIndentedString(numeroAvviso)).append('\n');
+    sb.append("    dataCaricamento: ").append(toIndentedString(dataCaricamento)).append('\n');
+    sb.append("    dataValidita: ").append(toIndentedString(dataValidita)).append('\n');
+    sb.append("    dataScadenza: ").append(toIndentedString(dataScadenza)).append('\n');
+    sb.append("    dataPubblicazione: ").append(toIndentedString(dataPubblicazione)).append('\n');
+    sb.append("    annoRiferimento: ").append(toIndentedString(annoRiferimento)).append('\n');
+    sb.append("    cartellaPagamento: ").append(toIndentedString(cartellaPagamento)).append('\n');
+    sb.append("    datiAllegati: ").append(toIndentedString(datiAllegati)).append('\n');
+    sb.append("    tassonomia: ").append(toIndentedString(tassonomia)).append('\n');
+    sb.append("    tassonomiaAvviso: ").append(toIndentedString(tassonomiaAvviso)).append('\n');
+    sb.append("    direzione: ").append(toIndentedString(direzione)).append('\n');
+    sb.append("    divisione: ").append(toIndentedString(divisione)).append('\n');
+    sb.append("    documento: ").append(toIndentedString(documento)).append('\n');
+    sb.append("    tipo: ").append(toIndentedString(tipo)).append('\n');
+    sb.append("    UUID: ").append(toIndentedString(UUID)).append('\n');
+    sb.append("    proprieta: ").append(toIndentedString(proprieta)).append('\n');
+    sb.append("    sendAbilitato: ").append(toIndentedString(sendAbilitato)).append('\n');
+    sb.append("    sendNav: ").append(toIndentedString(sendNav)).append('\n');
+    sb.append("    rpp: ").append(toIndentedString(rpp)).append('\n');
+    sb.append("    pagamenti: ").append(toIndentedString(pagamenti)).append('\n');
     sb.append("}");
     return sb.toString();
   }

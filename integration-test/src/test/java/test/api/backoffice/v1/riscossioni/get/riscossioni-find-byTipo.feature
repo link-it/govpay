@@ -168,7 +168,7 @@ Then status 200
 And match response == 
 """
 {
-	numRisultati: 4,
+	numRisultati: 4, maxRisultati: '##number',
 	numPagine: 1,
 	risultatiPerPagina: 25,
 	pagina: 1,
@@ -192,7 +192,7 @@ Then status 200
 And match response == 
 """
 {
-	numRisultati: 8,
+	numRisultati: 8, maxRisultati: '##number',
 	numPagine: 1,
 	risultatiPerPagina: 25,
 	pagina: 1,
@@ -213,14 +213,14 @@ Given url backofficeBaseurl
 And path pathServizio
 And param dataDa = dataStart 
 And param dataA = dataEnd
-And param tipo = 'ENTRATA','MBT'
+And param tipo = ['ENTRATA','MBT']
 And headers gpAdminBasicAutenticationHeader
 When method get
 Then status 200
 And match response == 
 """
 {
-	numRisultati: 12,
+	numRisultati: 12, maxRisultati: '##number',
 	numPagine: 1,
 	risultatiPerPagina: 25,
 	pagina: 1,
@@ -245,7 +245,7 @@ Given url backofficeBaseurl
 And path pathServizio
 And param dataDa = dataStart 
 And param dataA = dataEnd
-And param tipo = 'ENTRATA','MBT','ALTRO_INTERMEDIARIO'
+And param tipo = ['ENTRATA','MBT','ALTRO_INTERMEDIARIO']
 And headers gpAdminBasicAutenticationHeader
 When method get
 Then status 200

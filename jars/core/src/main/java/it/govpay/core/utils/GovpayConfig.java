@@ -24,6 +24,7 @@ import java.io.FileInputStream;
 import java.io.IOException;
 import java.io.InputStream;
 import java.lang.reflect.InvocationTargetException;
+import java.math.BigDecimal;
 import java.net.URI;
 import java.text.MessageFormat;
 import java.util.ArrayList;
@@ -172,6 +173,15 @@ public class GovpayConfig {
 	private Integer readTimeoutAppIO;
 	private Integer connectionRequestTimeoutAppIO;
 
+	// intervallo minimo, in millisecondi, tra due interrogazioni consecutive al servizio SEND per lo stesso versamento
+	private Integer retentionSend;
+
+	// spese di notifica SEND da imputare alla prima voce a importo 0 quando l'interrogazione di SEND non va a buon fine (Issue #913)
+	private BigDecimal importoBaseSpeseNotificaSend;
+
+	// numero massimo di giorni tra la data corrente e la data di pubblicazione di una pendenza (Issue #914)
+	private Integer giorniMassimiDataPubblicazione;
+
 	private String templateQuietanzaPagamento;
 
 	private String checkoutBaseURL;
@@ -186,7 +196,6 @@ public class GovpayConfig {
 
 	private Integer numeroGiorniValiditaPendenza;
 
-	private boolean batchAcquisizioneRendicontazioni;
 	private boolean batchChiusuraRPTScadute;
 	private boolean batchElaborazioneRiconciliazioni;
 	private boolean batchGestionePromemoria;
@@ -194,15 +203,11 @@ public class GovpayConfig {
 	private boolean batchSpedizioneNotificheAppIO;
 	private boolean batchSpedizionePromemoria;
 
-	private boolean batchAcquisizioneRendicontazioniEsterno;
-
 	private List<String> keywordsDaSostituireIdentificativiDebitoreAvviso;
 
 	private boolean controlloPasswordBackwardCompatibilityMD5;
 
 	private Properties risorseCustomBaseURLProperties;
-
-	private boolean verificaPendenzaMandatoriaInAcquisizioneRendicontazioni;
 
 	private String batchAcaEndpointUrl;
 	private int batchAcaConnectionTimeout;
@@ -313,6 +318,9 @@ public class GovpayConfig {
 		this.readTimeoutAppIO = 180000;
 		this.connectionTimeoutAppIO = 10000;
 		this.connectionRequestTimeoutAppIO = 180000;
+		this.retentionSend = 900000;
+		this.importoBaseSpeseNotificaSend = null;
+		this.giorniMassimiDataPubblicazione = 7;
 
 		this.aggiornamentoValiditaMandatorio = false;
 
@@ -330,7 +338,6 @@ public class GovpayConfig {
 
 		this.keywordsDaSostituireIdentificativiDebitoreAvviso = new ArrayList<>();
 
-		this.batchAcquisizioneRendicontazioni = false;
 		this.batchChiusuraRPTScadute = false;
 		this.batchElaborazioneRiconciliazioni = false;
 		this.batchGestionePromemoria = false;
@@ -338,13 +345,9 @@ public class GovpayConfig {
 		this.batchSpedizioneNotificheAppIO = false;
 		this.batchSpedizionePromemoria = false;
 
-		this.batchAcquisizioneRendicontazioniEsterno = false;
-
 		this.controlloPasswordBackwardCompatibilityMD5 = false;
 
 		this.risorseCustomBaseURLProperties = new Properties();
-
-		this.verificaPendenzaMandatoriaInAcquisizioneRendicontazioni = false;
 
 		this.batchAcaEndpointUrl = null;
 		this.batchAcaConnectionTimeout = 5000; // 5 secondi
@@ -414,6 +417,20 @@ public class GovpayConfig {
 		} catch (ConfigException | PropertyNotFoundException e) {
 			LoggerWrapperFactory.getLogger("boot").warn("Errore di inizializzazione: {}. Property ignorata.", e.getMessage());
 		}
+	}
+
+	private static BigDecimal leggiImportoBaseSpeseNotificaSend(String valore) throws InvalidPropertyException {
+		String messaggio = MessageFormat.format("Valore [{0}] non consentito per la property \"{1}\": indicare un importo in euro maggiore di 0, con al piu'' due decimali (es. 2.00).", valore, "it.govpay.send.speseNotifica.importoBase");
+		BigDecimal importoBase;
+		try {
+			importoBase = new BigDecimal(valore.trim());
+		} catch(NumberFormatException e) {
+			throw new InvalidPropertyException(messaggio, e);
+		}
+		if(importoBase.signum() <= 0 || importoBase.scale() > 2) {
+			throw new InvalidPropertyException(messaggio);
+		}
+		return importoBase;
 	}
 
 	public void readProperties(String warName) throws ConfigException {
@@ -685,6 +702,19 @@ public class GovpayConfig {
 			this.readTimeoutAppIO = getIntegerProperty(log, "it.govpay.client.appio.readTimeout", this.props, false, 180000);
 			this.connectionRequestTimeoutAppIO = getIntegerProperty(log, "it.govpay.client.appio.connectionRequestTimeout", this.props, false, 10000);
 
+			this.retentionSend = getIntegerProperty(log, "it.govpay.client.send.retention", this.props, false, 900000);
+
+			this.giorniMassimiDataPubblicazione = getIntegerProperty(log, "it.govpay.pendenza.dataPubblicazione.giorniMassimi", this.props, false, 7);
+			if(this.giorniMassimiDataPubblicazione < 0) {
+				LogUtils.logWarn(log, MSG_ERRORE_DI_INIZIALIZZAZIONE_0_ASSUNTO_VALORE_DI_DEFAULT_1, "it.govpay.pendenza.dataPubblicazione.giorniMassimi", 7);
+				this.giorniMassimiDataPubblicazione = 7;
+			}
+
+			String importoBaseSpeseNotificaSendString = getProperty("it.govpay.send.speseNotifica.importoBase", this.props, false, log);
+			if(importoBaseSpeseNotificaSendString != null) {
+				this.importoBaseSpeseNotificaSend = leggiImportoBaseSpeseNotificaSend(importoBaseSpeseNotificaSendString);
+			}
+
 			String aggiornamentoValiditaMandatorioString = getProperty("it.govpay.context.aggiornamentoValiditaMandatorio", this.props, false, log);
 			if(aggiornamentoValiditaMandatorioString != null && Boolean.valueOf(aggiornamentoValiditaMandatorioString))
 				this.aggiornamentoValiditaMandatorio = true;
@@ -736,10 +766,6 @@ public class GovpayConfig {
 				}
 			}
 
-			String batchAcquisizioneRendicontazioniString = getProperty("it.govpay.batch.acquisizioneRendicontazioni.enabled", this.props, false, log);
-			if(batchAcquisizioneRendicontazioniString != null && Boolean.valueOf(batchAcquisizioneRendicontazioniString))
-				this.batchAcquisizioneRendicontazioni = true;
-
 			String batchChiusuraRPTScaduteString = getProperty("it.govpay.batch.chiusuraRptScadute.enabled", this.props, false, log);
 			if(batchChiusuraRPTScaduteString != null && Boolean.valueOf(batchChiusuraRPTScaduteString))
 				this.batchChiusuraRPTScadute = true;
@@ -764,10 +790,6 @@ public class GovpayConfig {
 			if(batchSpedizionePromemoriaString != null && Boolean.valueOf(batchSpedizionePromemoriaString))
 				this.batchSpedizionePromemoria = true;
 
-			String batchAcquisizioneRendicontazioniModalitaString = getProperty("it.govpay.batch.acquisizioneRendicontazioni.modalita", this.props, false, log);
-			if(batchAcquisizioneRendicontazioniModalitaString != null && batchAcquisizioneRendicontazioniModalitaString.equalsIgnoreCase("esterno"))
-				this.batchAcquisizioneRendicontazioniEsterno = true;
-
 			String keywordsS = getProperty("it.govpay.stampe.avvisoPagamento.identificativoDebitore.nascondiKeyword", props, false, log);
 			if(StringUtils.isNotEmpty(keywordsS)) {
 				String[] split = keywordsS.split(",");
@@ -782,10 +804,6 @@ public class GovpayConfig {
 
 			Map<String, String> risorseCustomBaseURLProps = getProperties("it.govpay.baseURLRisorsePersonalizzata.",this.props, false, log);
 			this.risorseCustomBaseURLProperties.putAll(risorseCustomBaseURLProps);
-
-			String verificaPendenzaMandatoriaInAcquisizioneRendicontazioniString = getProperty("it.govpay.batch.acquisizioneRendicontazioni.verificaPendenzaMandatoria.enabled", this.props, false, log);
-			if(verificaPendenzaMandatoriaInAcquisizioneRendicontazioniString != null && Boolean.valueOf(verificaPendenzaMandatoriaInAcquisizioneRendicontazioniString))
-				this.verificaPendenzaMandatoriaInAcquisizioneRendicontazioni = true;
 
 			// Configurazione endpoint batch ACA esterno
 			String batchAcaEndpointUrlString = getProperty("it.govpay.batch.aca.endpoint.url", this.props, false, log);
@@ -1418,6 +1436,18 @@ public class GovpayConfig {
 		return connectionRequestTimeoutAppIO;
 	}
 
+	public Integer getRetentionSend() {
+		return retentionSend;
+	}
+
+	public BigDecimal getImportoBaseSpeseNotificaSend() {
+		return importoBaseSpeseNotificaSend;
+	}
+
+	public Integer getGiorniMassimiDataPubblicazione() {
+		return giorniMassimiDataPubblicazione;
+	}
+
 	public String getCheckoutBaseURL() {
 		return checkoutBaseURL;
 	}
@@ -1462,10 +1492,6 @@ public class GovpayConfig {
 		return autenticazioneApiKeyNomeHeaderApiIdFruizione;
 	}
 
-	public boolean isBatchAcquisizioneRendicontazioni() {
-		return batchAcquisizioneRendicontazioni;
-	}
-
 	public boolean isBatchChiusuraRPTScadute() {
 		return batchChiusuraRPTScadute;
 	}
@@ -1490,10 +1516,6 @@ public class GovpayConfig {
 		return batchSpedizionePromemoria;
 	}
 
-	public boolean isBatchAcquisizioneRendicontazioniEsterno() {
-		return batchAcquisizioneRendicontazioniEsterno;
-	}
-
 	public List<String> getKeywordsDaSostituireIdentificativiDebitoreAvviso() {
 		return keywordsDaSostituireIdentificativiDebitoreAvviso;
 	}
@@ -1504,10 +1526,6 @@ public class GovpayConfig {
 
 	public Properties getRisorseCustomBaseURLProperties() {
 		return risorseCustomBaseURLProperties;
-	}
-
-	public boolean isVerificaPendenzaMandatoriaInAcquisizioneRendicontazioni() {
-		return verificaPendenzaMandatoriaInAcquisizioneRendicontazioni;
 	}
 
 	public String getBatchAcaEndpointUrl() {

@@ -24,6 +24,7 @@ import java.math.BigInteger;
 import java.text.MessageFormat;
 import java.util.Calendar;
 import java.util.Date;
+import java.util.Objects;
 import java.util.UUID;
 
 import org.openspcoop2.generic_project.exception.NotFoundException;
@@ -139,13 +140,17 @@ public class Versamento  {
 
 				MessaggioDiagnosticoUtils.logMessaggioDiagnostico(log, ctx, MessaggioDiagnosticoCostanti.MSG_DIAGNOSTICO_VERSAMENTO_VALIDAZIONE_SEMANTICA_AGGIORNAMENTO, applicazione.getCodApplicazione(), versamento.getCodVersamentoEnte());
 				VersamentoUtils.validazioneSemanticaAggiornamento(versamentoLetto, versamento, log);
+				VersamentoUtils.validaDataPubblicazione(versamento, true, versamentoLetto.getDataPubblicazione(), applicazione);
+				VersamentoUtils.validaSendNav(versamento, applicazione);
+				VersamentoUtils.validaVoceSpeseNotificaSend(versamento, applicazione, dominio, configWrapper);
 				MessaggioDiagnosticoUtils.logMessaggioDiagnostico(log, ctx, MessaggioDiagnosticoCostanti.MSG_DIAGNOSTICO_VERSAMENTO_VALIDAZIONE_SEMANTICA_AGGIORNAMENTO_OK, applicazione.getCodApplicazione(), versamento.getCodVersamentoEnte());
 				
 				// controllo se sono stati aggiornati dei campi significativi per l'ACA
 				boolean aggiornaDataUltimaModificaACA = VersamentoUtils.comunicaAggiornamentoPendenzaAllArchivioCentralizzato(versamento, versamentoLetto);
 				if(aggiornaDataUltimaModificaACA) {
-					versamento.setDataUltimaModificaAca(new Date());
+					versamento.setDataUltimaModificaAca(VersamentoUtils.getDataUltimaModificaAca(versamento));
 				}
+				VersamentoUtils.applicaDataPubblicazioneAiPromemoria(versamento);
 
 				if(bd == null) {
 					// creo connessione
@@ -201,6 +206,11 @@ public class Versamento  {
 					it.govpay.core.business.model.Iuv iuvModel = IuvUtils.toIuv(versamento, applicazione, dominio);
 					versamento.setNumeroAvviso(iuvModel.getNumeroAvviso());
 				}
+
+				VersamentoUtils.validaDataPubblicazione(versamento, false, null, applicazione);
+				VersamentoUtils.validaConnettoreSend(versamento, applicazione, dominio);
+				VersamentoUtils.validaSendNav(versamento, applicazione);
+				VersamentoUtils.validaVoceSpeseNotificaSend(versamento, applicazione, dominio, configWrapper);
 
 				if(bd == null) {
 					// creo connessione
@@ -295,10 +305,12 @@ public class Versamento  {
 					versamento.setImportoPagato(BigDecimal.ZERO);
 				}
 				
-				// gestione ACA imposto una data inviato ACA null cosi il batch capisce che si tratta di una nuova pendenza da creare e non di un'aggiornamento
-				Calendar calendar = Calendar.getInstance();
-				calendar.setTime(new Date());
-				versamento.setDataUltimaModificaAca(calendar.getTime());
+				// gestione ACA imposto una data inviato ACA null cosi il batch capisce che si tratta di una nuova pendenza da creare e non di un aggiornamento,
+				// con una data di pubblicazione futura il batch la invia a quella data (Issue #914)
+				versamento.setDataUltimaModificaAca(VersamentoUtils.getDataUltimaModificaAca(versamento));
+
+				// i promemoria non partono prima della data di pubblicazione (Issue #914)
+				VersamentoUtils.applicaDataPubblicazioneAiPromemoria(versamento);
 
 				if(salvataggioSuDB) {
 					versamentiBD.insertVersamento(versamento);
@@ -368,6 +380,26 @@ public class Versamento  {
 		versamento.setDataUltimaComunicazioneAca(versamentoLetto.getDataUltimaComunicazioneAca());
 		versamento.setDataUltimaModificaAca(versamentoLetto.getDataUltimaModificaAca());
 		
+		// gestione send
+		versamento.setSendAbilitato(versamentoLetto.isSendAbilitato());
+		// l'importo attualizzato e la data dell'ultima interrogazione sono gestiti da GovPay e non dall'ente:
+		// vanno preservati perche' su di essi si basa il controllo della retention in VersamentoUtils.aggiornaImportoSend
+		versamento.setSendImportoTotale(versamentoLetto.getSendImportoTotale());
+		versamento.setSendDataAggiornamento(versamentoLetto.getSendDataAggiornamento());
+		// il NAV notificato e' modificabile, ma solo le API Pendenze v2 lo trasportano: se la richiesta non lo indica
+		// (altre API, tracciati, pendenza riacquisita dal gestionale) resta quello salvato
+		if(versamento.getSendNav() == null)
+			versamento.setSendNav(versamentoLetto.getSendNav());
+		// data di pubblicazione (Issue #914): come il NAV notificato, solo le API Pendenze v2 e il Backoffice la
+		// trasportano, quindi se la richiesta non la indica resta quella salvata
+		if(versamento.getDataPubblicazione() == null)
+			versamento.setDataPubblicazione(versamentoLetto.getDataPubblicazione());
+		// con un NAV notificato diverso le spese gia' acquisite si riferiscono a un altro avviso: si azzerano,
+		// cosi' la prossima verifica interroga di nuovo SEND senza attendere la retention
+		if(!Objects.equals(versamento.getSendNav(), versamentoLetto.getSendNav())) {
+			versamento.setSendImportoTotale(null);
+			versamento.setSendDataAggiornamento(null);
+		}
 	}
 
 	public void annullaVersamento(AnnullaVersamentoDTO annullaVersamentoDTO) throws GovPayException, NotAuthorizedException {

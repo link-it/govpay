@@ -24,8 +24,10 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collection;
 import java.util.List;
+import java.util.Optional;
 
 import org.apache.commons.io.IOUtils;
+import org.openspcoop2.generic_project.exception.ServiceException;
 import org.openspcoop2.utils.service.context.ContextThreadLocal;
 import org.slf4j.Logger;
 import org.springframework.security.core.Authentication;
@@ -576,12 +578,7 @@ public class DominiController extends BaseController {
 
 			DominiDAO dominiDAO = new DominiDAO(false);
 
-			byte[] logoAttuale = null;
-			try {
-				logoAttuale = dominiDAO.getLogo(new GetDominioDTO(user, idDominio));
-			} catch (DominioNonTrovatoException e) {
-				// dominio nuovo o senza logo
-			}
+			byte[] logoAttuale = leggiLogoAttuale(dominiDAO, user, idDominio).orElse(null);
 
 			// la GET restituisce il logo come link: se la richiesta lo ripropone il logo resta quello salvato
 			if(UriBuilderUtils.getLogoDominio(idDominio).equals(dominioRequest.getLogo())) {
@@ -600,6 +597,15 @@ public class DominiController extends BaseController {
 			return this.handleException(methodName, e, transactionId);
 		} finally {
 			this.logContext(ContextThreadLocal.get());
+		}
+	}
+
+	private static Optional<byte[]> leggiLogoAttuale(DominiDAO dominiDAO, Authentication user, String idDominio) throws ServiceException {
+		try {
+			return Optional.ofNullable(dominiDAO.getLogo(new GetDominioDTO(user, idDominio)));
+		} catch (DominioNonTrovatoException e) {
+			// dominio nuovo o senza logo
+			return Optional.empty();
 		}
 	}
 
