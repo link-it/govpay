@@ -259,7 +259,8 @@ Il servizio non ha stato proprio oltre alla sessione HTTP: più istanze possono
 leggere lo stesso database, dietro lo stesso reverse proxy.
 
 - Le sessioni sono tenute in memoria dal singolo nodo. Il reverse proxy deve
-  mantenere l'affinità di sessione sul cookie ``JSESSIONID``: una richiesta
+  mantenere l'affinità di sessione sul cookie di sessione (``JSESSIONID`` o
+  il nome impostato con ``server.servlet.session.cookie.name``): una richiesta
   anonima con la sessione di un altro nodo è rifiutata con ``403``.
 - Assegnare a ogni nodo un identificativo diverso con
   ``govpay.portal.cluster-id`` (variabile ``CLUSTER_ID``): è registrato negli
