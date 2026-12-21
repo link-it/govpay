@@ -56,7 +56,7 @@ portale. Per aggiungerlo:
 
    .. code-block:: bash
 
-      PORTAL_VERSION=2.0.1
+      PORTAL_VERSION=2.0.2
       GOVPAY_PORTAL_USER=gpPortale
       GOVPAY_PORTAL_PASSWORD=CambiaQuestaPassword1!
 
