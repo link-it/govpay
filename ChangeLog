@@ -1,3 +1,8 @@
+2026-12-21  Giuliano Pintori <pintori@link.it>
+
+        * Release: console-api 1.0.2 nella composizione del rilascio 3.10.0 (src/main/resources/db/release-components.env): nome del cookie di sessione configurabile con SESSION_COOKIE_NAME e govpay-common-auth 1.0.4 (token CSRF e logout); SQL invariato.
+        * Documentazione portal (docs/componenti/portal/docker.rst): esempio con portal-api 2.0.2, che rende configurabile il cookie di sessione.
+
 2026-12-17  Giuliano Pintori <pintori@link.it>
 
         * Avanzamento versione 3.10.0.

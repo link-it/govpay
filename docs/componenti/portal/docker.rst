@@ -56,7 +56,7 @@ portale. Per aggiungerlo:
 
    .. code-block:: bash
 
-      PORTAL_VERSION=2.0.1
+      PORTAL_VERSION=2.0.2
       GOVPAY_PORTAL_USER=gpPortale
       GOVPAY_PORTAL_PASSWORD=CambiaQuestaPassword1!
 
@@ -81,6 +81,8 @@ portale. Per aggiungerlo:
             GOVPAY_API_PENDENZE_USERNAME: ${GOVPAY_PORTAL_USER}
             GOVPAY_API_PENDENZE_PASSWORD: ${GOVPAY_PORTAL_PASSWORD}
             GOVPAY_API_STAMPE_URL: "http://govpay-stampe:10003"
+            # cookie di sessione distinto da quello della console sullo stesso host
+            SERVER_SERVLET_SESSION_COOKIE_NAME: GOVPAY_PORTAL_SESSIONID
             LOGGING_LEVEL_IT_GOVPAY: ${GOVPAY_LOG_LEVEL}
           healthcheck:
             test: ["CMD", "wget", "--quiet", "--tries=1", "--spider", "http://localhost:9090/actuator/health"]
@@ -105,6 +107,11 @@ portale. Per aggiungerlo:
 Il servizio non pubblica porte sull'host: il reverse proxy che autentica gli
 utenti va aggiunto alla rete ``govpay`` e inoltra le richieste a
 ``http://govpay-portal:8080``, con gli header ``X-SPID-*``.
+
+``SERVER_SERVLET_SESSION_COOKIE_NAME`` serve quando il proxy pubblica sullo
+stesso host anche la console: con il nome di default ``JSESSIONID`` e
+``Path=/`` le due sessioni si sovrascrivono
+(:ref:`componenti_portal_configurazione`).
 
 Variabili d'ambiente
 --------------------

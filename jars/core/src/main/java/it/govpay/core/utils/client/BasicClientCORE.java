@@ -936,7 +936,7 @@ public abstract class BasicClientCORE {
 							// donothing
 						}
 
-					throw new ClientException("Ricevuto [HTTP " + responseCode + "]",responseCode);
+					throw new ClientException("Ricevuto [HTTP " + responseCode + "]",responseCode, msg);
 				}
 			} finally {
 				serverInfoResponse.setResponseCode(responseCode);
