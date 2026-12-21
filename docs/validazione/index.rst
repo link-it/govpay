@@ -162,6 +162,87 @@ Esecuzione
 
 I test richiedono un'istanza di GovPay in esecuzione e i servizi di supporto (simulatore del Nodo dei Pagamenti, database, server SMTP simulato); gli indirizzi sono configurati in ``integration-test/src/test/java/karate-config.js``.
 
+.. _govpay_validazione_testsuite_ambiente:
+
+Ambiente di esecuzione
+----------------------
+
+Dalla 3.11 l'ambiente è composto dai war legacy del core su Tomcat e dai componenti GovPay in container docker. La tabella riporta, per ogni servizio usato dalla testsuite, dove gira e l'indirizzo con cui la testsuite lo chiama; gli indirizzi dei componenti indicati con una proprietà di sistema si possono cambiare con ``-D<proprietà>=<url>``.
+
+.. list-table::
+   :header-rows: 1
+   :widths: 30 30 40
+
+   * - Servizio
+     - Dove gira
+     - Indirizzo (proprietà di sistema)
+   * - API Backoffice v1, solo per la configurazione dell'anagrafica di test e le operazioni del core
+     - war ``govpay-api-backoffice`` del core su Tomcat
+     - ``http://localhost:8080/govpay-api-backoffice``
+   * - API Ragioneria v1, v2 e v3
+     - war ``govpay-api-ragioneria`` del core su Tomcat
+     - ``http://localhost:8080/govpay-api-ragioneria``
+   * - API JPPA per i prestatori di servizi di pagamento
+     - war ``govpay-api-jppapdp`` del core su Tomcat
+     - ``http://localhost:8080/govpay-api-jppapdp``
+   * - API Pendenze v2 e v3
+     - container ``govpay-pendenze-api``
+     - ``http://localhost:10013`` (``govpay.pendenze.api.url``)
+   * - API pagoPA, canale del Nodo
+     - container ``govpay-pafornode-api``
+     - ``http://localhost:10014/ws`` (``govpay.pafornode.api.url``)
+   * - API Backoffice v2
+     - container ``govpay-console-api``
+     - ``http://localhost:10008``
+   * - Spedizione delle notifiche agli applicativi
+     - container ``govpay-notify-batch``
+     - ``http://localhost:10009/api/batch`` (``govpay.notify.batch.url``)
+   * - Altri componenti: govpay-aca-batch, govpay-gde-api, govpay-stampe-api, govpay-portal-api, govpay-fdr-batch, govpay-rt-batch, govpay-maggioli-jppa, govpay-iban-batch, console e portale
+     - container
+     - porte da 10001 a 10012 (vedi ``integration-test/docker/docker-compose.yml``)
+   * - Simulatore del Nodo dei Pagamenti
+     - ``govpay-ndpsym`` su un secondo Tomcat
+     - ``http://localhost:8180/govpay-ndpsym``
+   * - Servizio simulato dell'ente
+     - avviato dalle classi JUnit della testsuite
+     - ``http://localhost:8888``
+   * - Server SMTP simulato (MailHog)
+     - container a sé
+     - ``http://localhost:8025``
+   * - Database
+     - PostgreSQL, condiviso da core e componenti
+     - ``jdbc:postgresql://localhost:5432/govpay`` (``govpay.db.url``)
+
+I war ``govpay-api-pendenze`` e ``govpay-api-pagopa`` del core non si installano più: le loro API sono servite dai container. I container raggiungono il database, il core, il simulatore e il servizio simulato dell'ente sull'host, come ``host.docker.internal``.
+
+Le versioni dei componenti provati sono nel file unico delle versioni, ``src/main/resources/db/release-components.env``, lo stesso da cui ``collect-release-sql.sh`` compone lo SQL dei componenti. Il compose della testsuite (``integration-test/docker/docker-compose.yml``) non ha immagini predefinite: le prende dal file ``.env`` generato da ``src/main/resources/scripts/jenkins.compose-env.sh``. Sul ramo di sviluppo i valori sono le immagini ``-dev`` dei componenti (forma ``image:<tag>``), nel commit che prepara un rilascio diventano i tag dei rilasci. Una versione si sostituisce da ambiente senza modificare il file, ad esempio ``GOVPAY_NOTIFY_BATCH_VERSION=image:2.1.1-SNAPSHOT``. La pipeline Jenkins archivia il ``.env`` di ogni esecuzione (``target/diagnostica/testsuite-componenti.env``), che registra i componenti provati.
+
+Per preparare l'ambiente in locale, con PostgreSQL e docker sull'host:
+
+#. creare il database ``govpay`` (utente ``govpay``) e applicare lo schema del core (``dist/sql/gov_pay.sql`` della build), lo SQL dei componenti e l'utenza applicativa con cui i componenti inviano le ricevute a govpay-pafornode-api:
+
+   .. code-block:: bash
+
+      bash src/main/resources/db/collect-release-sql.sh --core <versione> --mode componenti \
+           --dialects postgresql --out target/release-sql
+      psql -v ON_ERROR_STOP=1 govpay govpay < dist/sql/gov_pay.sql
+      psql -v ON_ERROR_STOP=1 govpay govpay < target/release-sql/govpay-<versione>-componenti-postgresql.sql
+      psql -v ON_ERROR_STOP=1 govpay govpay < integration-test/docker/sql/utenza-batch.sql
+
+#. installare i war legacy del core su Tomcat (porta 8080) e il simulatore del Nodo (porta 8180), come fa ``src/main/resources/scripts/jenkins.install.sh``;
+#. copiare il driver JDBC di PostgreSQL in ``integration-test/docker/jdbc-drivers``, ignorata da git;
+#. generare il ``.env`` e avviare i componenti:
+
+   .. code-block:: bash
+
+      bash src/main/resources/scripts/jenkins.compose-env.sh
+      docker compose -f integration-test/docker/docker-compose.yml up -d
+
+Nomi dei container e porte pubblicate si cambiano con le variabili descritte in testa al compose (``CONTAINER_PREFIX``, ``<COMPONENTE>_HOST_PORT``), utili se sull'host girano già container con gli stessi nomi o porte. L'anagrafica di test, compresa la password con cui il simulatore si autentica sul canale del Nodo di govpay-pafornode-api, la creano le feature di configurazione della testsuite (``configurazione/v1/anagrafica.feature``), richiamate dai test.
+
+Comandi
+-------
+
 Per eseguire l'intera testsuite:
 
 .. code-block:: bash
