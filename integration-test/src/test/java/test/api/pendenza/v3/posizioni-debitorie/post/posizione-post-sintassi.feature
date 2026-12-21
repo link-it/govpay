@@ -65,6 +65,10 @@ Examples:
 | pendenza.voci | assente | pendenza.voci | null | 'pendenze[0].voci: must not be null' |
 | pendenza.voci | vuoto | pendenza.voci | [] | 'pendenze[0].voci: size must be between 1 and 5' |
 | pendenza.voci | sei voci | pendenza.voci | seiVoci | 'pendenze[0].voci: size must be between 1 and 5' |
+| dettaglioContabile.annoCompetenza | assente | voce.dettaglioContabile | [ { tipo: 'CIVILISTICO', importo: 100.99 } ] | 'voci[0].dettaglioContabile[0].annoCompetenza: must not be null' |
+| dettaglioContabile.annoCompetenza | di due cifre | voce.dettaglioContabile | [ { tipo: 'CIVILISTICO', annoCompetenza: '26', importo: 100.99 } ] | 'voci[0].dettaglioContabile[0].annoCompetenza: must match' |
+| dettaglioContabile.importo | zero | voce.dettaglioContabile | [ { tipo: 'SPESE_NOTIFICA', importo: 0 } ] | 'voci[0].dettaglioContabile[0].importo: must be greater than or equal to 0.01' |
+| dettaglioContabile.tipoIncasso | assente | voce.dettaglioContabile | [ { tipo: 'INCASSO_TIPICO', annoCompetenza: '2026', importo: 100.99 } ] | 'voci[0].dettaglioContabile[0].tipoIncasso: must not be null' |
 
 Scenario Outline: Corpo non leggibile: <caso>
 
@@ -85,6 +89,7 @@ Examples:
 | tipo di riferimento della voce fuori dominio | voce.tipoRiferimento | 'TRIBUTO' |
 | data di pubblicazione non valida | posizioneDebitoria.dataPubblicazione | '2030-13-45' |
 | importo non numerico | pendenza.importo | 'cento' |
+| tipo di dettaglio contabile non ammesso in scrittura | voce.dettaglioContabile | [ { tipo: 'UNKNOWN_ENTRIES', entries: [] } ] |
 
 Scenario: Corpo non JSON
 

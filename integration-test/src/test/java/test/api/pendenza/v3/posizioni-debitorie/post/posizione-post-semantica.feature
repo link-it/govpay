@@ -4,6 +4,7 @@ Background:
 
 * callonce read('classpath:utils/common-utils.feature')
 * callonce read('classpath:configurazione/v1/anagrafica.feature')
+* callonce read('classpath:configurazione/v1/anagrafica_estesa.feature')
 
 * def pendenzeV3Baseurl = getGovPayApiBaseUrl({api: 'pendenze', versione: 'v3', autenticazione: 'basic'})
 * def codDocumento = 'V3-' + getCurrentTimeMillis()
@@ -180,3 +181,49 @@ And request posizioneDebitoria
 When method post
 Then status 400
 And match response.detail == "'dataPubblicazione' [" + dataPubblicazione + "] deve essere antecedente alla scadenza [" + dataScadenza + "] della pendenza [" + pendenza.idPendenza + "]"
+
+Scenario Outline: Dettaglio contabile <tipo> con <numero> riferimenti alternativi
+
+* set voce.dettaglioContabile = [ <dettaglio> ]
+
+Given url pendenzeV3Baseurl
+And path '/posizioni-debitorie', idA2A
+And headers idA2ABasicAutenticationHeader
+And request posizioneDebitoria
+When method post
+Then status 400
+And match response.detail == 'la voce [1] ha un dettaglioContabile <tipo> con <numero> tra <alternativi> valorizzati: deve essere presente esattamente uno'
+
+Examples:
+| tipo | numero | alternativi | dettaglio |
+| CORRISPETTIVO_DL118 | 0 | capitolo/accertamento/pianoFinanziario5Livello | { tipo: 'CORRISPETTIVO_DL118', annoCompetenza: '2026', importo: 100.99 } |
+| CORRISPETTIVO_DL118 | 2 | capitolo/accertamento/pianoFinanziario5Livello | { tipo: 'CORRISPETTIVO_DL118', annoCompetenza: '2026', capitolo: '1234', accertamento: '2026/1', importo: 100.99 } |
+| CIVILISTICO | 0 | conto/commessa/nrDocumento | { tipo: 'CIVILISTICO', annoCompetenza: '2026', importo: 100.99 } |
+| CIVILISTICO | 2 | conto/commessa/nrDocumento | { tipo: 'CIVILISTICO', annoCompetenza: '2026', conto: 'C1', commessa: 'K1', importo: 100.99 } |
+
+Scenario: Dettaglio contabile INCASSO_TIPICO con emissione fattura e numero documento
+
+* set voce.dettaglioContabile = [ { tipo: 'INCASSO_TIPICO', annoCompetenza: '2026', tipoIncasso: 'DIRITTI', emissioneFattura: 'SI', nrDocumento: 'D1', importo: 100.99 } ]
+
+Given url pendenzeV3Baseurl
+And path '/posizioni-debitorie', idA2A
+And headers idA2ABasicAutenticationHeader
+And request posizioneDebitoria
+When method post
+Then status 400
+And match response.detail == 'la voce [1] ha un dettaglioContabile INCASSO_TIPICO con sia emissioneFattura sia nrDocumento: sono alternativi, non ammessi insieme'
+
+Scenario: Tipo pendenza non configurato per il dominio
+
+# Il tipo DOVUTO e' configurato solo per il dominio di test principale
+* set posizioneDebitoria.idDominio = idDominio_2
+* set pendenza.idTipoPendenza = codDovuto
+* set pendenza.voci = [ { idVocePendenza: '1', importo: 100.99, descrizione: 'Dovuto', tipoRiferimento: 'ENTRATA', ibanAccredito: '#(ibanAccredito_2)', tassonomia: '9/0101108TS/' } ]
+
+Given url pendenzeV3Baseurl
+And path '/posizioni-debitorie', idA2A
+And headers idA2ABasicAutenticationHeader
+And request posizioneDebitoria
+When method post
+Then status 404
+And match response.detail contains 'nessun tipo pendenza [' + codDovuto + '] configurato per il dominio'

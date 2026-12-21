@@ -112,6 +112,66 @@ And match response.debitori[0].opzioniPagamento[*].tipologia == [ 'SOLUZIONE_UNI
 And match response.debitori[0].opzioniPagamento[*].giorni == [ 5, 5 ]
 And match response.debitori[0].opzioniPagamento[*].pendenze[0].importo == [ 70, 100 ]
 
+Scenario: Pendenza di tipo DOVUTO
+
+* def posizioneDebitoria = read('../msg/posizione-unica.json')
+* def pendenza = posizioneDebitoria.debitori[0].opzioniPagamento[0].pendenze[0]
+* set pendenza.idTipoPendenza = codDovuto
+* set pendenza.voci[0].codEntrata = codDovuto
+
+Given url pendenzeV3Baseurl
+And path '/posizioni-debitorie', idA2A
+And headers idA2ABasicAutenticationHeader
+And request posizioneDebitoria
+When method post
+Then status 201
+And match response.debitori[0].opzioniPagamento[0].pendenze[0] contains { idTipoPendenza: '#(codDovuto)', stato: 'NON_ESEGUITO' }
+
+Scenario: Voce con dettaglio contabile
+
+* def posizioneDebitoria = read('../msg/posizione-unica.json')
+* def voce = posizioneDebitoria.debitori[0].opzioniPagamento[0].pendenze[0].voci[0]
+* def dettaglio =
+"""
+[
+	{ tipo: 'CIVILISTICO', annoCompetenza: '2026', codiceUfficio: 'UFF1', conto: 'C1', importo: 50.99 },
+	{ tipo: 'INCASSO_TIPICO', annoCompetenza: '2026', tipoIncasso: 'DIRITTI DI SEGRETERIA', emissioneFattura: 'SI', importo: 50 }
+]
+"""
+* set voce.dettaglioContabile = dettaglio
+
+Given url pendenzeV3Baseurl
+And path '/posizioni-debitorie', idA2A
+And headers idA2ABasicAutenticationHeader
+And request posizioneDebitoria
+When method post
+Then status 201
+
+* def idPendenza = response.debitori[0].opzioniPagamento[0].pendenze[0].idPendenza
+
+Given url pendenzeV3Baseurl
+And path '/pendenze', idA2A, idPendenza
+And headers idA2ABasicAutenticationHeader
+When method get
+Then status 200
+And match response.voci[0].dettaglioContabile == dettaglio
+
+@bug @pendenze-api-63
+Scenario: Dettaglio contabile INCASSO_TIPICO senza emissione della fattura
+
+# Il contratto dichiara enum [SI, NO]: senza virgolette NO e' il booleano false in YAML.
+* def posizioneDebitoria = read('../msg/posizione-unica.json')
+* def voce = posizioneDebitoria.debitori[0].opzioniPagamento[0].pendenze[0].voci[0]
+* set voce.dettaglioContabile = [ { tipo: 'INCASSO_TIPICO', annoCompetenza: '2026', tipoIncasso: 'DIRITTI DI SEGRETERIA', emissioneFattura: 'NO', importo: 100.99 } ]
+
+Given url pendenzeV3Baseurl
+And path '/posizioni-debitorie', idA2A
+And headers idA2ABasicAutenticationHeader
+And request posizioneDebitoria
+When method post
+Then status 201
+And match response.debitori[0].opzioniPagamento[0].pendenze[0].idPendenza == '#string'
+
 Scenario: Voce con IBAN di accredito e voce di marca da bollo telematica
 
 * def posizioneDebitoria = read('../msg/posizione-unica.json')

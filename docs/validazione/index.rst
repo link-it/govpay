@@ -106,7 +106,7 @@ La directory ``api`` contiene i test delle API esposte e invocate da GovPay:
 - ``api/backoffice``: API Backoffice; la directory ``v1`` verifica le API esposte dal core, la directory ``v2`` le API di backoffice v2 esposte dal componente `govpay-console-api <https://github.com/link-it/govpay-console-api>`_. Dalla 3.11 i test della ``v1`` non si eseguono (vedi :ref:`govpay_validazione_testsuite_esclusi`);
 - ``api/ente``: API Ente Creditore invocate da GovPay (v1 e v2): verifica di una pendenza a partire dall'avviso e notifica della ricevuta di pagamento;
 - ``api/pagopa``: API pagoPA esposte dal componente `govpay-pafornode-api <https://github.com/link-it/govpay-pafornode-api>`_: verifica dell'avviso, attivazione del pagamento e ricevuta;
-- ``api/pendenza``: API Pendenze esposte dal componente `govpay-pendenze-api <https://github.com/link-it/govpay-pendenze-api>`_: creazione, modifica e consultazione delle pendenze, avvisi, profilo e richieste di pagamento. La directory ``v3`` verifica le posizioni debitorie: creazione, lettura e ricerca, aggiornamento, debitori, opzioni di pagamento, stampa degli avvisi, pendenze con le loro ricevute e rendicontazioni, con la validazione sintattica e semantica delle richieste e i controlli di autenticazione e autorizzazione; la v3 non chiama il connettore dell'ente, quindi la sua classe non avvia il servizio simulato dell'ente. Dalla 3.11 i test della ``v1`` non si eseguono (vedi :ref:`govpay_validazione_testsuite_esclusi`);
+- ``api/pendenza``: API Pendenze esposte dal componente `govpay-pendenze-api <https://github.com/link-it/govpay-pendenze-api>`_: creazione, modifica e consultazione delle pendenze, avvisi, profilo e richieste di pagamento. La directory ``v3`` verifica le posizioni debitorie: creazione, lettura e ricerca, aggiornamento, debitori, opzioni di pagamento, stampa degli avvisi, pendenze con le loro ricevute e rendicontazioni, con la validazione sintattica e semantica delle richieste e i controlli di autenticazione e autorizzazione. Il pagamento si esegue chiamando direttamente le primitive pagoPA di govpay-pafornode-api (``utils/api/v3/pendenze/pagopa.feature``), senza il simulatore del Nodo, per verificare cosa vede il Nodo di una posizione e lo stato delle pendenze e delle ricevute dopo il pagamento. La v3 non chiama il connettore dell'ente, quindi la sua classe non avvia il servizio simulato dell'ente; i casi d'uso della v2 riportati sulla v3 sono elencati in :ref:`govpay_validazione_testsuite_pendenze_v3`. Dalla 3.11 i test della ``v1`` non si eseguono (vedi :ref:`govpay_validazione_testsuite_esclusi`);
 - ``api/ragioneria``: API Ragioneria (v1, v2 e v3): flussi di rendicontazione, riscossioni, riconciliazioni, ricevute e profilo.
 
 La directory ``workflow`` contiene i test dei flussi di pagamento completi:
@@ -114,6 +114,48 @@ La directory ``workflow`` contiene i test dei flussi di pagamento completi:
 - ``workflow/modellounico``: pagamenti con il modello unico pagoPA (pagamento eseguito, non eseguito, annullato, duplicato, scaduto, con importo errato o data di validità decorsa, verifica della sonda pagoPA, acquisizione delle ricevute in stand-in);
 - ``workflow/pubblicazione``: data di pubblicazione della pendenza;
 - ``workflow/send``: attualizzazione delle pendenze con le spese di notifica del servizio SEND.
+
+.. _govpay_validazione_testsuite_pendenze_v3:
+
+Casi d'uso della v2 nell'API Pendenze v3
+----------------------------------------
+
+La v3 organizza i debiti in posizioni debitorie, con debitori, opzioni di pagamento e pendenze. La tabella riporta, per ogni gruppo di test della ``v2``, dove il caso d'uso è verificato nella ``v3`` (directory ``test/api/pendenza/v3``) oppure perché non si applica.
+
+.. list-table::
+   :header-rows: 1
+   :widths: 35 65
+
+   * - Test della v2
+     - Verifica nella v3
+   * - ``pendenze/put``: monovoce, multivoce, tipo pendenza, numero avviso indicato dal chiamante
+     - ``posizioni-debitorie/post``: voci riferite a un'entrata, con IBAN e tassonomia, marca da bollo, tipo ``DOVUTO``, numero avviso indicato, unità operativa, data di pubblicazione
+   * - ``pendenze/put``: validazione sintattica e semantica, autorizzazione
+     - ``posizioni-debitorie/post``: ``posizione-post-sintassi``, ``posizione-post-semantica``, ``posizione-post-autorizzazione``. Non sono riportati i casi con dominio, unità operativa, entrata o IBAN disabilitati, che richiedono di disabilitare l'anagrafica condivisa
+   * - ``pendenze/put``: contabilità e metadata
+     - Dettaglio contabile della voce (``dettaglioContabile``): creazione, validazione e metadati ``RC_*`` del transfer nella ``paGetPaymentV2`` (``pagamenti/pagamento.feature``)
+   * - ``pendenze/put``: multibeneficiario e pagamento con marca da bollo
+     - ``pagamenti/pagamento.feature``: un transfer per dominio; marca da bollo con ``paGetPaymentV2`` e ricevuta ``ctReceiptV2``, rifiutata dalla ``paGetPayment``
+   * - ``pendenze/put``: aggiornamento
+     - ``pendenze/put``: aggiunta e rimozione di voci, scadenza dell'avviso, pendenza annullata, riferimento della voce e numero avviso non modificabili, pendenza pagata non modificabile
+   * - ``pendenze/put``: lingua secondaria e informativa sull'importo dell'avviso
+     - Personalizzazione della stampa (``posizioni-debitorie/stampa``, ``pendenze/stampa``)
+   * - ``pendenze/put``: pagamento di una pendenza scaduta
+     - Opzione scaduta: il Nodo riceve ``PAA_PAGAMENTO_SCADUTO``. Non si applica l'aggiornamento della pendenza presso l'ente: la v3 non chiama il connettore dell'ente
+   * - ``pendenze/put``: allegati, dati allegati, documento, campi opzionali, tipo contabilità della voce, stampa dell'avviso nella risposta
+     - Non si applicano: la v3 non ha questi campi. Il documento corrisponde alla posizione debitoria, la contabilità al dettaglio contabile e alla tassonomia, la stampa è un'operazione separata
+   * - ``pendenze/patch``: annullamento
+     - ``posizioni-debitorie/opzioni-pagamento``: annullamento e ripristino di un'opzione; ``pagamenti``: posizione annullata (``PAA_PAGAMENTO_ANNULLATO``), opzione pagata non annullabile, soluzione unica annullata dal pagamento di una rata
+   * - ``pendenze/get``: lettura, avvisi e documenti con rate o soglie
+     - ``pendenze/get``, ``posizioni-debitorie/get``; stampa di soluzione unica e piano rateale, entro e oltre, ridotto e scontato
+   * - ``pendenze/get``: ricerca per stato e per data, metadati di paginazione
+     - La v3 cerca le posizioni per debitore e le pendenze per numero avviso, con paginazione ``offset``/``limit`` (``posizioni-debitorie/get``, ``pendenze/get``)
+   * - ``avvisi``: lettura da numero avviso
+     - ``pendenze/get``: ricerca per numero avviso
+   * - ``rpp``: richieste di pagamento
+     - Non si applica: la v3 non espone le richieste di pagamento. Le ricevute della pendenza sono verificate in ``pagamenti/pagamento.feature``
+   * - ``pendenze/get`` e ``rpp``: accesso anonimo e con SPID; ``profilo``
+     - Non si applicano: la v3 è riservata alle applicazioni e non espone il profilo
 
 Esecuzione
 ==========

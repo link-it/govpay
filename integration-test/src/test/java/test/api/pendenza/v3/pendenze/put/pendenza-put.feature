@@ -78,6 +78,79 @@ When method get
 Then status 200
 And match response contains { causale: 'Causale della pendenza annullata', stato: 'ANNULLATO' }
 
+Scenario: Rimozione di una voce e nuova data di scadenza dell'avviso
+
+* set pendenzaPut.importo = 150.99
+* set pendenzaPut.voci[1] = { idVocePendenza: '2', importo: 50, descrizione: 'Diritti di urgenza', tipoRiferimento: 'RIFERIMENTO_ENTRATA', codEntrata: '#(codEntrataSegreteria)' }
+
+Given url pendenzeV3Baseurl
+And path '/pendenze', idA2A, idPendenza
+And headers idA2ABasicAutenticationHeader
+And request pendenzaPut
+When method put
+Then status 200
+
+* copy pendenzaPut = posizioneDebitoria.debitori[0].opzioniPagamento[0].pendenze[0]
+* set pendenzaPut.dataScadenzaAvviso = '2999-03-31'
+
+Given url pendenzeV3Baseurl
+And path '/pendenze', idA2A, idPendenza
+And headers idA2ABasicAutenticationHeader
+And request pendenzaPut
+When method put
+Then status 200
+
+Given url pendenzeV3Baseurl
+And path '/pendenze', idA2A, idPendenza
+And headers idA2ABasicAutenticationHeader
+When method get
+Then status 200
+And match response contains { importo: 100.99, dataScadenzaAvviso: '2999-03-31', numeroAvviso: '#(pendenzaCreata.numeroAvviso)' }
+And match response.voci[*].idVocePendenza == [ '1' ]
+
+Scenario: Voce ripetuta
+
+* set pendenzaPut.importo = 201.98
+* set pendenzaPut.voci[1] = pendenzaPut.voci[0]
+
+Given url pendenzeV3Baseurl
+And path '/pendenze', idA2A, idPendenza
+And headers idA2ABasicAutenticationHeader
+And request pendenzaPut
+When method put
+Then status 400
+And match response.detail == "la voce [1] e' presente piu' volte nella richiesta"
+
+Scenario: Voce con IBAN di accredito: l'IBAN non puo' cambiare
+
+* def voceIban = { idVocePendenza: '1', importo: 100.99, descrizione: 'Diritti', tipoRiferimento: 'ENTRATA', ibanAccredito: '#(ibanAccredito)', tassonomia: '9/0101108TS/' }
+* def posizioneDebitoria = read('../../posizioni-debitorie/msg/posizione-unica.json')
+* set posizioneDebitoria.codDocumento = codDocumento + 'I'
+* set posizioneDebitoria.debitori[0].opzioniPagamento[0].pendenze[0].idPendenza = codDocumento + 'I-U'
+* set posizioneDebitoria.debitori[0].opzioniPagamento[0].pendenze[0].voci = [ '#(voceIban)' ]
+* def creataIban = call read('classpath:utils/api/v3/pendenze/posizione-debitoria-post.feature')
+* copy pendenzaPut = posizioneDebitoria.debitori[0].opzioniPagamento[0].pendenze[0]
+
+* set pendenzaPut.voci[0].ibanAccredito = ibanAccreditoPostale
+
+Given url pendenzeV3Baseurl
+And path '/pendenze', idA2A, codDocumento + 'I-U'
+And headers idA2ABasicAutenticationHeader
+And request pendenzaPut
+When method put
+Then status 409
+And match response.detail == "la voce [1] non puo' cambiare il riferimento (tributo/IBAN di accredito) rispetto all'originale"
+
+* set pendenzaPut.voci[0].ibanAccredito = 'IT60X0542811101000000123456'
+
+Given url pendenzeV3Baseurl
+And path '/pendenze', idA2A, codDocumento + 'I-U'
+And headers idA2ABasicAutenticationHeader
+And request pendenzaPut
+When method put
+Then status 404
+And match response.detail contains 'nessun IBAN [IT60X0542811101000000123456] censito per il dominio'
+
 Scenario Outline: Aggiornamento in conflitto: <caso>
 
 * set <campoRichiesta> = <valore>

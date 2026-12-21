@@ -49,3 +49,26 @@ And headers idA2ABasicAutenticationHeader
 And header Accept = 'application/pdf'
 When method get
 Then status 404
+
+Scenario: Avviso della pendenza in seconda lingua
+
+Given url pendenzeV3Baseurl
+And path '/pendenze', idA2A, idPendenza, 'stampa'
+And headers idA2ABasicAutenticationHeader
+And header Accept = 'application/pdf'
+And request { linguaSecondaria: 'sl', causaleTradotta: 'Letna pristojbina', informativaImporto: 'Importo comprensivo delle spese' }
+When method post
+Then status 200
+And match responseHeaders['Content-Type'][0] contains 'application/pdf'
+And assert responseBytes.length > 1000
+
+Scenario: Avviso della pendenza in seconda lingua senza causale tradotta
+
+Given url pendenzeV3Baseurl
+And path '/pendenze', idA2A, idPendenza, 'stampa'
+And headers idA2ABasicAutenticationHeader
+And header Accept = 'application/pdf'
+And request { linguaSecondaria: 'en' }
+When method post
+Then status 400
+And match response.detail == "il parametro 'causaleTradotta' e' obbligatorio quando 'linguaSecondaria' e' specificato: un avviso bilingue senza causale tradotta non e' un documento valido."
