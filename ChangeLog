@@ -1,3 +1,7 @@
+2026-12-22  Giuliano Pintori <pintori@link.it>
+
+        * [Build] Immagine docker: Tomcat 11.0.30 (docker/govpay/tomcat11/Dockerfile.govpay). Tomcat 11.0.26 ha CVE-2026-118028, CRITICAL in tomcat-catalina e corretta dalla 11.0.29: il gate della scansione bloccherebbe la pubblicazione dell'immagine.
+
 2026-12-16  Giuliano Pintori <pintori@link.it>
 
         * Nuova colonna intermediari.password (VARCHAR(255) nullable, VARCHAR2(255 CHAR) su Oracle) nella fonte govpay.xsd, nel gov_pay.sql dei cinque dialetti e nella patch 3.11.0, rieseguibile. Contiene l'hash SHA-512 crypt, come utenze.password, della password con cui l'intermediario si autentica in BASIC sul canale Nodo di govpay-pafornode-api, solo in simulazione, sviluppo e collaudo (govpay.pafornode.nodo.basic.enabled); null negli altri casi. Il core non la usa: niente modifiche all'ORM. Mappata da IntermediarioEntity di govpay-common (link-it/govpay-common#58).
