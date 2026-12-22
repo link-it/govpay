@@ -1,3 +1,7 @@
+2026-12-22  Giuliano Pintori <pintori@link.it>
+
+        * [Build] Immagine docker: Tomcat 11.0.30 (docker/govpay/tomcat11/Dockerfile.govpay). Tomcat 11.0.26 ha CVE-2026-118028, CRITICAL in tomcat-catalina e corretta dalla 11.0.29: il gate della scansione bloccherebbe la pubblicazione dell'immagine.
+
 2026-11-26  Giuliano Pintori <pintori@link.it>
 
         * Issue #920 Su MySQL alcune ricevute venivano rifiutate con PAA_SYSTEM_ERROR ("Deadlock found when trying to get lock") quando sullo stesso dominio arrivava in contemporanea una paGetPayment/paGetPaymentV2 di un altro IUV. Rpt.annullaRPTPendenti cercava lo IUV con LIKE '%iuv%' in SELECT FOR UPDATE: MySQL non poteva usare l'indice (iuv, ccp, cod_dominio), scorreva idx_rpt_stato e bloccava le RPT pendenti di tutto il dominio, prendendo i lock in ordine opposto rispetto all'aggiornamento di stato fatto da paSendRTV2.
