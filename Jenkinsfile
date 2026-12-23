@@ -121,7 +121,13 @@ pipeline {
     stage('test') {
       steps {
         // Karate 1.x richiede almeno Java 17 (Issue #928)
-        sh 'cd ./integration-test; JAVA_HOME=/usr/lib/jvm/java-21-openjdk /opt/apache-maven-3.6.3/bin/mvn clean test'
+        // I test falliti non fermano Maven (maven.test.failure.ignore): l'esito
+        // lo da' il publisher junit del post, che marca la build UNSTABLE.
+        // Con il FAILURE di Maven gli stage successivi (zap, accessibilita',
+        // sonar, raccolta delle evidenze) non sarebbero eseguiti (Issue #931).
+        // Un errore che non sia un test fallito (compilazione, Maven) fa
+        // ancora fallire lo stage.
+        sh 'cd ./integration-test; JAVA_HOME=/usr/lib/jvm/java-21-openjdk /opt/apache-maven-3.6.3/bin/mvn clean test -Dmaven.test.failure.ignore=true'
       }
       post {
         // Lo smontaggio non sta piu' qui: ZAP e l'analisi di accessibilita'

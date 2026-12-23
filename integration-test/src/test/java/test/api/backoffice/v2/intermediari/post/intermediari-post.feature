@@ -30,14 +30,14 @@ Scenario: Aggiunta di un intermediario
 Given url consoleBaseurl
 And path 'intermediari'
 And headers basicAutenticationHeader
-And request { idIntermediario: '#(idIntermediario)', denominazione: 'Intermediario di prova v2', principalPagoPa: 'ndpsym', abilitato: true }
+And request { idIntermediario: '#(idIntermediario)', denominazione: 'Intermediario di prova v2', principalPagoPa: 'gp-prova-v2', abilitato: true }
 When method post
 Then status 201
 And match responseHeaders['Location'][0] == '#notnull'
 And match responseHeaders['ETag'][0] == '#notnull'
 And match response.idIntermediario == idIntermediario
 And match response.denominazione == 'Intermediario di prova v2'
-And match response.principalPagoPa == 'ndpsym'
+And match response.principalPagoPa == 'gp-prova-v2'
 And match response.abilitato == true
 
 Scenario: Aggiunta di un intermediario gia' censito
@@ -47,7 +47,7 @@ Scenario: Aggiunta di un intermediario gia' censito
 Given url consoleBaseurl
 And path 'intermediari'
 And headers basicAutenticationHeader
-And request { idIntermediario: '#(idIntermediario)', denominazione: 'x', principalPagoPa: 'ndpsym', abilitato: true }
+And request { idIntermediario: '#(idIntermediario)', denominazione: 'x', principalPagoPa: 'gp-prova-v2', abilitato: true }
 When method post
 Then status 409
 

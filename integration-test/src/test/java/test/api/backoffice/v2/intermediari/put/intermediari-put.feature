@@ -46,7 +46,7 @@ Examples:
 | denominazione | 'Denominazione modificata' |
 | abilitato | false |
 | abilitato | true |
-| principalPagoPa | 'ndpsym' |
+| principalPagoPa | 'gp-prova-v2-modificato' |
 
 Scenario: Modifica senza If-Match
 
