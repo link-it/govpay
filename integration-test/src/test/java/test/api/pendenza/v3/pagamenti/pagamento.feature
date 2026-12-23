@@ -430,7 +430,6 @@ Scenario: Avviso inesistente: il Nodo riceve PAA_PAGAMENTO_SCONOSCIUTO
 * match verifica.esito == 'KO'
 * match verifica.faultCode == 'PAA_PAGAMENTO_SCONOSCIUTO'
 
-@bug @pafornode-api-38
 Scenario: Voce riferita a un'entrata del dominio senza contabilita' propria
 
 # L'entrata del dominio eredita tipo e codice contabilita' dall'entrata (tipo tributo),
